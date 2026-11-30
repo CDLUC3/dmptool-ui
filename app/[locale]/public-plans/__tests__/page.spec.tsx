@@ -119,12 +119,12 @@ describe("PublicPlansPage", () => {
     mockQuery(results());
   });
 
-  it("asks for featured plans first, without a search or filters", () => {
+  it("should ask for featured plans first, without a search or filters", () => {
     renderPage();
     expect(lastOptions()).toEqual({ offset: 0, limit: 20, sort: "featured" });
   });
 
-  it("shows the page heading, the sidebar and the plan count", () => {
+  it("should show the page heading, the sidebar and the plan count", () => {
     renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "Public Plans" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Find a plan" })).toBeInTheDocument();
@@ -132,7 +132,7 @@ describe("PublicPlansPage", () => {
     expect(screen.getByRole("complementary", { name: "Find a plan" })).toBeInTheDocument();
   });
 
-  it("shows each plan as a card with its details", () => {
+  it("should show each plan as a card with its details", () => {
     renderPage();
     const list = screen.getByRole("list", { name: "Public plans" });
     const cards = within(list).getAllByRole("listitem");
@@ -156,14 +156,14 @@ describe("PublicPlansPage", () => {
     expect(first.getByText("English")).toBeInTheDocument();
   });
 
-  it("marks each card as featured or not, so the layout can make room for the badge", () => {
+  it("should mark each card as featured or not, so the layout can make room for the badge", () => {
     renderPage();
     const cards = within(screen.getByRole("list", { name: "Public plans" })).getAllByRole("listitem");
     expect(cards[0].querySelector("article")).toHaveAttribute("data-featured", "true");
     expect(cards[1].querySelector("article")).toHaveAttribute("data-featured", "false");
   });
 
-  it("leaves out the byline parts that are missing", () => {
+  it("should leave out the byline parts that are missing", () => {
     mockQuery(results({
       totalCount: 2,
       items: [
@@ -180,7 +180,7 @@ describe("PublicPlansPage", () => {
     expect(cards[1].querySelector(".planTemplate")).toBeNull();
   });
 
-  it("doesn't link a plan or show a DMP ID when the plan isn't registered", () => {
+  it("shouldn't link a plan or show a DMP ID when the plan isn't registered", () => {
     renderPage();
     const list = screen.getByRole("list", { name: "Public plans" });
     const card = within(within(list).getAllByRole("listitem")[1]);
@@ -191,7 +191,7 @@ describe("PublicPlansPage", () => {
     expect(card.queryByText("Featured")).not.toBeInTheDocument();
   });
 
-  it("shows the number of options in each facet and starts with only the funders expanded", () => {
+  it("should show the number of options in each facet and starts with only the funders expanded", () => {
     renderPage();
     const funder = screen.getByRole("button", { name: "Funder, 7 options" });
     expect(funder).toHaveAttribute("aria-expanded", "true");
@@ -200,7 +200,7 @@ describe("PublicPlansPage", () => {
     }
   });
 
-  it("shows the first five funders, then the rest after Show more", async () => {
+  it("should show the first five funders, then the rest after Show more", async () => {
     const user = userEvent.setup();
     renderPage();
     expect(screen.getAllByRole("checkbox")).toHaveLength(5);
@@ -214,7 +214,7 @@ describe("PublicPlansPage", () => {
     expect(screen.queryByRole("checkbox", { name: "Funder 7, 4 plans" })).not.toBeInTheDocument();
   });
 
-  it("shows counts as \"(N)\" but reads them to screen readers as options and plans", () => {
+  it("should show counts as \"(N)\" but reads them to screen readers as options and plans", () => {
     renderPage();
     const funder = screen.getByRole("button", { name: "Funder, 7 options" });
     const visibleHeading = within(funder).getByText("Funder (7)");
@@ -225,7 +225,7 @@ describe("PublicPlansPage", () => {
     expect(option.querySelector(".facetOptionCount")).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("doesn't give Show more an aria-expanded state, since its text already changes", async () => {
+  it("shouldn't give Show more an aria-expanded state, since its text already changes", async () => {
     const user = userEvent.setup();
     renderPage();
     const showMore = screen.getByRole("button", { name: "Show more" });
@@ -235,27 +235,27 @@ describe("PublicPlansPage", () => {
     expect(screen.getByRole("button", { name: "Show less" })).not.toHaveAttribute("aria-expanded");
   });
 
-  it("keeps the global react-aria-Checkbox class on facet options so the checkbox styles apply", () => {
+  it("should keep the global react-aria-Checkbox class on facet options so the checkbox styles apply", () => {
     renderPage();
     const label = screen.getByRole("checkbox", { name: "Funder 1, 10 plans" }).closest("label");
     expect(label).toHaveClass("react-aria-Checkbox");
   });
 
-  it("shows each facet option's name and count separately, so the name can wrap and the count stays right-aligned", () => {
+  it("should show each facet option's name and count separately, so the name can wrap and the count stays right-aligned", () => {
     renderPage();
     const option = screen.getByRole("checkbox", { name: "Funder 1, 10 plans" }).closest("label") as HTMLElement;
     expect(option.querySelector(".facetOptionLabel")).toHaveTextContent(/^Funder 1$/);
     expect(option.querySelector(".facetOptionCount")).toHaveTextContent(/^\(10\)$/);
   });
 
-  it("opens a collapsed facet section", async () => {
+  it("should open a collapsed facet section", async () => {
     const user = userEvent.setup();
     renderPage();
     await user.click(screen.getByRole("button", { name: "Subject, 1 option" }));
     expect(screen.getByRole("checkbox", { name: "Earth Sciences, 1 plan" })).toBeInTheDocument();
   });
 
-  it("filters by the checked facets and can clear them", async () => {
+  it("should filter by the checked facets and can clear them", async () => {
     const user = userEvent.setup();
     renderPage();
     expect(screen.getByText("No filters applied")).toBeInTheDocument();
@@ -281,13 +281,13 @@ describe("PublicPlansPage", () => {
     expect(screen.getByText("No filters applied")).toBeInTheDocument();
   });
 
-  it("uses the app's search icon for the Search button", () => {
+  it("should use the app's search icon for the Search button", () => {
     renderPage();
     const button = screen.getByRole("button", { name: "Search plans" });
     expect(within(button).getByTestId("dmpIconSvgUse")).toHaveAttribute("href", "/icons/iconset.svg#icon-search");
   });
 
-  it("searches with the entered term and clears it", async () => {
+  it("should search with the entered term and clear it", async () => {
     const user = userEvent.setup();
     renderPage();
     const clear = screen.getByRole("button", { name: "Clear search" });
@@ -309,7 +309,7 @@ describe("PublicPlansPage", () => {
     expect(input).toHaveFocus();
   });
 
-  it("shows all plans again when the search field is emptied, without waiting for a submit", async () => {
+  it("should show all plans again when the search field is emptied, without waiting for a submit", async () => {
     const user = userEvent.setup();
     renderPage();
     const input = screen.getByRole("searchbox", { name: "Search" });
@@ -327,7 +327,7 @@ describe("PublicPlansPage", () => {
     expect(screen.queryByText(/Showing results for/)).not.toBeInTheDocument();
   });
 
-  it("offers Featured, Newest, Oldest and Title sorts, starting with Featured", async () => {
+  it("should offer Featured, Newest, Oldest and Title sorts, starting with Featured", async () => {
     const user = userEvent.setup();
     renderPage();
     const sortButton = screen.getByRole("button", { name: /Sort by/ });
@@ -341,7 +341,7 @@ describe("PublicPlansPage", () => {
     ["Newest", "created,desc"],
     ["Oldest", "created,asc"],
     ["Title (A–Z)", "title,asc"],
-  ])("sorts by %s", async (label, sort) => {
+  ])("should sort by %s", async (label, sort) => {
     const user = userEvent.setup();
     renderPage();
     await user.click(screen.getByRole("button", { name: /Sort by/ }));
@@ -349,7 +349,7 @@ describe("PublicPlansPage", () => {
     expect(lastOptions()).toEqual(expect.objectContaining({ sort, offset: 0 }));
   });
 
-  it("pages through the results and moves focus to the results heading", async () => {
+  it("should pages through the results and moves focus to the results heading", async () => {
     const user = userEvent.setup();
     mockQuery(results({ totalCount: 45 }));
     renderPage();
@@ -358,7 +358,7 @@ describe("PublicPlansPage", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Plans (45)" })).toHaveFocus();
   });
 
-  it("goes back to the first page when the search changes", async () => {
+  it("should go back to the first page when the search changes", async () => {
     const user = userEvent.setup();
     mockQuery(results({ totalCount: 45 }));
     renderPage();
@@ -368,14 +368,14 @@ describe("PublicPlansPage", () => {
     expect(lastOptions()).toEqual(expect.objectContaining({ offset: 0, query: "soil" }));
   });
 
-  it("shows a spinner on the first load", () => {
+  it("should show a spinner on the first load", () => {
     mockQuery(undefined, { loading: true });
     renderPage();
     expect(screen.getByText("Loading")).toBeInTheDocument();
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
   });
 
-  it("keeps the previous results on screen while new ones load", () => {
+  it("should keep the previous results on screen while new ones load", () => {
     mockUseQuery.mockReturnValue({
       data: undefined,
       previousData: { publicPlansSearch: results() },
@@ -387,14 +387,14 @@ describe("PublicPlansPage", () => {
     expect(screen.getByRole("list", { name: "Public plans" }).parentElement).toHaveAttribute("aria-busy", "true");
   });
 
-  it("says when there are no public plans at all", () => {
+  it("should say when there are no public plans at all", () => {
     mockQuery(results({ totalCount: 0, items: [] }));
     renderPage();
     expect(screen.getByText("There are currently no public plans.")).toBeInTheDocument();
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
   });
 
-  it("says when nothing matches the search, and disables Sort by since there's nothing to sort", async () => {
+  it("should say when nothing matches the search, and disables Sort by since there's nothing to sort", async () => {
     const user = userEvent.setup();
     renderPage();
     expect(screen.getByRole("button", { name: /Sort by/ })).toBeEnabled();
@@ -407,7 +407,7 @@ describe("PublicPlansPage", () => {
     expect(screen.getByRole("button", { name: /Sort by/ })).toBeDisabled();
   });
 
-  it("shows an error when the plans fail to load", () => {
+  it("should show an error when the plans fail to load", () => {
     const error = new Error("Network error");
     mockQuery(undefined, { error });
     renderPage();
@@ -415,14 +415,14 @@ describe("PublicPlansPage", () => {
     expect(screen.getByText(messages.PublicPlans.messages.errors.loadFailed)).toBeInTheDocument();
   });
 
-  it("doesn't show an error for an aborted request", () => {
+  it("shouldn't show an error for an aborted request", () => {
     (handleApolloError as jest.Mock).mockReturnValueOnce({ wasRealError: false });
     mockQuery(undefined, { error: new Error("aborted") });
     renderPage();
     expect(screen.queryByText(messages.PublicPlans.messages.errors.loadFailed)).not.toBeInTheDocument();
   });
 
-  describe("downloading a plan from its title", () => {
+  describe("should download a plan from its title", () => {
     const originalFetch = global.fetch;
     const originalCreate = window.URL.createObjectURL;
     const originalRevoke = window.URL.revokeObjectURL;
@@ -445,7 +445,7 @@ describe("PublicPlansPage", () => {
       clickSpy.mockRestore();
     });
 
-    it("downloads the PDF the same way the landing page does", async () => {
+    it("should download the PDF the same way the landing page does", async () => {
       const user = userEvent.setup();
       global.fetch = jest.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(["%PDF"]) }) as jest.Mock;
       renderPage();
@@ -462,7 +462,7 @@ describe("PublicPlansPage", () => {
       expect(mockToastAdd).not.toHaveBeenCalled();
     });
 
-    it("shows an error toast when the download fails", async () => {
+    it("should show an error toast when the download fails", async () => {
       const user = userEvent.setup();
       global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 500 }) as jest.Mock;
       renderPage();
@@ -489,13 +489,13 @@ describe("PublicPlansPage", () => {
 });
 
 describe("toLandingPath", () => {
-  it("links to the landing page with the DOI's slash kept as a slash", () => {
+  it("should link to the landing page with the DOI's slash kept as a slash", () => {
     expect(toLandingPath("https://doi.org/10.48321/D1ABC")).toBe("/dmps/10.48321/D1ABC");
   });
 });
 
 describe("toLandingSlug", () => {
-  it("strips the DOI resolver from the DMP ID", () => {
+  it("should strip the DOI resolver from the DMP ID", () => {
     expect(toLandingSlug("https://doi.org/10.48321/D1ABC")).toBe("10.48321/D1ABC");
     expect(toLandingSlug("http://dx.doi.org/10.48321/D1ABC")).toBe("10.48321/D1ABC");
     expect(toLandingSlug("10.48321/D1ABC")).toBe("10.48321/D1ABC");
