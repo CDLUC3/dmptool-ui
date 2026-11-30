@@ -263,6 +263,8 @@ const PublicPlansPage: React.FC = () => {
                     selectedKey={sort}
                     onChange={handleSortChange}
                     selectClasses={styles.sortSelect}
+                    // There's nothing to sort when the search or filters match no plans
+                    isDisabled={totalCount === 0}
                   />
                 </div>
 

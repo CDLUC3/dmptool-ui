@@ -1,6 +1,7 @@
 ## Added
-- Added the Public Plans page (`/public-plans`). 
-- Added the `PublicPlansSearch` query. Added `/public-plans` to `excludedPaths` in `proxy.ts` so the page works without a login [#565]
+- Added the Public Plans page (`/public-plans`)[#565]
+- Added the `PublicPlansSearch` query[#565]
+- Added `/public-plans` to `excludedPaths` in `proxy.ts` so the page works without a login [#565]
 - Hooked up the Funder Requirements page to the new `publishedFunderTemplates` query resolver, which works without a login. `useFunderTemplates` now wraps that query and gives the page empty link lists when a template has none. Removed the stub data (`funderTemplatesStubData.ts`); the page tests now check the search, sort and page variables the page sends, since the API does the searching, sorting and paging [#653]
 - Added the `/api/download-template?versionedTemplateId=<id>&format=<pdf|docx>` route, which the Funder Requirements page's Word and PDF links use. It fetches the file from dmptool-narrative-generator's public `/templates/:versionedTemplateId/narrative.<format>` endpoint without sending the user's cookies, and only accepts a numeric id and the `pdf` and `docx` formats [#653]
 - Added email confirmation for alias emails. After an alias is added on the profile page, and when "Resend verification link" is used, the UI asks `dmptool-auth` (`POST /email-confirmation/token`) to email a confirmation link. Moved the confirm page from `/email/confirm-email/[userId]/[token]` to `/email/confirm-email/[token]`, because the token already identifies the user. The page now asks signed-out users to sign in, and confirms the email (`POST /email-confirmation/confirm`) as soon as a signed-in user opens it. Email link scanners aren't signed in, so they can't use up the link. If the request fails unexpectedly, the page shows a "Try again" button. Added `useSendEmailConfirmation`, `utils/emailConfirmation.ts`, the `email.*` routes, and the `EmailConfirmation` translations in en-US and pt-BR [#106]
@@ -222,6 +223,7 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Stopped logging access tokens in the `/api/download-narrative` route [#565]
 - Fixed duplicate fundings on the Add funding page (`/projects/:projectId/fundings/add`): a second submit while saving, such as a double click or a click while the next page loads, added the funding again. Save changes now ignores repeat submits, shows "Saving..." and stays disabled until the next page loads, and is enabled again when saving fails [#653]
 - Fixed the e2e test "Back returns to the previous step", which failed on AWS dev: it now waits for the Add funding details page before clicking Back, so it can't click the Back button of the page being replaced. `clickAndWaitFor` now finds its target again when the element it clicked has been removed from the page, and its failure message includes why the last click failed [#653]
 - Fixed `DmpTable` so a column's initial `direction` sets the table's sort, which screen readers announce through `aria-sort`, and hid the sort arrows from screen readers [#609]

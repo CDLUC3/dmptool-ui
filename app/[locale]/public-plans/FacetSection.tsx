@@ -35,6 +35,7 @@ export interface FacetSectionProps {
   isDisabled?: boolean;
 }
 
+// A collapsible section of facet options, with a "Show more" button if there are more than VISIBLE_FACET_COUNT options
 const FacetSection: React.FC<FacetSectionProps> = ({
   id,
   label,
@@ -59,7 +60,9 @@ const FacetSection: React.FC<FacetSectionProps> = ({
     <Disclosure className={styles.facet} defaultExpanded={defaultExpanded} id={id}>
       <Heading level={3} className={styles.facetHeading}>
         <Button slot="trigger" className={styles.facetTrigger}>
-          <span>{t("heading", { label, count: options.length })}</span>
+          {/* Screen readers get "Funder, 7 options" instead of "Funder (7)", so the count has a meaning */}
+          <span aria-hidden="true">{t("heading", { label, count: options.length })}</span>
+          <span className="hidden-accessibly">{t("headingLabel", { label, count: options.length })}</span>
           <DmpIcon
             icon="keyboard_arrow_down"
             width="20px"
@@ -89,9 +92,15 @@ const FacetSection: React.FC<FacetSectionProps> = ({
                       <polyline points="1 9 7 14 15 4" />
                     </svg>
                   </div>
-                  {/* The name wraps within the space left by the box; the count stays right-aligned */}
-                  <span className={styles.facetOptionLabel}>{option.name}</span>{" "}
-                  <span className={styles.facetOptionCount}>{t("count", { count: option.count })}</span>
+                  {/* The name wraps within the space left by the box; the count stays right-aligned.
+                      Screen readers get "Funder 1, 10 plans" instead of "Funder 1 (10)" */}
+                  <span className={styles.facetOptionLabel} aria-hidden="true">{option.name}</span>{" "}
+                  <span className={styles.facetOptionCount} aria-hidden="true">
+                    {t("count", { count: option.count })}
+                  </span>
+                  <span className="hidden-accessibly">
+                    {t("optionLabel", { name: option.name, count: option.count })}
+                  </span>
                 </Checkbox>
               ))}
             </CheckboxGroup>
@@ -99,7 +108,6 @@ const FacetSection: React.FC<FacetSectionProps> = ({
               <Button
                 className={`link ${styles.showMore}`}
                 aria-controls={listId}
-                aria-expanded={showAll}
                 onPress={() => setShowAll((prev) => !prev)}
               >
                 {showAll ? t("showLess") : t("showMore")}

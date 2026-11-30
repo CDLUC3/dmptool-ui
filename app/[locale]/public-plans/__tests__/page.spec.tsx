@@ -193,9 +193,9 @@ describe("PublicPlansPage", () => {
 
   it("shows the number of options in each facet and starts with only the funders expanded", () => {
     renderPage();
-    const funder = screen.getByRole("button", { name: "Funder (7)" });
+    const funder = screen.getByRole("button", { name: "Funder, 7 options" });
     expect(funder).toHaveAttribute("aria-expanded", "true");
-    for (const name of ["Institution (1)", "Language (1)", "Subject (1)"]) {
+    for (const name of ["Institution, 1 option", "Language, 1 option", "Subject, 1 option"]) {
       expect(screen.getByRole("button", { name })).toHaveAttribute("aria-expanded", "false");
     }
   });
@@ -204,25 +204,46 @@ describe("PublicPlansPage", () => {
     const user = userEvent.setup();
     renderPage();
     expect(screen.getAllByRole("checkbox")).toHaveLength(5);
-    expect(screen.getByRole("checkbox", { name: "Funder 5 (6)" })).toBeInTheDocument();
-    expect(screen.queryByRole("checkbox", { name: "Funder 6 (5)" })).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Funder 5, 6 plans" })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Funder 6, 5 plans" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Show more" }));
-    expect(screen.getByRole("checkbox", { name: "Funder 7 (4)" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Funder 7, 4 plans" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Show less" }));
-    expect(screen.queryByRole("checkbox", { name: "Funder 7 (4)" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Funder 7, 4 plans" })).not.toBeInTheDocument();
+  });
+
+  it("shows counts as \"(N)\" but reads them to screen readers as options and plans", () => {
+    renderPage();
+    const funder = screen.getByRole("button", { name: "Funder, 7 options" });
+    const visibleHeading = within(funder).getByText("Funder (7)");
+    expect(visibleHeading).toHaveAttribute("aria-hidden", "true");
+
+    const option = screen.getByRole("checkbox", { name: "Funder 1, 10 plans" }).closest("label") as HTMLElement;
+    expect(option.querySelector(".facetOptionLabel")).toHaveAttribute("aria-hidden", "true");
+    expect(option.querySelector(".facetOptionCount")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("doesn't give Show more an aria-expanded state, since its text already changes", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const showMore = screen.getByRole("button", { name: "Show more" });
+    expect(showMore).not.toHaveAttribute("aria-expanded");
+
+    await user.click(showMore);
+    expect(screen.getByRole("button", { name: "Show less" })).not.toHaveAttribute("aria-expanded");
   });
 
   it("keeps the global react-aria-Checkbox class on facet options so the checkbox styles apply", () => {
     renderPage();
-    const label = screen.getByRole("checkbox", { name: "Funder 1 (10)" }).closest("label");
+    const label = screen.getByRole("checkbox", { name: "Funder 1, 10 plans" }).closest("label");
     expect(label).toHaveClass("react-aria-Checkbox");
   });
 
   it("shows each facet option's name and count separately, so the name can wrap and the count stays right-aligned", () => {
     renderPage();
-    const option = screen.getByRole("checkbox", { name: "Funder 1 (10)" }).closest("label") as HTMLElement;
+    const option = screen.getByRole("checkbox", { name: "Funder 1, 10 plans" }).closest("label") as HTMLElement;
     expect(option.querySelector(".facetOptionLabel")).toHaveTextContent(/^Funder 1$/);
     expect(option.querySelector(".facetOptionCount")).toHaveTextContent(/^\(10\)$/);
   });
@@ -230,8 +251,8 @@ describe("PublicPlansPage", () => {
   it("opens a collapsed facet section", async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.click(screen.getByRole("button", { name: "Subject (1)" }));
-    expect(screen.getByRole("checkbox", { name: "Earth Sciences (1)" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Subject, 1 option" }));
+    expect(screen.getByRole("checkbox", { name: "Earth Sciences, 1 plan" })).toBeInTheDocument();
   });
 
   it("filters by the checked facets and can clear them", async () => {
@@ -244,11 +265,11 @@ describe("PublicPlansPage", () => {
     expect(clearFilters).toHaveClass("secondary");
     expect(clearFilters).not.toHaveClass("link");
 
-    await user.click(screen.getByRole("checkbox", { name: "Funder 2 (9)" }));
+    await user.click(screen.getByRole("checkbox", { name: "Funder 2, 9 plans" }));
     expect(lastOptions()).toEqual(expect.objectContaining({ funderIds: ["https://ror.org/funder2"], offset: 0 }));
 
-    await user.click(screen.getByRole("button", { name: "Language (1)" }));
-    await user.click(screen.getByRole("checkbox", { name: "English (2)" }));
+    await user.click(screen.getByRole("button", { name: "Language, 1 option" }));
+    await user.click(screen.getByRole("checkbox", { name: "English, 2 plans" }));
     expect(lastOptions()).toEqual(expect.objectContaining({
       funderIds: ["https://ror.org/funder2"],
       languages: ["eng"],
@@ -373,14 +394,17 @@ describe("PublicPlansPage", () => {
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
   });
 
-  it("says when nothing matches the search", async () => {
+  it("says when nothing matches the search, and disables Sort by since there's nothing to sort", async () => {
     const user = userEvent.setup();
     renderPage();
+    expect(screen.getByRole("button", { name: /Sort by/ })).toBeEnabled();
+
     await user.type(screen.getByRole("searchbox", { name: "Search" }), "zzz");
     mockQuery(results({ totalCount: 0, items: [] }));
     await user.click(screen.getByRole("button", { name: "Search plans" }));
     expect(screen.getByText("No public plans match your search.")).toBeInTheDocument();
     expect(screen.getByRole("complementary", { name: "Find a plan" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Sort by/ })).toBeDisabled();
   });
 
   it("shows an error when the plans fail to load", () => {

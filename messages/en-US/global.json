@@ -1296,7 +1296,9 @@
       "count": "({count})",
       "showMore": "Show more",
       "showLess": "Show less",
-      "none": "No options for the current results"
+      "none": "No options for the current results",
+      "headingLabel": "{label}, {count, plural, one {# option} other {# options}}",
+      "optionLabel": "{name}, {count, plural, one {# plan} other {# plans}}"
     },
     "plans": "Plans ({count})",
     "plansList": "Public plans",

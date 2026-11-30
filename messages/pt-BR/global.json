@@ -1310,7 +1310,9 @@
       "count": "({count})",
       "showMore": "Mostrar mais",
       "showLess": "Mostrar menos",
-      "none": "Nenhuma opção para os resultados atuais"
+      "none": "Nenhuma opção para os resultados atuais",
+      "headingLabel": "{label}, {count, plural, one {# opção} other {# opções}}",
+      "optionLabel": "{name}, {count, plural, one {# plano} other {# planos}}"
     },
     "plans": "Planos ({count})",
     "plansList": "Planos públicos",
