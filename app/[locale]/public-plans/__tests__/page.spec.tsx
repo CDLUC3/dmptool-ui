@@ -260,23 +260,6 @@ describe("PublicPlansPage", () => {
     expect(screen.getByText("No filters applied")).toBeInTheDocument();
   });
 
-  it("keeps a checked value that drops out of the facets, so it can be unchecked", async () => {
-    const user = userEvent.setup();
-    renderPage();
-    await user.click(screen.getByRole("checkbox", { name: "Funder 2 (9)" }));
-
-    // The new results no longer include Funder 2 in their facets
-    mockQuery(results({
-      facets: { ...results().facets, funderIds: [facet("https://ror.org/funder1", "Funder 1", 1)] },
-    }));
-    await user.click(screen.getByRole("checkbox", { name: "Funder 1 (10)" }));
-
-    const kept = screen.getByRole("checkbox", { name: "Funder 2 (0)" });
-    expect(kept).toBeChecked();
-    await user.click(kept);
-    expect(lastOptions().funderIds).toEqual(["https://ror.org/funder1"]);
-  });
-
   it("uses the app's search icon for the Search button", () => {
     renderPage();
     const button = screen.getByRole("button", { name: "Search plans" });
@@ -303,6 +286,24 @@ describe("PublicPlansPage", () => {
     expect(lastOptions()).not.toHaveProperty("query");
     expect(input).toHaveValue("");
     expect(input).toHaveFocus();
+  });
+
+  it("shows all plans again when the search field is emptied, without waiting for a submit", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const input = screen.getByRole("searchbox", { name: "Search" });
+    await user.type(input, "ocean");
+    await user.click(screen.getByRole("button", { name: "Search plans" }));
+    expect(lastOptions()).toEqual(expect.objectContaining({ query: "ocean" }));
+
+    // Editing the term doesn't search until it's submitted
+    await user.type(input, "s");
+    expect(lastOptions()).toEqual(expect.objectContaining({ query: "ocean" }));
+
+    await user.clear(input);
+    expect(lastOptions()).not.toHaveProperty("query");
+    expect(lastOptions()).toEqual(expect.objectContaining({ offset: 0 }));
+    expect(screen.queryByText(/Showing results for/)).not.toBeInTheDocument();
   });
 
   it("offers Featured, Newest, Oldest and Title sorts, starting with Featured", async () => {

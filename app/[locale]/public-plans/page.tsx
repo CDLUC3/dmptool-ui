@@ -25,7 +25,7 @@ import { FormInput, FormSelect } from "@/components/Form";
 import Loading from "@/components/Loading";
 import PageHeader from "@/components/PageHeader";
 import Pagination from "@/components/Pagination";
-import FacetSection, { FacetOption } from "./FacetSection";
+import FacetSection from "./FacetSection";
 import PublicPlanCard from "./PublicPlanCard";
 
 // Utils and other
@@ -62,26 +62,12 @@ const NO_FACETS: SelectedFacets = {
   subjects: [],
 };
 
-// The facets only list values found in the current results, so a checked value can drop out of them
-// (e.g. after checking a second funder). Add it back, with a count of 0, so it can still be unchecked.
-const withSelectedOptions = (
-  options: FacetOption[],
-  selected: string[],
-  knownNames: Map<string, string>
-): FacetOption[] => {
-  const missing = selected
-    .filter((id) => !options.some((option) => option.id === id))
-    .map((id) => ({ id, name: knownNames.get(id) ?? id, count: 0 }));
-  return [...options, ...missing];
-};
-
 const PublicPlansPage: React.FC = () => {
   const t = useTranslations("PublicPlans");
   const Global = useTranslations("Global");
   const errorRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const resultsHeadingRef = useRef<HTMLHeadingElement | null>(null);
-  const facetNamesRef = useRef<Map<string, string>>(new Map());
 
   const [errors, setErrors] = useState<string[]>([]);
   const [searchInput, setSearchInput] = useState("");
@@ -122,21 +108,22 @@ const PublicPlansPage: React.FC = () => {
   const hasCriteria = searchTerm !== "" || filterCount > 0;
   const hasNoPlans = !!results && !loading && totalCount === 0 && !hasCriteria;
 
-  // Remember facet names, so a checked value that drops out of the facets keeps its label
-  useEffect(() => {
-    if (!results) return;
-    Object.values(results.facets).forEach((facetList) => {
-      if (!Array.isArray(facetList)) return;
-      facetList.forEach((facet) => facetNamesRef.current.set(facet.id, facet.name));
-    });
-  }, [results]);
-
   const goToFirstPage = () => setCurrentPage(1);
 
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSearchTerm(searchInput.trim());
     goToFirstPage();
+  };
+
+  // Emptying the field (deleting the text, the browser's clear button or Escape) shows all plans again,
+  // as "Clear search" does. Any other change waits for the search to be submitted
+  const handleSearchInputChange = (value: string) => {
+    setSearchInput(value);
+    if (value === "" && searchTerm !== "") {
+      setSearchTerm("");
+      goToFirstPage();
+    }
   };
 
   const handleClearSearch = () => {
@@ -207,7 +194,7 @@ const PublicPlansPage: React.FC = () => {
                         label={t("search.label")}
                         ariaDescribedBy="public-plans-search-help"
                         value={searchInput}
-                        onChange={(e) => setSearchInput(e.target.value)}
+                        onChange={(e) => handleSearchInputChange(e.target.value)}
                         className={styles.searchInput}
                       />
                       <Button
@@ -241,11 +228,7 @@ const PublicPlansPage: React.FC = () => {
                       key={key}
                       id={`facet-${key}`}
                       label={t(`facets.${labelKey}`)}
-                      options={withSelectedOptions(
-                        results.facets[key],
-                        selectedFacets[key],
-                        facetNamesRef.current
-                      )}
+                      options={results.facets[key]}
                       selected={selectedFacets[key]}
                       onChange={(ids) => handleFacetChange(key, ids)}
                       defaultExpanded={index === 0}

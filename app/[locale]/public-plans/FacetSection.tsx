@@ -48,7 +48,8 @@ const FacetSection: React.FC<FacetSectionProps> = ({
   const [showAll, setShowAll] = useState(false);
   const listId = `${id}-options`;
 
-  // Keep checked options visible even when they are past the first few, so they can always be unchecked
+  // While collapsed, show the first VISIBLE_FACET_COUNT options plus any checked option further down the
+  // list, so the user can see what's checked without opening "Show more"
   const visibleOptions = showAll
     ? options
     : options.filter((option, index) => index < VISIBLE_FACET_COUNT || selected.includes(option.id));
