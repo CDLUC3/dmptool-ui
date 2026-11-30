@@ -10,7 +10,7 @@ import { PublicPlansSearchQuery } from "@/generated/graphql";
 // Utils and other
 import { useToast } from "@/context/ToastContext";
 import { Link } from "@/i18n/routing";
-import { useFormatDateWithMonth } from "@/hooks/useFormatDate";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { logECS, routePath } from "@/utils/index";
 import { downloadPlanPdf } from "./downloadPlanPdf";
 import styles from "./publicPlans.module.scss";
@@ -34,7 +34,7 @@ const PublicPlanCard: React.FC<PublicPlanCardProps> = ({ plan }) => {
   const Messages = useTranslations("PublicPlans.messages");
   const toastState = useToast();
   const [isDownloading, setIsDownloading] = useState(false);
-  const formatDate = useFormatDateWithMonth();
+  const formatDate = useFormatDate();
   const titleId = `public-plan-${plan.planId ?? plan.dmpId}`;
   const created = formatDate(plan.created);
   const language = plan.language || plan.languageCode;
@@ -71,9 +71,9 @@ const PublicPlanCard: React.FC<PublicPlanCardProps> = ({ plan }) => {
         aria-labelledby={titleId}
       >
         <div className={styles.planCardMain}>
-          {/* {plan.featured && ( */}
-          <span className={styles.featuredBadge}>{t("featured")}</span>
-          {/* )} */}
+          {plan.featured && (
+            <span className={styles.featuredBadge}>{t("featured")}</span>
+          )}
 
           {plan.templateTitle && (
             <p className={styles.planTemplate}>{plan.templateTitle}</p>

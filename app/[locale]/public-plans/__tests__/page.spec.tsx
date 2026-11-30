@@ -151,7 +151,7 @@ describe("PublicPlansPage", () => {
       .toHaveAttribute("href", "/dmps/10.48321/D1PLAN1");
     expect(first.getByText("DMP ID").closest("a")).toBeNull();
     expect(first.getByText("Creation date:")).toBeInTheDocument();
-    expect(first.getByText("Jun 27, 2024")).toBeInTheDocument();
+    expect(first.getByText("06-27-2024")).toBeInTheDocument();
     expect(first.getByText("Language:")).toBeInTheDocument();
     expect(first.getByText("English")).toBeInTheDocument();
   });
