@@ -186,8 +186,16 @@ const DeveloperToolsPage: React.FC = () => {
 
   // Check if the user has admin privileges and set the isAdmin state accordingly
   useEffect(() => {
-    if (["ADMIN", "SUPERADMIN"].includes(data?.me?.role || "")) {
-      setIsAdmin(true);
+    if (data && data.me) {
+      if (["ADMIN", "SUPERADMIN"].includes(data?.me?.role || "")) {
+        setIsAdmin(true);
+      }
+
+      setFormData((prevData) => ({
+        ...prevData,
+        contactName: [data?.me?.givenName, data?.me?.surName].filter(Boolean).join(" ") || "",
+        contactEmail: data?.me?.email || "",
+      }));
     }
   }, [data]);
 
@@ -202,6 +210,12 @@ const DeveloperToolsPage: React.FC = () => {
   function getAPIDocsLink(label: string = "API documentation") {
     const url: string = process.env.NEXT_PUBLIC_API_DOCS_URL || "http://localhost:4060/api/v3/documentation";
     return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  }
+
+  // Generate a link to the contact page for API integration inquiries
+  function getContactLink() {
+    const url: string = routePath("app.contact");
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer">${t("contactUsLink")}</a>`;
   }
 
   // Show loading message on first page load when getting user
@@ -242,8 +256,13 @@ const DeveloperToolsPage: React.FC = () => {
               html={t("instructions", { link: getAPIDocsLink(t("instructionsLink")) })}
               options={{ allowedTags: ["a"], allowedAttributes: { a: ["href", "target", "rel"] } }}
             />
+            {isAdmin && (
+              <SanitizeHTML
+                html={t("instructionsAuthCode", { link: getContactLink() })}
+                options={{ allowedTags: ["a"], allowedAttributes: { a: ["href", "target", "rel"] } }}
+              />
+            )}
           </div>
-          <div>{t("securityWarning")}</div>
 
           <div className={styles.sectionContainer}>
             <div className={styles.sectionContent}>
@@ -291,6 +310,8 @@ const DeveloperToolsPage: React.FC = () => {
                     {isUpdating ? t("btnUpdating") : t("btnUpdate")}
                   </Button>
                 </div>
+
+                <div className={styles.securityWarning}>{t("securityWarning")}</div>
 
                 <div className={`${styles.formRow} ${styles.twoItemRow}`}>
                   <FormInput

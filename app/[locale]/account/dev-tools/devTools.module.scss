@@ -27,3 +27,10 @@
     gap: 20px;
   }
 }
+
+.securityWarning {
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-4);
+  color: var(--red-500);
+  font-size: var(--font-size-2);
+}
