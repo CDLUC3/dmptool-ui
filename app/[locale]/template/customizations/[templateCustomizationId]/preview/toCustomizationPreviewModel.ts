@@ -50,8 +50,8 @@ function toQuestion(
     guidanceSources: isCustom
       ? toPreviewGuidanceSources({ tagIds: [], guidance: EMPTY_GUIDANCE_LOOKUP, owner: null, researcher })
       : toPreviewGuidanceSources({
-          tagIds: section.tagIds,
-          tagNames: section.tagNames,
+          tagIds: question.tagIds ?? [],
+          tagNames: question.tagNames,
           guidance,
           owner,
           ownerGuidanceHtml: [section.guidance, question.guidanceText],

@@ -19,6 +19,8 @@ const baseQuestion = (overrides: Partial<CustomizationPreviewQuestion> = {}): Cu
   useSampleTextAsDefault: false,
   required: false,
   json: '{"type":"textArea"}',
+  tagIds: [5],
+  tagNames: new Map([[5, "Data & <Metadata>"]]),
   ...overrides,
 });
 
@@ -41,8 +43,6 @@ const baseSection = (questions: CustomizationPreviewQuestion[]): CustomizationPr
   requirements: null,
   guidance: "<p>Owner section guidance</p>",
   customizationGuidance: "<p>Org section guidance</p>",
-  tagIds: [5],
-  tagNames: new Map([[5, "Data & <Metadata>"]]),
   questions,
 });
 

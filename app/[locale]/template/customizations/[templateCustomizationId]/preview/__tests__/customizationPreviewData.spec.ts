@@ -48,7 +48,12 @@ const OVERVIEW = {
   me: { id: 3, affiliation: { uri: "https://ror.org/uni", displayName: "University of Example", acronyms: [] } },
 };
 
-const versionedQuestion = (id: number, questionId: number, conditions: { id: number }[] = []) => ({
+const versionedQuestion = (
+  id: number,
+  questionId: number,
+  conditions: { id: number }[] = [],
+  tags: { id: number; name: string }[] = []
+) => ({
   id,
   questionId,
   displayOrder: 1,
@@ -61,6 +66,7 @@ const versionedQuestion = (id: number, questionId: number, conditions: { id: num
   json: '{"type":"radioButtons"}',
   displayLogicAction: QuestionConditionActionType.ShowQuestion,
   displayLogicMatchType: QuestionConditionMatchType.Any,
+  tags,
   versionedQuestionConditions: conditions,
 });
 
@@ -79,7 +85,10 @@ const TEMPLATE = {
         guidance: "<p>Owner section guidance</p>",
         displayOrder: 1,
         tags: [{ id: 5, name: "Storage" }],
-        versionedQuestions: [versionedQuestion(101, 9001), versionedQuestion(102, 9002, [{ id: 1 }])],
+        versionedQuestions: [
+          versionedQuestion(101, 9001),
+          versionedQuestion(102, 9002, [{ id: 1 }], [{ id: 7, name: "Sharing" }]),
+        ],
       },
     ],
   },
@@ -117,7 +126,7 @@ describe("loadCustomizationPreview", () => {
     expect(data.org).toEqual({ uri: "https://ror.org/uni", displayName: "University of Example", acronyms: [] });
     expect(data.sections.map((section) => section.name)).toEqual(["Data", "Our section"]);
     const [base, custom] = data.sections;
-    expect(base).toMatchObject({ customizationGuidance: "<p>Org section guidance</p>", tagIds: [5] });
+    expect(base).toMatchObject({ customizationGuidance: "<p>Org section guidance</p>" });
     expect(base.questions.map((question) => question.identity)).toEqual([
       { kind: "base", versionedQuestionId: 101 },
       { kind: "base", versionedQuestionId: 102 },
@@ -125,6 +134,21 @@ describe("loadCustomizationPreview", () => {
     expect(base.questions[1].customization).toEqual({ guidanceText: "<p>Org guidance</p>", sampleText: "Org sample" });
     expect(custom).toMatchObject({ identity: { kind: "custom", customSectionId: 4 }, guidance: "<p>Custom section guidance</p>" });
     expect(custom.questions[0]).toMatchObject({ questionText: "Our question", required: true });
+  });
+
+  it("gives each base question its own published tags, or its section's when it has none, and loads their guidance", async () => {
+    const { client, query } = clientWith();
+
+    const data = await loadCustomizationPreview(client, 8);
+
+    const [base, custom] = data.sections;
+    expect(base.questions.map(({ tagIds, tagNames }) => ({ tagIds, tagNames: [...(tagNames ?? [])] }))).toEqual([
+      { tagIds: [5], tagNames: [[5, "Storage"]] },
+      { tagIds: [7], tagNames: [[7, "Sharing"]] },
+    ]);
+    expect(custom.questions[0].tagIds).toBeUndefined();
+    const guidanceCall = query.mock.calls.find(([options]) => options.query === PreviewGuidanceDocument);
+    expect(guidanceCall?.[0]).toMatchObject({ variables: { tagIds: [5, 7] } });
   });
 
   it("loads display logic only for questions with conditions, keyed by versioned question id", async () => {

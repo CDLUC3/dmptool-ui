@@ -77,6 +77,10 @@ query CustomizationPreviewTemplate($versionedTemplateId: Int!) {
         questionId
         displayLogicAction
         displayLogicMatchType
+        tags {
+          id
+          name
+        }
         versionedQuestionConditions {
           id
         }
