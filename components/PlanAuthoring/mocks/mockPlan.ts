@@ -141,7 +141,7 @@ export const mockPlan = makeRawPlan({
     id: 1,
     name: "NSF GEO 2026 Template",
     version: "v1",
-    owner: { name: "National Science Foundation", uri: NSF },
+    owner: { name: "National Science Foundation", uri: NSF, displayAbbreviation: "NSF", acronyms: ["NSF"] },
   },
   fundings: [
     { projectFunding: { affiliation: { displayName: "National Science Foundation (nsf.gov)" } } },

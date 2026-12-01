@@ -27,6 +27,7 @@ import {
   type PlanQuestionDefinition,
   type PlanQuestionIdentity,
   type PlanQuestionJsonError,
+  type PlanQuestionOwnerOrg,
   type PlanSectionDefinition,
   type PlanSectionIdentity,
 } from "./model";
@@ -328,21 +329,26 @@ function guidanceHtml(items: PlanAuthoringGuidanceSource["items"]): string[] {
     .filter(Boolean);
 }
 
-// A custom question's requirements belong to the org that added it. The API
-// files its guidance and sample under that org; with neither, there is no
-// source to name it from.
-function toRequirementOrgLabel(
+// A custom question belongs to the org that added it. The API files its
+// guidance and sample under that org; with neither, there is no source to
+// name it from.
+function toOwnerOrg(
   question: PlanAuthoringQuestion,
   sources: PlanAuthoringGuidanceSource[],
   plan: PlanAuthoringPlan
-): string | undefined {
-  if (!question.requirementText) {
+): PlanQuestionOwnerOrg | undefined {
+  if (question.questionType === "CUSTOM") {
+    const source = sources[0];
+    return source ? { name: source.label, shortName: source.shortName } : undefined;
+  }
+  const owner = plan.versionedTemplate?.owner;
+  if (!owner?.name) {
     return undefined;
   }
-  if (question.questionType === "CUSTOM") {
-    return sources[0]?.label ?? undefined;
-  }
-  return plan.versionedTemplate?.owner?.name ?? undefined;
+  return {
+    name: owner.name,
+    shortName: owner.displayAbbreviation || owner.acronyms?.find(Boolean),
+  };
 }
 
 // Both `affiliation-<uri>` and `customization-<uri>` sources can appear for
@@ -427,13 +433,15 @@ function toQuestion(
   const answerJson = fromStoredAnswerJson(questionType, question.answer?.json);
   const sources = compact(question.guidanceSources);
   const modified = question.answer?.modified;
+  const ownerOrg = toOwnerOrg(question, sources, plan);
 
   return {
     identity: toQuestionIdentity(question),
     sectionIdentity,
     title: question.questionText ?? "",
     requirementHtml: question.requirementText ?? undefined,
-    requirementOrgLabel: toRequirementOrgLabel(question, sources, plan),
+    requirementOrgLabel: question.requirementText ? ownerOrg?.name : undefined,
+    ownerOrg,
     required: question.required ?? false,
     questionType,
     parsedJson,

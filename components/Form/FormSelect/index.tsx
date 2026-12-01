@@ -27,7 +27,7 @@ interface MySelectProps<T extends SelectItem>
   ariaLabel?: string;
   hideLabelVisually?: boolean;
   errorMessage?: string | ((validation: ValidationResult) => string);
-  helpMessage?: string;
+  helpMessage?: string | React.ReactNode;
   description?: string;
   selectClasses?: string;
   isRequired?: boolean;

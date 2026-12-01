@@ -108,6 +108,7 @@ describe("toTemplatePreviewModel", () => {
       comments: [],
       requirementHtml: "<p>Required by NSF</p>",
       requirementOrgLabel: "National Science Foundation",
+      ownerOrg: { name: "National Science Foundation", shortName: "NSF" },
       sampleText: "<p>We will collect...</p>",
       sampleTextOrgLabel: "National Science Foundation",
       useSampleTextAsDefault: true,
@@ -210,6 +211,26 @@ describe("toTemplatePreviewModel", () => {
     );
 
     expect(model.sections[0].questions[0].jsonError).toBe("missing");
+  });
+
+  it("names the owner by its acronym, or its name without one, and no one without an owner", () => {
+    const ownerOrgOf = (owner: TemplatePreviewTemplate["owner"]) =>
+      toTemplatePreviewModel(
+        makeTemplate({
+          owner,
+          sections: [{ id: 1, name: "Data", displayOrder: 1, questions: [{ id: 10, displayOrder: 1, json: '{"type":"text"}' }] }],
+        })
+      ).sections[0].questions[0].ownerOrg;
+
+    expect(ownerOrgOf({ ...OWNER, displayAbbreviation: null, acronyms: ["NSF-A"] })).toEqual({
+      name: "National Science Foundation",
+      shortName: "NSF-A",
+    });
+    expect(ownerOrgOf({ ...OWNER, displayAbbreviation: null, acronyms: [] })).toEqual({
+      name: "National Science Foundation",
+      shortName: "National Science Foundation",
+    });
+    expect(ownerOrgOf(null)).toBeUndefined();
   });
 
   it("allows answering and shows customize guidance, but turns off comments", () => {

@@ -1072,7 +1072,8 @@
     "helpText": {
       "searchHelpText": "Search by research organization, field station or lab, template description, etc.",
       "funderSearch": "Search by research organization, funder name, or related keywords.",
-      "dataFlags": "Mark all of the statements that are true about the dataset"
+      "dataFlags": "Mark all of the statements that are true about the dataset",
+      "fromOrg": "<org>{shortName}</org>: {help}"
     },
     "descriptions": {
       "requiredFieldDescription": "Warn users that this is considered a required question for this DMP template by the organization. Users will be able to choose to ignore this within the tool and will not be required to answer before moving it."
