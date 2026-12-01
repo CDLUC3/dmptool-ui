@@ -208,6 +208,7 @@ describe("toPlanAuthoringModel question fields", () => {
       required: false,
       requirementHtml: undefined,
       requirementOrgLabel: undefined,
+      ownerOrg: { name: "National Science Foundation" },
       useSampleTextAsDefault: false,
     });
     expect(plain.customizationSampleText).toBeUndefined();
@@ -289,8 +290,23 @@ describe("toPlanAuthoringModel question fields", () => {
     );
 
     expect(labelled.requirementOrgLabel).toBe("University of California");
+    expect(labelled.ownerOrg).toEqual({ name: "University of California", shortName: UCOP });
     expect(unlabelled.requirementHtml).toBe("<p>Org requires this</p>");
     expect(unlabelled.requirementOrgLabel).toBeUndefined();
+    expect(unlabelled.ownerOrg).toBeUndefined();
+  });
+
+  it("reads the template owner's short name from its display abbreviation, then its acronyms", () => {
+    const ownerOrgFor = (owner: { displayAbbreviation?: string | null; acronyms?: string[] | null }) =>
+      mapQuestions(
+        [makeRawQuestion({ versionedQuestionId: 1, guidanceSources: [] })],
+        EMPTY_PLAN_AUTHORING_VIEWER,
+        { versionedTemplate: { name: "NSF", version: "v1", owner: { name: "National Science Foundation", uri: NSF, ...owner } } }
+      )[0].ownerOrg;
+
+    expect(ownerOrgFor({ displayAbbreviation: "NSF", acronyms: ["NSFA"] })).toEqual({ name: "National Science Foundation", shortName: "NSF" });
+    expect(ownerOrgFor({ displayAbbreviation: null, acronyms: ["NSF"] })).toEqual({ name: "National Science Foundation", shortName: "NSF" });
+    expect(ownerOrgFor({ acronyms: [] })).toEqual({ name: "National Science Foundation", shortName: undefined });
   });
 
   it.each([

@@ -17,6 +17,7 @@ import {
   collectLockedGuidanceOrgIds,
   questionAnchorId,
   questionKey,
+  type PlanQuestionOwnerOrg,
 } from "../model";
 import PlanQuestionHeader from "../PlanQuestionHeader";
 import PlanQuestionSidebar from "../PlanQuestionSidebar";
@@ -48,6 +49,7 @@ interface PlanResearchOutputEditScreenProps {
 interface ResearchOutputRowFormProps {
   seed: ResearchOutputTable;
   columns: ResearchOutputTableQuestionType["columns"];
+  helpOrg?: PlanQuestionOwnerOrg;
   questionKeyParam: string;
   canEdit: boolean;
   isSaving: boolean;
@@ -60,6 +62,7 @@ interface ResearchOutputRowFormProps {
 function ResearchOutputRowForm({
   seed,
   columns,
+  helpOrg,
   questionKeyParam,
   canEdit,
   isSaving,
@@ -90,6 +93,7 @@ function ResearchOutputRowForm({
   return (
     <SingleResearchOutputComponent
       columns={columns}
+      helpOrg={helpOrg}
       rows={rows}
       setRows={setRows}
       showButtons={canEdit}
@@ -249,6 +253,7 @@ export default function PlanResearchOutputEditScreen({
               <ResearchOutputRowForm
                 seed={rowSeed}
                 columns={columns}
+                helpOrg={question.ownerOrg}
                 questionKeyParam={questionKeyParam}
                 canEdit={canEdit}
                 isSaving={isSaving}

@@ -1,4 +1,5 @@
 ## Added
+- Added the authoring organization's acronym as a prefix to research output field help text (e.g. "CDL: …") [#38]
 - Added the public Funder Requirements page (`/funder-requirements`): a searchable, sortable list of funder templates. It uses stub data until the backend adds a funder templates query and a download endpoint [#609]
 - Added an `ExternalLink` component for links that open in a new tab [#216]
 - Added a "Links" section to the template edit page sidebar (`/template/[templateId]`) for templates owned by a funder (`owner.funder`). Admins can add, edit and remove up to five funder links and five sample plan links, which are shown with the template on the Funder Requirements page. Added the `TemplateLinks` component, the `TemplateLinks` query, the `AddTemplateLink`, `UpdateTemplateLink` and `RemoveTemplateLink` mutations, and `funder` on the `Template` query's `owner` [#251]

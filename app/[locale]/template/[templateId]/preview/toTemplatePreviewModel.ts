@@ -14,6 +14,7 @@ import {
   previewTagIds,
   previewTagNames,
   toPreviewGuidanceSources,
+  toPreviewOwnerOrg,
   type PreviewExampleGuidance,
   type PreviewGuidanceLookup,
 } from "@/components/PlanPreview/previewGuidance";
@@ -66,6 +67,7 @@ function toQuestion(
     title: question.questionText ?? "",
     requirementHtml: question.requirementText ?? undefined,
     requirementOrgLabel: question.requirementText ? ownerName : undefined,
+    ownerOrg: toPreviewOwnerOrg(owner),
     required: question.required ?? false,
     questionType: typeof parsedJson.type === "string" ? parsedJson.type : "",
     parsedJson,

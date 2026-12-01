@@ -59,12 +59,20 @@ export interface PlanComment {
 
 export type PlanQuestionJsonError = "missing" | "parseFailed" | "unexpectedFormat";
 
+export interface PlanQuestionOwnerOrg {
+  name: string;
+  /** The org's acronym, when known. */
+  shortName?: string;
+}
+
 export interface PlanQuestionDefinition {
   identity: PlanQuestionIdentity;
   sectionIdentity: PlanSectionIdentity;
   title: string;
   requirementHtml?: string;
   requirementOrgLabel?: string;
+  /** The template owner, or for a custom question the org that added it. */
+  ownerOrg?: PlanQuestionOwnerOrg;
   required: boolean;
   questionType: string;
   parsedJson: Record<string, unknown>;

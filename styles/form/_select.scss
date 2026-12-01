@@ -37,7 +37,7 @@
     }
   }
 
-  span[aria-hidden]:not(.is-required) {
+  span[aria-hidden]:not(.is-required, .help-text span) {
     width: 1.5rem;
     line-height: 1.375rem;
     margin-left: 1rem;

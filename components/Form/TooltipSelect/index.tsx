@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
 
@@ -41,7 +41,7 @@ export interface TooltipSelectProps {
   onSelectionChange?: (key: Key | null) => void;
   name?: string;
   errorMessage?: string | ((validation: ValidationResult) => string);
-  helpMessage?: string;
+  helpMessage?: string | ReactNode;
   isRequired?: boolean;
   isRequiredVisualOnly?: boolean;
   defaultSelectedKey?: string;

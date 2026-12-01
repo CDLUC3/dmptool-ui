@@ -157,4 +157,16 @@ describe("toCustomizationPreviewModel", () => {
     });
     expect(custom.customizationSampleText).toBeUndefined();
   });
+
+  it("names the owner as a base question's author and the customizing org as a custom question's", () => {
+    const [base, custom] = toCustomizationPreviewModel(data([baseSection([baseQuestion(), customQuestion()])]))
+      .sections[0].questions;
+    const [, customWithoutOrg] = toCustomizationPreviewModel(
+      data([baseSection([baseQuestion(), customQuestion()])], { org: null })
+    ).sections[0].questions;
+
+    expect(base.ownerOrg).toEqual({ name: OWNER.displayName, shortName: "NSF" });
+    expect(custom.ownerOrg).toEqual({ name: ORG.displayName, shortName: "UoE" });
+    expect(customWithoutOrg.ownerOrg).toBeUndefined();
+  });
 });

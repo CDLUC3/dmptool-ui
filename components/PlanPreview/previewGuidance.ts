@@ -3,6 +3,7 @@ import { guidanceBlockHtml } from "@/components/PlanAuthoring/guidanceHtml";
 import {
   BEST_PRACTICE_GUIDANCE_LABEL,
   type PlanGuidanceSource,
+  type PlanQuestionOwnerOrg,
 } from "@/components/PlanAuthoring/model";
 
 export interface PreviewOrg {
@@ -43,6 +44,10 @@ export const EXAMPLE_ORG_GUIDANCE_ID = "template-preview-example-org";
 
 function orgShortName(org: PreviewOrg): string {
   return org.displayAbbreviation || org.acronyms?.find(Boolean) || org.displayName;
+}
+
+export function toPreviewOwnerOrg(org: PreviewOrg | null | undefined): PlanQuestionOwnerOrg | undefined {
+  return org ? { name: org.displayName, shortName: orgShortName(org) } : undefined;
 }
 
 interface PreviewTag {
