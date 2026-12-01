@@ -48,6 +48,7 @@ const routes = {
   "app.signup": "/signup",
   "app.contact": "/contact",
   "app.funderRequirements": "/funder-requirements",
+  "app.publicPlans": "/public-plans",
 
   // DMP Landing page route
   "dmp.landing": "/dmps/:slug",
