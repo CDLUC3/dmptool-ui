@@ -38,7 +38,6 @@ import {
   scrollToTop
 } from "@/utils/index";
 import styles from './contact.module.scss';
-import * as querystring from "node:querystring";
 
 interface ContactFormInterface {
   email: string;
