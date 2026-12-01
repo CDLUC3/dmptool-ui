@@ -17,10 +17,12 @@ import Loading from "@/components/Loading";
 import FormInput from "../../../../components/Form/FormInput";
 import { SanitizeHTML } from "@/utils";
 import { isValidEmail} from "@/utils/validation";
+import logECS from "../../../../utils/clientLogger";
 
 interface DeveloperToolsFields {
   clientId?: string;
   clientSecret?: string;
+  clientName?: string;
   contactName?: string;
   contactEmail?: string;
 }
@@ -28,6 +30,7 @@ interface DeveloperToolsFields {
 const EMPTY_FIELDS: DeveloperToolsFields = {
   clientId: "",
   clientSecret: "",
+  clientName: "",
   contactName: "",
   contactEmail: "",
 };
@@ -40,16 +43,19 @@ const DeveloperToolsPage: React.FC = () => {
   const errorRef = useRef<HTMLDivElement>(null);
 
   const { data, loading: queryLoading, error: queryError, refetch } = useQuery(MeDocument);
+  const [isLoading, setIsLoading] = useState(true);
   const [formData, setFormData] = useState<DeveloperToolsFields>({
     ...EMPTY_FIELDS,
     // Pre-fill contact name and email from the logged-in user
     contactName: [data?.me?.givenName, data?.me?.surName].filter(Boolean).join(" ") || "",
     contactEmail: data?.me?.email || "",
+    clientName: [data?.me?.givenName, data?.me?.surName].filter(Boolean).join(" ") || "",
   });
   const [errors, setErrors] = useState<Record<string, string | null | undefined>>({});
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRegenerating, setIsRegenerating] = useState(false);
   const isValid: boolean = !!formData.contactEmail && !errors.contactEmail;
 
   const clearErrors = () => {
@@ -84,22 +90,27 @@ const DeveloperToolsPage: React.FC = () => {
     switch (name) {
       case "contactName":
         if (!value || value.length <= 2) {
-          error = t("messages.errors.contactNameValidation");
+          error = t("contactNameValidation");
         }
         break;
       case "contactEmail":
-        if (!value || isValidEmail(value) === false) {
-          error = t("messages.errors.contactEmailValidation");
+        if (!value || !isValidEmail(value)) {
+          error = t("contactEmailValidation");
+        }
+        break;
+      case "clientName":
+        if (value && value.length <= 2) {
+          error = t("clientNameValidation");
         }
         break;
       case "clientId":
         if (!value || value.length <= 8) {
-          error = t("messages.errors.clientIdValidation");
+          error = t("clientIdValidation");
         }
         break;
       case "clientSecret":
         if (!value || value.length <= 8) {
-          error = t("messages.errors.clientSecretValidation");
+          error = t("clientSecretValidation");
         }
         break;
     }
@@ -112,75 +123,214 @@ const DeveloperToolsPage: React.FC = () => {
   };
 
   // Check whether form is valid before submitting
-  const isFormValid = (): boolean => {
+  const isFormValid = (registering = false): boolean => {
     // Initialize a flag for form validity
     let isValid = true;
     clearErrors();
 
+    const initialRegistrationFields = ["clientName", "contactName", "contactEmail"];
+
     // Iterate over formData to validate each field
     Object.keys(formData).forEach((key) => {
       const name = key as keyof DeveloperToolsFields;
-      const value = formData[name];
 
-      // Call validateField to update errors for each field
-      const error = validateField(name, value);
-      if (error) {
-        isValid = false;
+      // If the user is registering for the first time, only validate the initial registration fields
+      if (!registering || initialRegistrationFields.includes(name)) {
+        const value = formData[name];
+
+        // Call validateField to update errors for each field
+        const error = validateField(name, value);
+        if (error) {
+          isValid = false;
+        }
       }
     });
 
     return isValid;
   };
 
-  // Handle the generation of new credentials (clientId and clientSecret)
+  function handleOAuthClientResponse(client: any) {
+    setFormData((prevData) => ({
+      ...prevData,
+      clientId: client.client_id || "",
+      clientSecret: client.client_secret || "",
+      clientName: client.client_name || "",
+      contactName: client.extraClientMetadata?.contactName || "",
+      contactEmail: client.extraClientMetadata?.contactEmail || "",
+    }));
+  }
+
+  // Handle the generation of new client secret
   function handleCredentialGeneration() {
     if (data && data.me) {
       // Clear any existing errors
       clearErrors();
-      setIsSubmitting(true);
+      setIsRegenerating(true);
 
-      const hasCreds = !!formData.clientId && !!formData.clientSecret;
-      const successMsg = hasCreds ? t("credentialsRegenerated") : t("credentialsGenerated");
-      const errorMsg = hasCreds ? t("errorRegeneratingCredentials") : t("errorGeneratingCredentials");
+      setFormData((prevData) => ({
+        ...prevData,
+        clientSecret: crypto.randomUUID(),
+      }));
 
-      // TODO: Replace with call to the Auth service to generate new clientId and clientSecret
-      try {
-        const newClientId = `client-${Math.random().toString(36).substring(2, 10)}`;
-        const newClientSecret = `secret-${Math.random().toString(36).substring(2, 10)}`;
-
-        setFormData((prevData) => ({
-          ...prevData,
-          clientId: hasCreds ? prevData.clientId : newClientId,
-          clientSecret: newClientSecret,
-        }));
-
-        toast.add(successMsg, { type: "success" });
-      } catch (error) {
-        toast.add(errorMsg, { type: "error" });
-      }
-      setIsSubmitting(false);
+      setIsRegenerating(false);
     }
   }
 
-  // Handle form submission
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  // Fetch the OAuth client for the logged-in user
+  async function fetchOAuthClient() {
+    if (data && data.me) {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-clients/${data.me.id}`, {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+
+console.log("fetchOAuthClient response:", response);
+
+        if (response.ok) {
+          // If the client is found, update the form data with the retrieved client information
+          const body = await response.json();
+          if (body?.success && body.client) {
+            handleOAuthClientResponse(body.client);
+          }
+
+        } else if (response.status === 404) {
+          // No client found for the user, so set the form data to empty fields and pre-fill contact name and email
+          setFormData(() => ({
+            ...EMPTY_FIELDS,
+            contactName: [data.me?.givenName, data.me?.surName].filter(Boolean).join(" ") || "",
+            contactEmail: data.me?.email || "",
+            clientName: [data.me?.givenName, data.me?.surName].filter(Boolean).join(" ") || "",
+          }));
+
+        } else {
+          // Otherwise show a generic error message
+          toast.add(t("errorFetchingClient"), { type: "error" });
+        }
+      } catch (error) {
+        logECS("error", "fetchOAuthClient", {
+          error,
+          url: { path: routePath("account.dev-tools") },
+        });
+        toast.add(t("errorFetchingClient"), { type: "error" });
+      }
+    }
+  }
+
+  // Handle form submission for initial registration
+  async function handleRegistration(event: React.FormEvent<HTMLFormElement>) {
     if (data && data.me) {
       event.preventDefault();
-      setIsSubmitting(true);
+      setIsRegistering(true);
       clearErrors();
 
-      try {
-        if (!isFormValid()) {
-          setIsSubmitting(false);
-          return;
-        }
+      const addOAuthClient = async (csrfToken: string | null) => {
+        return await fetch(`${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-clients`, {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": csrfToken || "",
+          },
+          body: JSON.stringify({
+            clientName: formData.clientName,
+            contactName: formData.contactName,
+            contactEmail: formData.contactEmail,
+          }),
+        });
+      };
 
-        // TODO: Implement API call to save the developer tools form data (contact name, contact email, etc.)
+      try {
+        if (isFormValid(true)) {
+          let response = await addOAuthClient(await getCsrfToken());
+          // CSRF tokens are single-use, so retry once with a fresh token if this one was rejected
+          if (response.status === 403) {
+            response = await addOAuthClient(await getCsrfToken());
+          }
+
+          if (response.ok) {
+            const body = await response.json();
+            if (body?.success && body.client) {
+              handleOAuthClientResponse(body.client);
+              toast.add(t("clientRegistered"), { type: "success" });
+            } else {
+              toast.add(body.error || [t("errorRegistering")], { type: "error" });
+            }
+          } else {
+            toast.add(t("errorRegistering"));
+          }
+
+          setIsRegistering(false);
+        }
       } catch (error) {
-        // TODO: Handle errors from the API call and set them in the errors state
+        logECS("error", "handleRegistration", {
+          error,
+          url: { path: routePath("account.dev-tools") },
+        });
+        toast.add(t("errorRegistering"));
+      }
+      setIsRegistering(false);
+    }
+  }
+
+  // Handle form update submission
+  async function handleUpdateForm(event: React.FormEvent<HTMLFormElement>) {
+    if (data && data.me) {
+      event.preventDefault();
+      setIsUpdating(true);
+      clearErrors();
+
+      const updateOAuthClient = async (csrfToken: string | null) => {
+        return await fetch(`${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-clients/${formData.clientId}`, {
+          method: "PUT",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": csrfToken || "",
+          },
+          body: JSON.stringify({
+            clientName: formData.clientName,
+            contactName: formData.contactName,
+            contactEmail: formData.contactEmail,
+            clientSecret: formData.clientSecret,
+          }),
+        });
+      };
+
+      try {
+        if (isFormValid()) {
+          let response = await updateOAuthClient(await getCsrfToken());
+          // CSRF tokens are single-use, so retry once with a fresh token if this one was rejected
+          if (response.status === 403) {
+            response = await updateOAuthClient(await getCsrfToken());
+          }
+
+          if (response.ok) {
+            const body = await response.json();
+            if (body?.success && body.client) {
+              handleOAuthClientResponse(body.client);
+              toast.add(t("clientUpdated"), { type: "success" });
+            } else {
+              toast.add(body.error || [t("errorUpdating")], { type: "error" });
+            }
+          } else {
+            toast.add(t("errorUpdating"));
+          }
+
+          setIsRegistering(false);
+        }
+      } catch (error) {
+        logECS("error", "handleUpdateForm", {
+          error,
+          url: { path: routePath("account.dev-tools") },
+        });
+        toast.add(t("errorUpdating"));
       }
 
-      setIsSubmitting(false);
+      setIsUpdating(false);
     }
   }
 
@@ -190,12 +340,9 @@ const DeveloperToolsPage: React.FC = () => {
       if (["ADMIN", "SUPERADMIN"].includes(data?.me?.role || "")) {
         setIsAdmin(true);
       }
-
-      setFormData((prevData) => ({
-        ...prevData,
-        contactName: [data?.me?.givenName, data?.me?.surName].filter(Boolean).join(" ") || "",
-        contactEmail: data?.me?.email || "",
-      }));
+      setIsLoading(true);
+      void fetchOAuthClient();
+      setIsLoading(false);
     }
   }, [data]);
 
@@ -219,7 +366,7 @@ const DeveloperToolsPage: React.FC = () => {
   }
 
   // Show loading message on first page load when getting user
-  const loading = queryLoading;
+  const loading = queryLoading || isLoading;
   if (loading) {
     return (
       <Loading
@@ -240,9 +387,6 @@ const DeveloperToolsPage: React.FC = () => {
             <Breadcrumb>
               <Link href="/">{t("breadcrumbHome")}</Link>
             </Breadcrumb>
-            <Breadcrumb>
-              <Link href={routePath("account.profile")}>{t("breadcrumbProfile")}</Link>
-            </Breadcrumb>
             <Breadcrumb>{t("title")}</Breadcrumb>
           </Breadcrumbs>
         }
@@ -256,12 +400,10 @@ const DeveloperToolsPage: React.FC = () => {
               html={t("instructions", { link: getAPIDocsLink(t("instructionsLink")) })}
               options={{ allowedTags: ["a"], allowedAttributes: { a: ["href", "target", "rel"] } }}
             />
-            {isAdmin && (
-              <SanitizeHTML
-                html={t("instructionsAuthCode", { link: getContactLink() })}
-                options={{ allowedTags: ["a"], allowedAttributes: { a: ["href", "target", "rel"] } }}
-              />
-            )}
+            <SanitizeHTML
+              html={t("instructionsAuthCode", { link: getContactLink() })}
+              options={{ allowedTags: ["a"], allowedAttributes: { a: ["href", "target", "rel"] } }}
+            />
           </div>
 
           <div className={styles.sectionContainer}>
@@ -272,9 +414,23 @@ const DeveloperToolsPage: React.FC = () => {
               />
 
               <Form
-                onSubmit={handleSubmit}
+                onSubmit={formData.clientId ? handleUpdateForm : handleRegistration}
                 validationBehavior="aria"
               >
+                <div className={styles.formRow}>
+                  <FormInput
+                    name="clientName"
+                    type="text"
+                    label={t("clientName")}
+                    placeholder={formData.clientName}
+                    value={formData.clientName}
+                    onChange={handleInputChange}
+                    isInvalid={!!errors["clientName"]}
+                    errorMessage={errors["clientName"] ?? ""}
+                    helpMessage={t("clientNameHelp")}
+                  />
+                </div>
+
                 <div className={`${styles.formRow} ${styles.twoItemRow}`}>
                   <FormInput
                     name="contactName"
@@ -301,48 +457,64 @@ const DeveloperToolsPage: React.FC = () => {
                     helpMessage={t("contactEmailHelp")}
                   />
                 </div>
-                <div className={styles.btnContainer}>
-                  <Button
-                    type="submit"
-                    isDisabled={!isValid}
-                    className={styles.btn}
-                  >
-                    {isUpdating ? t("btnUpdating") : t("btnUpdate")}
-                  </Button>
-                </div>
 
-                <div className={styles.securityWarning}>{t("securityWarning")}</div>
+                {!formData.clientId && !formData.clientSecret ? (
+                  <div className={styles.btnContainer}>
+                    <Button
+                      type="submit"
+                      isDisabled={isRegistering}
+                      aria-disabled={isRegistering}
+                      className={styles.btn}
+                    >
+                      {isRegistering ? t("btnRegistering") : t("btnRegister")}
+                    </Button>
+                  </div>
+                ) : (
+                  <>
+                    <div className={`${styles.formRow} ${styles.twoItemRow}`}>
+                      <FormInput
+                        name="clientId"
+                        type="text"
+                        label={t("clientId")}
+                        value={formData.clientId}
+                        isInvalid={!!errors["clientId"]}
+                        helpMessage={t("clientIdHelp")}
+                        disabled={true}
+                      />
 
-                <div className={`${styles.formRow} ${styles.twoItemRow}`}>
-                  <FormInput
-                    name="clientId"
-                    type="text"
-                    label={t("clientId")}
-                    value={formData.clientId}
-                    isInvalid={!!errors["clientId"]}
-                    helpMessage={t("clientIdHelp")}
-                    disabled={true}
-                  />
+                      <FormInput
+                        name="clientSecret"
+                        type="password"
+                        label={t("clientSecret")}
+                        value={formData.clientSecret}
+                        isInvalid={!!errors["clientSecret"]}
+                        helpMessage={t("clientSecretHelp")}
+                        disabled={true}
+                      />
+                    </div>
 
-                  <FormInput
-                    name="clientSecret"
-                    type="password"
-                    label={t("clientSecret")}
-                    value={formData.clientSecret}
-                    isInvalid={!!errors["clientSecret"]}
-                    helpMessage={t("clientSecretHelp")}
-                    disabled={true}
-                  />
-                </div>
-                <div className={styles.btnContainer}>
-                  <Button
-                    className="secondary"
-                    onPress={() => handleCredentialGeneration()}
-                    isDisabled={isSubmitting}
-                  >
-                    {isSubmitting ? t("btnSubmitting") : formData.clientId ? t("btnRegenerate") : t("btnGenerate")}
-                  </Button>
-                </div>
+                    <div className={styles.btnContainer}>
+                      <Button
+                        className="secondary"
+                        onPress={() => handleCredentialGeneration()}
+                        isDisabled={isUpdating || isRegenerating}
+                        aria-disabled={isUpdating || isRegenerating}
+                      >
+                        {isRegenerating ? t("btnRegenerating") : t("btnRegenerate")}
+                      </Button>
+                      <Button
+                        type="submit"
+                        className={styles.btn}
+                        isDisabled={isRegenerating || isUpdating}
+                        aria-disabled={isRegenerating || isUpdating}
+                      >
+                        {isUpdating ? t("btnUpdating") : t("btnUpdate")}
+                      </Button>
+                    </div>
+
+                    <div className={styles.securityWarning}>{t("securityWarning")}</div>
+                  </>
+                )}
               </Form>
             </div>
           </div>

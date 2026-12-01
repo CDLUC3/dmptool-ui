@@ -183,8 +183,10 @@
     "instructionsAuthCode": "Interessado em criar uma integração com a API do DMP Tool? Por favor, {link} e nos diga sobre seu caso de uso.",
     "instructionsLink": "Documentação da API",
     "contactUsLink": "contatar",
+    "clientName": "Nome do cliente",
+    "clientNameHelp": "O nome do cliente é o nome do seu aplicativo. Isso é usado para fins de identificação e gerenciamento.",
     "contactName": "Nome do contato",
-    "contactNameHelp": "O contato é a pessoa responsável por gerenciar esta chave de API. Isso é utilizado para fins de auditoria e suporte.",
+    "contactNameHelp": "O contato é a pessoa responsável por gerenciar esta chave de API (geralmente o mesmo que o nome do cliente).",
     "contactEmail": "E-mail do contato",
     "contactEmailHelp": "Este e-mail será notificado quando novas versões da API forem lançadas.",
     "btnUpdate": "Atualizar informações de contato",
@@ -200,10 +202,15 @@
     "credentialsRegenerated": "Seu segredo do cliente foi regenerado com sucesso.",
     "errorGeneratingCredentials": "Erro ao gerar credenciais de API",
     "errorRegeneratingCredentials": "Erro ao regenerar segredo do cliente",
+    "clientNameValidation": "O nome do cliente deve ter pelo menos 2 caracteres",
     "contactNameValidation": "O nome do contato deve ter pelo menos 2 caracteres",
     "contactEmailValidation": "O e-mail do contato não é válido",
     "clientIdValidation": "O ID do cliente é obrigatório. Clique no botão 'Gerar chave de API' para criar uma.",
-    "clientSecretValidation": "O segredo do cliente é obrigatório."
+    "clientSecretValidation": "O segredo do cliente é obrigatório.",
+    "clientRegistered": "Sua chave de API foi registrada com sucesso.",
+    "errorRegistering": "Erro ao registrar chave de API",
+    "clientUpdated": "Suas informações foram atualizadas com sucesso.",
+    "errorUpdating": "Erro ao atualizar informações"
   },
   "UpdatePassword": {
     "breadcrumbHome": "Início",
