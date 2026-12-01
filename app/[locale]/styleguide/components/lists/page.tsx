@@ -15,6 +15,7 @@ import AdminSectionEditContainer from "@/components/AdminSectionEditContainer";
 import { mockSections as adminMockSections } from "@/components/AdminSectionEditContainer/mockData";
 import ProjectMemberListItem from "@/components/ProjectMemberListItem";
 import SkeletonListLoading from "@/components/SkeletonListLoading";
+import CollaboratorAvatars from "@/components/CollaboratorAvatars";
 
 import "../../shared/styleguide.scss";
 import {
@@ -262,6 +263,13 @@ export default function ListsDataCardsPage() {
     },
   ];
 
+  const mockCollaboratorAvatars = [
+    { id: 1, name: "Astrid Regnström" },
+    { id: 2, name: "Linnea Snöberg" },
+    { id: 3, name: "Erik Stormqvist" },
+    { id: 4, name: "freja.dimma@example.com" },
+  ];
+
   const mockProjectMembers = [
     {
       id: 1,
@@ -333,6 +341,9 @@ export default function ListsDataCardsPage() {
                 </li>
                 <li>
                   <a href="#project-members-list">Project Members List</a>
+                </li>
+                <li>
+                  <a href="#collaborator-avatars">Collaborator Avatars</a>
                 </li>
               </ul>
             </SGTocSection>
@@ -807,6 +818,49 @@ const projectMembers = [
     ))}
   </div>
 </section>`}</SGCodeBlock>
+            </SGComponentExampleContent>
+          </SGComponentExample>
+        </section>
+
+        {/* Collaborator Avatars */}
+        <section id="collaborator-avatars">
+          <h2>Collaborator Avatars</h2>
+          <p>
+            Initials of the people who have access to a project, shown next to the Manage access link.
+            After <code>maxVisible</code> (default 3) the rest collapse into a <code>+N</code> circle.
+            Hover a circle to see the name; click to go to Manage access.
+          </p>
+
+          <SGComponentExample>
+            <SGComponentExampleHeader title="Collaborator Avatars" />
+            <SGComponentExampleContent>
+              <SGComponentExampleDemo>
+                <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                  <CollaboratorAvatars collaborators={mockCollaboratorAvatars.slice(0, 2)} href="#collaborator-avatars" />
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                    <CollaboratorAvatars
+                      collaborators={mockCollaboratorAvatars}
+                      href="#collaborator-avatars"
+                      summaryId="sg-collaborators-summary"
+                    />
+                    <a href="#collaborator-avatars" aria-describedby="sg-collaborators-summary">Manage access</a>
+                  </div>
+                </div>
+              </SGComponentExampleDemo>
+
+              <h4>Usage</h4>
+              <SGCodeBlock>{`import CollaboratorAvatars, { toCollaboratorAvatarItems } from '@/components/CollaboratorAvatars';
+
+// Hovering a circle shows the name; clicking the circles goes to href.
+// The circles are mouse-only, so give the Manage access link the summary as its description.
+<CollaboratorAvatars
+  collaborators={toCollaboratorAvatarItems(project.collaborators)}
+  href={routePath("projects.collaboration", { projectId })}
+  summaryId="project-collaborators-summary"
+/>
+<TransitionLink href={...} aria-describedby="project-collaborators-summary">
+  Manage access
+</TransitionLink>`}</SGCodeBlock>
             </SGComponentExampleContent>
           </SGComponentExample>
         </section>

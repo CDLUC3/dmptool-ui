@@ -1273,5 +1273,9 @@
         "loadFailed": "Something went wrong loading the funder templates. Please try again later."
       }
     }
+  },
+  "CollaboratorAvatars": {
+    "summary": "People with access: {names}",
+    "more": "and {count} more"
   }
 }

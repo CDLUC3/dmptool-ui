@@ -1287,5 +1287,9 @@
         "loadFailed": "Ocorreu um erro ao carregar os modelos dos financiadores. Tente novamente mais tarde."
       }
     }
+  },
+  "CollaboratorAvatars": {
+    "summary": "Pessoas com acesso: {names}",
+    "more": "e mais {count}"
   }
 }

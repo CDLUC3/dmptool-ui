@@ -13,11 +13,18 @@ import {
 import {
   PlanDocument,
   PlanFeedbackStatusDocument,
+  ProjectCollaboratorsDocument,
   RelatedWorksByPlanStatsDocument,
   MeDocument,
   UserRole,
 } from '@/generated/graphql';
 import { useToast } from '@/context/ToastContext';
+import { handleApolloError } from '@/utils/index';
+
+jest.mock('@/utils/index', () => ({
+  ...jest.requireActual('@/utils/index'),
+  handleApolloError: jest.fn(() => ({ wasRealError: true, message: '' })),
+}));
 
 // --- Apollo Client Mocks ---
 let mockUseMutation: jest.Mock;
@@ -132,6 +139,14 @@ const mockToast = {
 
 expect.extend(toHaveNoViolations);
 
+const mockProjectCollaborators = [
+  { id: 1, email: 'astrid@example.com', accessLevel: 'PRIMARY', user: { id: 1, givenName: 'Astrid', surName: 'Regnström' } },
+  { id: 2, email: 'linnea@example.com', accessLevel: 'EDIT', user: { id: 2, givenName: 'Linnea', surName: 'Snöberg' } },
+  { id: 3, email: 'erik@example.com', accessLevel: 'COMMENT', user: { id: 3, givenName: 'Erik', surName: 'Stormqvist' } },
+  { id: 4, email: 'sven@example.com', accessLevel: 'EDIT', user: { id: 4, givenName: 'Sven', surName: 'Molnfors' } },
+  { id: 5, email: 'freja.dimma@example.com', accessLevel: 'EDIT', user: null },
+];
+
 const setupMocks = (meData = null) => {
   // Create references OUTSIDE mockImplementation to prevent maximum update depth exceeded error
   const planQueryReturn = {
@@ -185,10 +200,20 @@ const setupMocks = (meData = null) => {
     refetch: jest.fn(),
   };
 
+  const collaboratorsQueryReturn = {
+    data: { projectCollaborators: mockProjectCollaborators },
+    loading: false,
+    error: undefined,
+  };
+
   // Mock useQuery to return different data based on which document is queried
   mockUseQuery.mockImplementation((document) => {
     if (document === PlanDocument) {
       return planQueryReturn;
+    }
+
+    if (document === ProjectCollaboratorsDocument) {
+      return collaboratorsQueryReturn;
     }
 
     if (document === PlanFeedbackStatusDocument) {
@@ -919,6 +944,89 @@ describe('PlanOverviewPage', () => {
     expect(mockPlanAuthoring).toHaveBeenLastCalledWith(
       expect.objectContaining({ dataSource: mockPlanAuthoringDataSource })
     );
+  });
+
+  it('should show who has access and a Manage access link in the sidebar', () => {
+    render(<PlanOverviewPage />);
+
+    const sidebar = screen.getByTestId('sidebar-panel');
+    expect(within(sidebar).getByRole('heading', { name: 'status.collaboration.title' })).toBeInTheDocument();
+    expect(within(sidebar).getByText('status.collaboration.description')).toBeInTheDocument();
+
+    const avatars = within(sidebar).getByTestId('collaborator-avatars');
+    expect(avatars).toHaveAttribute('href', '/projects/1/collaboration');
+    const circles = Array.from(avatars.children);
+    // 4 accepted collaborators: 3 avatars plus a "+1" circle; the pending invite is left out
+    expect(circles).toHaveLength(4);
+    expect(circles[0]).toHaveTextContent('AR');
+    expect(circles[3]).toHaveTextContent('+1');
+    expect(circles[3]).toHaveAttribute('data-name', 'Sven Molnfors');
+
+    const link = within(sidebar).getByRole('link', { name: 'status.collaboration.manageAccess' });
+    expect(link).toHaveAttribute('href', '/projects/1/collaboration');
+    expect(link).toHaveAttribute('aria-describedby', 'plan-collaborators-summary');
+  });
+
+  it('should query collaborators for the project in the URL', () => {
+    render(<PlanOverviewPage />);
+
+    expect(mockUseQuery).toHaveBeenCalledWith(
+      ProjectCollaboratorsDocument,
+      expect.objectContaining({ variables: { projectId: 1 } })
+    );
+  });
+
+  it('should show View access instead of Manage access when the plan is read-only', () => {
+    const planQueryReturn = {
+      data: { plan: { ...mockPlanData.plan, readOnly: true } },
+      loading: false,
+      error: null,
+      refetch: jest.fn(),
+    };
+    const baseImplementation = mockUseQuery.getMockImplementation();
+    mockUseQuery.mockImplementation((document, options) =>
+      document === PlanDocument ? planQueryReturn : baseImplementation?.(document, options)
+    );
+
+    render(<PlanOverviewPage />);
+
+    const sidebar = screen.getByTestId('sidebar-panel');
+    expect(within(sidebar).getByRole('link', { name: 'status.collaboration.viewAccess' })).toBeInTheDocument();
+    expect(within(sidebar).queryByRole('link', { name: 'status.collaboration.manageAccess' })).not.toBeInTheDocument();
+  });
+
+  it('should log the error and hide avatars when collaborators fail to load', () => {
+    const collaboratorsError = new Error('Forbidden');
+    const baseImplementation = mockUseQuery.getMockImplementation();
+    mockUseQuery.mockImplementation((document, options) =>
+      document === ProjectCollaboratorsDocument
+        ? { data: undefined, loading: false, error: collaboratorsError }
+        : baseImplementation?.(document, options)
+    );
+
+    render(<PlanOverviewPage />);
+
+    expect(handleApolloError).toHaveBeenCalledWith(collaboratorsError, 'PlanOverviewPage.projectCollaborators');
+    const sidebar = screen.getByTestId('sidebar-panel');
+    expect(within(sidebar).queryByTestId('collaborator-avatars')).not.toBeInTheDocument();
+    expect(within(sidebar).queryByText('status.collaboration.description')).not.toBeInTheDocument();
+    expect(within(sidebar).getByRole('link', { name: 'status.collaboration.manageAccess' })).toBeInTheDocument();
+  });
+
+  it('should not say that no one has access while collaborators are loading', () => {
+    const baseImplementation = mockUseQuery.getMockImplementation();
+    mockUseQuery.mockImplementation((document, options) =>
+      document === ProjectCollaboratorsDocument
+        ? { data: undefined, loading: true, error: undefined }
+        : baseImplementation?.(document, options)
+    );
+
+    render(<PlanOverviewPage />);
+
+    const sidebar = screen.getByTestId('sidebar-panel');
+    expect(within(sidebar).getByRole('heading', { name: 'status.collaboration.title' })).toBeInTheDocument();
+    expect(within(sidebar).queryByText('status.collaboration.description')).not.toBeInTheDocument();
+    expect(within(sidebar).getByRole('link', { name: 'status.collaboration.manageAccess' })).toBeInTheDocument();
   });
 
   it('should show read-only popover message for disabled OverviewSection edit control', async () => {
