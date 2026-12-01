@@ -46,9 +46,16 @@ function toQuestion(
     jsonError,
     answerJson: null,
     hasAnswer: false,
-    // Custom questions only get their org's guidance in a plan.
+    // Custom questions have no tags, so a plan gives them their org's guidance plus, in one of
+    // the template's own sections, the template owner's guidance for that section.
     guidanceSources: isCustom
-      ? toPreviewGuidanceSources({ tagIds: [], guidance: EMPTY_GUIDANCE_LOOKUP, owner: null, researcher })
+      ? toPreviewGuidanceSources({
+          tagIds: [],
+          guidance: EMPTY_GUIDANCE_LOOKUP,
+          owner,
+          ownerGuidanceHtml: section.identity.kind === "base" ? [section.guidance] : [],
+          researcher,
+        })
       : toPreviewGuidanceSources({
           tagIds: question.tagIds ?? [],
           tagNames: question.tagNames,

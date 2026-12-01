@@ -89,11 +89,24 @@ describe("toCustomizationPreviewModel", () => {
     ]);
   });
 
-  it("gives a custom question in a base section only its own guidance, under the org", () => {
+  it("gives a custom question in a base section the org's guidance, then the owner's section guidance", () => {
     const model = toCustomizationPreviewModel(data([baseSection([customQuestion()])]));
 
     expect(tabs(model.sections[0].questions[0])).toEqual([
       { type: GuidanceSourceType.UserAffiliation, label: ORG.displayName, bodyHtml: "<p>Org question guidance</p>" },
+      { type: GuidanceSourceType.TemplateOwner, label: OWNER.displayName, bodyHtml: "<p>Owner section guidance</p>" },
+    ]);
+  });
+
+  it("keeps one tab for a custom question when the customizing org owns the template", () => {
+    const model = toCustomizationPreviewModel(data([baseSection([customQuestion()])], { org: OWNER }));
+
+    expect(tabs(model.sections[0].questions[0])).toEqual([
+      {
+        type: GuidanceSourceType.TemplateOwner,
+        label: OWNER.displayName,
+        bodyHtml: "<p>Org question guidance</p><p>Owner section guidance</p>",
+      },
     ]);
   });
 

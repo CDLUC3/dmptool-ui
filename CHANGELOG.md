@@ -221,6 +221,7 @@
 
 ## Fixed
 - Fixed the template customization preview (`/template/customizations/:templateCustomizationId/preview`) showing no tag guidance for the template's questions when their tags are set on the questions rather than on their sections. The `CustomizationPreviewTemplate` query now gets each published question's `tags` (new in dmptool-apollo-server), and each base question uses its own tags, or its section's when it has none, as in a plan [#65]
+- Fixed the template customization preview not showing the template owner's guidance on a custom question added to one of the template's sections. The question now also gets the template owner's tab with that section's guidance, after the customizing org's tab, as in a plan [#65]
 - Stopped logging access tokens in the `/api/download-narrative` route [#565]
 - Fixed duplicate fundings on the Add funding page (`/projects/:projectId/fundings/add`): a second submit while saving, such as a double click or a click while the next page loads, added the funding again. Save changes now ignores repeat submits, shows "Saving..." and stays disabled until the next page loads, and is enabled again when saving fails [#653]
 - Fixed the e2e test "Back returns to the previous step", which failed on AWS dev: it now waits for the Add funding details page before clicking Back, so it can't click the Back button of the page being replaced. `clickAndWaitFor` now finds its target again when the element it clicked has been removed from the page, and its failure message includes why the last click failed [#653]
