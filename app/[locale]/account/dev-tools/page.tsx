@@ -188,8 +188,6 @@ const DeveloperToolsPage: React.FC = () => {
           },
         });
 
-console.log("fetchOAuthClient response:", response);
-
         if (response.ok) {
           // If the client is found, update the form data with the retrieved client information
           const body = await response.json();
