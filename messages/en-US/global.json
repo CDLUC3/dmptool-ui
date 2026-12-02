@@ -138,7 +138,10 @@
         "errorSettingPrimaryEmail": "Error when setting primary email",
         "errorAddingNewEmail": "Error when adding new email",
         "errorDeletingEmail": "Error when deleting email",
-        "errorResendingVerification": "Error when resending the verification link"
+        "errorResendingVerification": "Error when resending the verification link",
+        "errorSendingVerification": "{email} was added, but we couldn't send the confirmation email. Use \"Resend verification link\" to try again.",
+        "emailAlreadyConfirmed": "{email} is already confirmed.",
+        "emailClaimedByOther": "{email} is already confirmed on another DMP Tool account."
       }
     }
   },
@@ -1036,6 +1039,8 @@
       "requiredField": "Mark as required?",
       "previousPage": "Previous page",
       "nextPage": "Next page",
+      "pagination": "Pagination",
+      "pageNumber": "Page {page}",
       "name": "Name",
       "url": "URL",
       "unit": "Unit",
@@ -1220,6 +1225,108 @@
         "invalidSubject": "Subject field must be at least 2 characters long",
         "invalidMessage": "Message field must be at least 2 characters long",
         "formSubmittalFailed": "Form submission failed. Please try again later."
+      }
+    }
+  },
+  "FunderRequirements": {
+    "title": "Funder Requirements",
+    "description": "Templates for data management plans are based on the specific requirements listed in funder policy documents. The DMP Tool maintains these templates, however, researchers should always consult the program officers and policy documents directly for authoritative guidance. Sample plans are provided by a funder or another trusted party.",
+    "search": {
+      "label": "Search",
+      "placeholder": "Search by template or organization…"
+    },
+    "sort": {
+      "label": "Sort by",
+      "options": {
+        "nameAsc": "Template name (A–Z)",
+        "nameDesc": "Template name (Z–A)",
+        "organizationAsc": "Organization name (A–Z)",
+        "organizationDesc": "Organization name (Z–A)",
+        "modifiedDesc": "Last updated (newest first)",
+        "modifiedAsc": "Last updated (oldest first)"
+      }
+    },
+    "resultsCount": "{total, plural, =0 {Showing 0 templates} one {Showing {start}–{end} of # template} other {Showing {start}–{end} of # templates}}",
+    "noResults": "No templates match your search.",
+    "noResultsHint": "Check the spelling, or try a different template or organization name.",
+    "clearSearch": "Clear search",
+    "noTemplates": "There are no funder templates available yet.",
+    "none": "None",
+    "table": {
+      "label": "Funder templates",
+      "columns": {
+        "templateName": "Template name",
+        "download": "Download",
+        "organizationName": "Organization name",
+        "lastUpdated": "Last updated",
+        "funderLinks": "Funder links",
+        "samplePlans": "Sample plans (if available)"
+      }
+    },
+    "downloadAs": "Download {name} as {format}",
+    "formats": {
+      "docx": "Word",
+      "pdf": "PDF"
+    },
+    "messages": {
+      "errors": {
+        "loadFailed": "Something went wrong loading the funder templates. Please try again later."
+      }
+    }
+  },
+  "PublicPlans": {
+    "title": "Public Plans",
+    "description": "Public plans are plans created using the DMP Tool service and shared publicly by their owners. They are not vetted for quality, completeness, or adherence to funder guidelines.",
+    "findAPlan": "Find a plan",
+    "search": {
+      "label": "Search",
+      "submit": "Search plans",
+      "help": "Please enter only letters and numbers.",
+      "showingResultsFor": "Showing results for \"{term}\""
+    },
+    "clearSearch": "Clear search",
+    "clearFilters": "Clear filters",
+    "filtersApplied": "{count, plural, =0 {No filters applied} one {# filter applied} other {# filters applied}}",
+    "facets": {
+      "funder": "Funder",
+      "institution": "Institution",
+      "language": "Language",
+      "subject": "Subject",
+      "heading": "{label} ({count})",
+      "count": "({count})",
+      "showMore": "Show more",
+      "showLess": "Show less",
+      "none": "No options for the current results",
+      "headingLabel": "{label}, {count, plural, one {# option} other {# options}}",
+      "optionLabel": "{name}, {count, plural, one {# plan} other {# plans}}"
+    },
+    "plans": "Plans ({count})",
+    "plansList": "Public plans",
+    "sort": {
+      "label": "Sort by",
+      "options": {
+        "featured": "Featured",
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "titleAsc": "Title (A–Z)"
+      }
+    },
+    "card": {
+      "featured": "Featured",
+      "dmpId": "DMP ID",
+      "created": "Creation date",
+      "language": "Language",
+      "downloadPdf": "Download PDF",
+      "downloading": "Downloading PDF"
+    },
+    "noResults": "No public plans match your search.",
+    "noResultsHint": "Try different search terms, or remove some filters.",
+    "noPlans": "There are currently no public plans.",
+    "resultsAnnouncement": "{count, plural, =0 {No plans found} one {# plan found} other {# plans found}}",
+    "messages": {
+      "errors": {
+        "loadFailed": "Something went wrong loading the public plans. Please try again later.",
+        "downloadFailed": "Something went wrong downloading the plan. Please try again later."
       }
     }
   }
