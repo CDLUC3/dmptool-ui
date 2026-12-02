@@ -1,4 +1,8 @@
 ## Added
+- Added "Developer Tools" section to the account page that links to the new `/account/dev-tools` page
+- Added new `/app/[locale]/account/dev-tools` page, styling and unit tests
+- Added "DeveloperTools" translations
+- Added `NEXT_PUBLIC_API_DOCS_URL` env variable that points to the REST API's Swagger page
 - Added the Public Plans page (`/public-plans`)[#565]
 - Added the `PublicPlansSearch` query[#565]
 - Added `/public-plans` to `excludedPaths` in `proxy.ts` so the page works without a login [#565]
