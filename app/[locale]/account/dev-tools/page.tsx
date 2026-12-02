@@ -378,44 +378,49 @@ const DeveloperToolsPage: React.FC = () => {
     <>
       <PageHeader
         title={t("title")}
-        description={`${t("description")} ${isAdmin ? t("helpTextAdmin") : t("helpTextResearcher")}`}
+        description={t("description")}
         showBackButton={true}
         breadcrumbs={
           <Breadcrumbs>
             <Breadcrumb>
-              <Link href="/">{t("breadcrumbHome")}</Link>
+              <Link href={routePath("app.home")}>{globalT("breadcrumbs.home")}</Link>
             </Breadcrumb>
             <Breadcrumb>{t("title")}</Breadcrumb>
           </Breadcrumbs>
         }
-        className="page-template-list"
+        className="page-developer-tools"
       />
 
-      <LayoutWithPanel className="page-update-password">
+      <ErrorMessages
+        errors={errors}
+        ref={errorRef}
+      />
+
+      <LayoutWithPanel>
         <ContentContainer>
-          <div>
-            <SanitizeHTML
-              html={t("instructions", { link: getAPIDocsLink(t("instructionsLink")) })}
-              options={{ allowedTags: ["a"], allowedAttributes: { a: ["href", "target", "rel"] } }}
-            />
-            <SanitizeHTML
-              html={t("instructionsAuthCode", { link: getContactLink() })}
-              options={{ allowedTags: ["a"], allowedAttributes: { a: ["href", "target", "rel"] } }}
-            />
-          </div>
+          <Form
+            onSubmit={formData.clientId ? handleUpdateForm : handleRegistration}
+            validationBehavior="aria"
+          >
+            <div className="sectionContainer mt-0">
+              <div className="sectionContent">
+                <SanitizeHTML
+                  html={t("instructions", { link: getAPIDocsLink(t("instructionsLink")) })}
+                  options={{ allowedTags: ["a"], allowedAttributes: { a: ["href", "target", "rel"] } }}
+                />
 
-          <div className={styles.sectionContainer}>
-            <div className={styles.sectionContent}>
-              <ErrorMessages
-                errors={errors}
-                ref={errorRef}
-              />
+                <p>{isAdmin ? t("helpTextAdmin") : t("helpTextResearcher")}</p>
 
-              <Form
-                onSubmit={formData.clientId ? handleUpdateForm : handleRegistration}
-                validationBehavior="aria"
-              >
-                <div className={styles.formRow}>
+                <SanitizeHTML
+                  html={t("instructionsAuthCode", { link: getContactLink() })}
+                  options={{ allowedTags: ["a"], allowedAttributes: { a: ["href", "target", "rel"] } }}
+                />
+              </div>
+            </div>
+
+            <div className="sectionContainer mt-0">
+              <div className="sectionContent">
+                <div className={styles.formGroup}>
                   <FormInput
                     name="clientName"
                     type="text"
@@ -427,9 +432,7 @@ const DeveloperToolsPage: React.FC = () => {
                     errorMessage={errors["clientName"] ?? ""}
                     helpMessage={t("clientNameHelp")}
                   />
-                </div>
 
-                <div className={`${styles.formRow} ${styles.twoItemRow}`}>
                   <FormInput
                     name="contactName"
                     type="text"
@@ -457,19 +460,19 @@ const DeveloperToolsPage: React.FC = () => {
                 </div>
 
                 {!formData.clientId && !formData.clientSecret ? (
-                  <div className={styles.btnContainer}>
+                  <div className={styles.formGroup}>
                     <Button
                       type="submit"
                       isDisabled={isRegistering}
                       aria-disabled={isRegistering}
-                      className={styles.btn}
+                      className="button button--primary"
                     >
                       {isRegistering ? t("btnRegistering") : t("btnRegister")}
                     </Button>
                   </div>
                 ) : (
                   <>
-                    <div className={`${styles.formRow} ${styles.twoItemRow}`}>
+                    <div className={styles.formGroup}>
                       <FormInput
                         name="clientId"
                         type="text"
@@ -491,9 +494,11 @@ const DeveloperToolsPage: React.FC = () => {
                       />
                     </div>
 
-                    <div className={styles.btnContainer}>
+                    <div className={styles.securityWarning}>{t("securityWarning")}</div>
+
+                    <div className={styles.formGroup}>
                       <Button
-                        className="secondary"
+                        className={`button button--secondary ${styles.regenerateButton}`}
                         onPress={() => handleCredentialGeneration()}
                         isDisabled={isUpdating || isRegenerating}
                         aria-disabled={isUpdating || isRegenerating}
@@ -502,24 +507,22 @@ const DeveloperToolsPage: React.FC = () => {
                       </Button>
                       <Button
                         type="submit"
-                        className={styles.btn}
+                        className="button button--primary"
                         isDisabled={isRegenerating || isUpdating}
                         aria-disabled={isRegenerating || isUpdating}
                       >
                         {isUpdating ? t("btnUpdating") : t("btnUpdate")}
                       </Button>
                     </div>
-
-                    <div className={styles.securityWarning}>{t("securityWarning")}</div>
                   </>
                 )}
-              </Form>
+              </div>
             </div>
-          </div>
+          </Form>
         </ContentContainer>
       </LayoutWithPanel>
     </>
   );
-};;;
+};
 
 export default DeveloperToolsPage;

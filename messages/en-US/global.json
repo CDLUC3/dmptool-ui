@@ -174,8 +174,6 @@
     }
   },
   "DeveloperTools": {
-    "breadcrumbHome": "Home",
-    "breadcrumbProfile": "Profile",
     "title": "Developer tools",
     "description": "Generate, manage, and rotate your API keys.",
     "helpTextResearcher": "You can use your API keys to create and manage your DMPs programmatically.",
@@ -193,8 +191,8 @@
     "contactEmailHelp": "This email will be notified when new versions of the API are released.",
     "btnRegister": "Register for an API key",
     "btnRegistering": "Registering...",
-    "btnUpdate": "Update contact info",
-    "btnUpdating": "Updating...",
+    "btnUpdate": "Save changes",
+    "btnUpdating": "Saving...",
     "clientId": "Client ID",
     "clientIdHelp": "Client ID is a unique identifier for your API key. It is used to identify your application when making API requests.",
     "clientSecret": "Client secret",

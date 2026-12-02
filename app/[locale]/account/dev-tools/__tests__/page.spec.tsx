@@ -161,7 +161,7 @@ describe("DeveloperToolsPage", () => {
   it("pre-fills a new client's details and displays the researcher instructions", async () => {
     await renderNewClient();
 
-    expect(screen.getByText("description helpTextResearcher")).toBeInTheDocument();
+    expect(screen.getByText("helpTextResearcher")).toBeInTheDocument();
     expect(screen.getByLabelText("clientName")).toHaveValue("Ada Lovelace");
     expect(screen.getByLabelText("contactName")).toHaveValue("Ada Lovelace");
     expect(screen.getByLabelText("contactEmail")).toHaveValue("ada@example.edu");
@@ -173,7 +173,7 @@ describe("DeveloperToolsPage", () => {
   it.each(["ADMIN", "SUPERADMIN"])("shows administrator help for %s", async (role) => {
     mockUseQuery.mockReturnValue(queryResult({ me: { ...user, role } }));
     await renderNewClient();
-    expect(screen.getByText("description helpTextAdmin")).toBeInTheDocument();
+    expect(screen.getByText("helpTextAdmin")).toBeInTheDocument();
   });
 
   it("refetches the user when the query reports an error", async () => {
