@@ -65,36 +65,56 @@ const tabs = (question: { guidanceSources: { type: GuidanceSourceType; label: st
   question.guidanceSources.map(({ type, label, bodyHtml }) => ({ type, label, bodyHtml }));
 
 describe("toCustomizationPreviewModel", () => {
-  it("gives a base question best practice, the org's guidance, then the owner's", () => {
+  it("gives a base question the owner's guidance, then the customizing org's, then best practice, as on the plan page", () => {
     const model = toCustomizationPreviewModel(
       data([baseSection([baseQuestion({ customization: { guidanceText: "<p>Org question guidance</p>", sampleText: null } })])])
     );
 
     expect(tabs(model.sections[0].questions[0])).toEqual([
       {
-        type: GuidanceSourceType.BestPractice,
-        label: "DMP Tool",
-        bodyHtml: "<h5>Data &amp; &lt;Metadata&gt;</h5><p>Best practice</p>",
-      },
-      {
-        type: GuidanceSourceType.UserAffiliation,
-        label: ORG.displayName,
-        bodyHtml: "<p>Org section guidance</p><p>Org question guidance</p><h5>Data &amp; &lt;Metadata&gt;</h5><p>Org tag</p>",
-      },
-      {
         type: GuidanceSourceType.TemplateOwner,
         label: OWNER.displayName,
         bodyHtml: "<p>Owner section guidance</p><p>Owner question guidance</p><h5>Data &amp; &lt;Metadata&gt;</h5><p>Owner tag</p>",
       },
+      {
+        type: GuidanceSourceType.TemplateCustomizer,
+        label: ORG.displayName,
+        bodyHtml: "<p>Org section guidance</p><p>Org question guidance</p><h5>Data &amp; &lt;Metadata&gt;</h5><p>Org tag</p>",
+      },
+      {
+        type: GuidanceSourceType.BestPractice,
+        label: "DMP Tool",
+        bodyHtml: "<h5>Data &amp; &lt;Metadata&gt;</h5><p>Best practice</p>",
+      },
     ]);
   });
 
-  it("gives a custom question in a base section the org's guidance, then the owner's section guidance", () => {
+  it("gives a custom question in a base section the owner's section guidance, then the customizing org's guidance", () => {
     const model = toCustomizationPreviewModel(data([baseSection([customQuestion()])]));
 
     expect(tabs(model.sections[0].questions[0])).toEqual([
-      { type: GuidanceSourceType.UserAffiliation, label: ORG.displayName, bodyHtml: "<p>Org question guidance</p>" },
       { type: GuidanceSourceType.TemplateOwner, label: OWNER.displayName, bodyHtml: "<p>Owner section guidance</p>" },
+      { type: GuidanceSourceType.TemplateCustomizer, label: ORG.displayName, bodyHtml: "<p>Org question guidance</p>" },
+    ]);
+  });
+
+  it("gives a custom question with its section's tags the same tabs as the template's questions, as on the plan page", () => {
+    const model = toCustomizationPreviewModel(
+      data([baseSection([customQuestion({ tagIds: [5], tagNames: new Map([[5, "Storage"]]) })])])
+    );
+
+    expect(tabs(model.sections[0].questions[0])).toEqual([
+      {
+        type: GuidanceSourceType.TemplateOwner,
+        label: OWNER.displayName,
+        bodyHtml: "<p>Owner section guidance</p><h5>Storage</h5><p>Owner tag</p>",
+      },
+      {
+        type: GuidanceSourceType.TemplateCustomizer,
+        label: ORG.displayName,
+        bodyHtml: "<p>Org question guidance</p><h5>Storage</h5><p>Org tag</p>",
+      },
+      { type: GuidanceSourceType.BestPractice, label: "DMP Tool", bodyHtml: "<h5>Storage</h5><p>Best practice</p>" },
     ]);
   });
 
@@ -121,7 +141,7 @@ describe("toCustomizationPreviewModel", () => {
 
     expect(tabs(model.sections[0].questions[0])).toEqual([
       {
-        type: GuidanceSourceType.UserAffiliation,
+        type: GuidanceSourceType.TemplateCustomizer,
         label: ORG.displayName,
         bodyHtml: "<p>Custom section guidance</p><p>Org question guidance</p>",
       },

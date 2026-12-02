@@ -85,7 +85,8 @@
     },
     "guidance": {
       "sourcesAria": "Guidance sources",
-      "customize": "+ Customize"
+      "customize": "+ Customize",
+      "noGuidanceForQuestion": "{org} has no guidance for this question."
     },
     "comments": {
       "empty": "No comments yet.",

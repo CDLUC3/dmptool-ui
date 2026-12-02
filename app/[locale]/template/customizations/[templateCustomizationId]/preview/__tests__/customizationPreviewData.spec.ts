@@ -151,6 +151,53 @@ describe("loadCustomizationPreview", () => {
     expect(guidanceCall?.[0]).toMatchObject({ variables: { tagIds: [5, 7] } });
   });
 
+  describe("a custom question in one of the template's sections", () => {
+    const overviewWithCustomQuestionInBaseSection = {
+      templateCustomizationOverview: {
+        ...OVERVIEW.templateCustomizationOverview,
+        sections: OVERVIEW.templateCustomizationOverview.sections.map((section) =>
+          section.id === 1
+            ? { ...section, questions: [...section.questions, { id: 42, questionType: Custom, questionCustomizationId: null, displayOrder: 3 }] }
+            : section
+        ),
+      },
+      me: OVERVIEW.me,
+    };
+
+    it("gets the tags of the template's questions in that section, as in a plan", async () => {
+      const { client } = clientWith(new Map([[CustomizationPreviewOverviewDocument, overviewWithCustomQuestionInBaseSection]]));
+
+      const data = await loadCustomizationPreview(client, 8);
+
+      const [base, custom] = data.sections;
+      expect(base.questions[2]).toMatchObject({ identity: { kind: "custom", customQuestionId: 42 }, tagIds: [7] });
+      expect([...(base.questions[2].tagNames ?? [])]).toEqual([[7, "Sharing"]]);
+      expect(custom.questions[0].tagIds).toBeUndefined();
+    });
+
+    it("gets the section's tags when the template's questions there have none", async () => {
+      const untaggedTemplate = {
+        versionedTemplate: {
+          ...TEMPLATE.versionedTemplate,
+          versionedSections: TEMPLATE.versionedTemplate.versionedSections.map((section) => ({
+            ...section,
+            versionedQuestions: [versionedQuestion(101, 9001), versionedQuestion(102, 9002)],
+          })),
+        },
+      };
+      const { client } = clientWith(
+        new Map<DocumentNode, unknown>([
+          [CustomizationPreviewOverviewDocument, overviewWithCustomQuestionInBaseSection],
+          [CustomizationPreviewTemplateDocument, untaggedTemplate],
+        ])
+      );
+
+      const data = await loadCustomizationPreview(client, 8);
+
+      expect(data.sections[0].questions[2].tagIds).toEqual([5]);
+    });
+  });
+
   it("loads display logic only for questions with conditions, keyed by versioned question id", async () => {
     const { client, query } = clientWith();
 
