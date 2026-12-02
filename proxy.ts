@@ -32,6 +32,7 @@ const excludedPaths = [
   "/contact",
   "/dmps",
   "/funder-requirements",
+  "/public-plans",
   "/healthcheck",
 ];
 

@@ -48,6 +48,7 @@ const routes = {
   "app.signup": "/signup",
   "app.contact": "/contact",
   "app.funderRequirements": "/funder-requirements",
+  "app.publicPlans": "/public-plans",
 
   // DMP Landing page route
   "dmp.landing": "/dmps/:slug",
@@ -55,6 +56,11 @@ const routes = {
   // Login routes
   "login.forgotPassword": "/login/forgot-password",
   "login.resetPassword": "/login/reset-password",
+
+  // Email confirmation routes
+  "email.confirmEmail": "/email/confirm-email/:token",
+  "email.confirmed": "/email/email-confirmed",
+  "email.verificationFailed": "/email/verification-failed",
 
   // Project routes
   "projects.index": "/projects",

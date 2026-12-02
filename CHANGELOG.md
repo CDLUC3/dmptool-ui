@@ -1,4 +1,11 @@
 ## Added
+- Added the Public Plans page (`/public-plans`)[#565]
+- Added the `PublicPlansSearch` query[#565]
+- Added `/public-plans` to `excludedPaths` in `proxy.ts` so the page works without a login [#565]
+- Hooked up the Funder Requirements page to the new `publishedFunderTemplates` query resolver, which works without a login. `useFunderTemplates` now wraps that query and gives the page empty link lists when a template has none. Removed the stub data (`funderTemplatesStubData.ts`); the page tests now check the search, sort and page variables the page sends, since the API does the searching, sorting and paging [#653]
+- Added the `/api/download-template?versionedTemplateId=<id>&format=<pdf|docx>` route, which the Funder Requirements page's Word and PDF links use. It fetches the file from dmptool-narrative-generator's public `/templates/:versionedTemplateId/narrative.<format>` endpoint without sending the user's cookies, and only accepts a numeric id and the `pdf` and `docx` formats [#653]
+- Added email confirmation for alias emails. After an alias is added on the profile page, and when "Resend verification link" is used, the UI asks `dmptool-auth` (`POST /email-confirmation/token`) to email a confirmation link. Moved the confirm page from `/email/confirm-email/[userId]/[token]` to `/email/confirm-email/[token]`, because the token already identifies the user. The page now asks signed-out users to sign in, and confirms the email (`POST /email-confirmation/confirm`) as soon as a signed-in user opens it. Email link scanners aren't signed in, so they can't use up the link. If the request fails unexpectedly, the page shows a "Try again" button. Added `useSendEmailConfirmation`, `utils/emailConfirmation.ts`, the `email.*` routes, and the `EmailConfirmation` translations in en-US and pt-BR [#106]
+- Added a `returnTo` param to the login page. The email confirmation page's Sign in button uses it so that the user comes back to the page, and their email is confirmed, after signing in, with a password or SSO (`returnTo` is passed to `dmptool-auth`'s `/sso/passthru`). Only paths on this site are accepted (`utils/returnTo.ts`). When `returnTo` is the email confirmation page, the login page reminds the user to sign in with the email they normally use, not the one they're confirming (`AuthPage.confirmEmailSignInHint`) [#106]
 - Added the public Funder Requirements page (`/funder-requirements`): a searchable, sortable list of funder templates. It uses stub data until the backend adds a funder templates query and a download endpoint [#609]
 - Added an `ExternalLink` component for links that open in a new tab [#216]
 - Added a "Links" section to the template edit page sidebar (`/template/[templateId]`) for templates owned by a funder (`owner.funder`). Admins can add, edit and remove up to five funder links and five sample plan links, which are shown with the template on the Funder Requirements page. Added the `TemplateLinks` component, the `TemplateLinks` query, the `AddTemplateLink`, `UpdateTemplateLink` and `RemoveTemplateLink` mutations, and `funder` on the `Template` query's `owner` [#251]
@@ -76,6 +83,7 @@
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
 ## Updated
+- Updated the `/email/email-confirmed` and `/email/verification-failed` pages to use translations. The confirmed page now links to the profile instead of the login page, and no longer says the alias can't be used to sign in. The failed page explains why the link didn't work (`?reason=invalid`, `wrongAccount` or `claimedByOther`) [#106]
 - Redesigned the related works pages with "Your research outputs", "Confirm matches" and "Dismissed" tabs, new cards, and empty and loading states [#216]
 - Updated the project related-works add flow to choose a plan with radio buttons, then continue to that plan's add page (one plan skips straight there) [#216]
 - Updated the e2e tests to run one at a time (`workers: 1`) locally as well as on CI, because several tests at once overload the Next.js dev server and cause timeouts [#561]
@@ -216,6 +224,9 @@
 
 ## Fixed
 - Fixed info popovers covering the fields below them by opening them above their button, on the guidance group, plan writing, add/edit question and profile pages [#194]
+- Stopped logging access tokens in the `/api/download-narrative` route [#565]
+- Fixed duplicate fundings on the Add funding page (`/projects/:projectId/fundings/add`): a second submit while saving, such as a double click or a click while the next page loads, added the funding again. Save changes now ignores repeat submits, shows "Saving..." and stays disabled until the next page loads, and is enabled again when saving fails [#653]
+- Fixed the e2e test "Back returns to the previous step", which failed on AWS dev: it now waits for the Add funding details page before clicking Back, so it can't click the Back button of the page being replaced. `clickAndWaitFor` now finds its target again when the element it clicked has been removed from the page, and its failure message includes why the last click failed [#653]
 - Fixed `DmpTable` so a column's initial `direction` sets the table's sort, which screen readers announce through `aria-sort`, and hid the sort arrows from screen readers [#609]
 - Fixed the pt-BR "Funder Requirements" menu label, which read "Requisitos de Barbatana" ("fin requirements") instead of "Requisitos dos Financiadores" [#609]
 - Fixed guidance and requirement labels from PR review: question guidance now shows above tag headings, template previews show tag names, and custom questions show "Requirements by" the org that added them [#603]
@@ -272,12 +283,14 @@
 - Fixed issue with Feedback Notification headers displaying for any collaborator on the Plan Overview, Section and Question pages. It should only display to Org Admins and Super Admins. Added shared isOrgAdmin hook for pages. [#249]
 
 ## Removed
+- Removed the `useResendEmailConfirmation` stand-in hook. It was replaced by `useSendEmailConfirmation`, which calls `dmptool-auth` directly [#106]
 - Removed Cypress, its config and its tests, which were replaced by Playwright [#559]
 - Removed the old `QuestionPreview` pop-up and `QuestionView` component, replaced by the new preview mode [#65]
 - Removed unused lib/graphql/client.ts [#579]
 - Removed the ununused `app/[locale]/users/[userId]/projects` page, since we no longer link to it since we updated the `app/[locale]/users/[userId]/manage` page to link to `projects` instead of `plans` [#379]
 
 ## Chore
+- Fixed "not wrapped in act(...)" warnings in the admin users page, project search page and `EmailAddressRow` unit tests [#653]
 - Updated `@apollo/client` to `v4.3.8`, `@dmptool/types` `v4.0.1`, `graphql` to `v16.15.0`, `jose` to `v6.2.17`, `next` to `v16.4.5`, `react` to `v19.3.1`, `react-dom` to `v19.3.1`, `@graphql-codegen/cli` to `v6.3.1`,`@graphql-codegen/client-preset` to `v5.3.0`, `@graphql-codegen/typed-document-node` to `v6.1.8`,` @graphql-codegen/typescript` to `v5.0.10`,`@graphql-codegen/typescript-operations` to `v5.1.0`, `@types/node` to `v24.19.2`, `@types/react` to `v19.3.0`, `@types/react-dom` to `v19.3.0`, `eslint-plugin-unused-imports` to `v4.4.1`, `qs` to `v6.16.1`, `systeminformation` to `v5.33.16` [#627]
 - Added an exception for `npm audit` for `picomatch` high vulnerability in new `check-npm-audit.cjs` and updated `Dockerfile.prod` to use that exception. Also added `.trivyignore.yaml` [#627]
 - Updated `zod` to `v4.6.6` to address high vulnerability [#580]
