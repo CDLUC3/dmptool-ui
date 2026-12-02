@@ -223,6 +223,7 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed the `PlanAuthoring` guidance sidebar showing "Select a guidance source." when there was no guidance to select. It now says the template has no guidance, or points to Customize when other organizations have some [#584]
 - Stopped logging access tokens in the `/api/download-narrative` route [#565]
 - Fixed duplicate fundings on the Add funding page (`/projects/:projectId/fundings/add`): a second submit while saving, such as a double click or a click while the next page loads, added the funding again. Save changes now ignores repeat submits, shows "Saving..." and stays disabled until the next page loads, and is enabled again when saving fails [#653]
 - Fixed the e2e test "Back returns to the previous step", which failed on AWS dev: it now waits for the Add funding details page before clicking Back, so it can't click the Back button of the page being replaced. `clickAndWaitFor` now finds its target again when the element it clicked has been removed from the page, and its failure message includes why the last click failed [#653]
