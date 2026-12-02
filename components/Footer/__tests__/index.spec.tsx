@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, act } from '@testing-library/react';
+import { useTranslations } from 'next-intl';
 import Footer from '../index';
 import '@testing-library/jest-dom';
 import { axe, toHaveNoViolations } from 'jest-axe';
@@ -12,51 +13,61 @@ jest.mock('@/i18n/routing', () => ({
   ),
 }));
 
+jest.mock('next-intl', () => ({
+  useTranslations: jest.fn(),
+}));
+
 // Footer component will be updated, so put in minimal tests for now
 describe('Footer', () => {
+  beforeEach(() => {
+    (useTranslations as jest.Mock).mockReturnValue(
+      (key: string, values?: Record<string, string | number>) => (values ? `${key} ${values.year}` : key)
+    );
+  });
+
   it('should render the footer with the correct structure', () => {
     render(<Footer />);
 
+    expect(useTranslations).toHaveBeenCalledWith('Footer');
+
     // Check for the logo
-    expect(screen.getByAltText('DMP Tool')).toBeInTheDocument();
+    expect(screen.getByAltText('logoAlt')).toBeInTheDocument();
 
     // Check for the "Get Started" button
-    expect(screen.getByText('Get Started')).toBeInTheDocument();
+    expect(screen.getByText('getStarted')).toBeInTheDocument();
 
     // Check for Quick Links section
-    expect(screen.getByText('Quick links')).toBeInTheDocument();
-    expect(screen.getByText('Funder Requirements')).toBeInTheDocument();
-    expect(screen.getByText('Public Plans')).toBeInTheDocument();
-    expect(screen.getByText('Help')).toBeInTheDocument();
-    expect(screen.getByText('Terms & Privacy')).toBeInTheDocument();
-    expect(screen.getByText('Contact')).toBeInTheDocument();
-    expect(screen.getByText('Login')).toBeInTheDocument();
+    expect(screen.getByText('quickLinks')).toBeInTheDocument();
+    expect(screen.getByText('funderRequirements')).toBeInTheDocument();
+    expect(screen.getByText('publicPlans')).toBeInTheDocument();
+    expect(screen.getByText('help')).toBeInTheDocument();
+    expect(screen.getByText('termsAndPrivacy')).toBeInTheDocument();
+    expect(screen.getByText('contact')).toBeInTheDocument();
+    expect(screen.getByText('login')).toBeInTheDocument();
 
     // Check for External Links section
-    expect(screen.getByText('External links')).toBeInTheDocument();
-    expect(screen.getByText('GitHub')).toBeInTheDocument();
-    expect(screen.getByText('Blog')).toBeInTheDocument();
-    expect(screen.getByText('Accessibility')).toBeInTheDocument();
+    expect(screen.getByText('externalLinks')).toBeInTheDocument();
+    expect(screen.getByText('github')).toBeInTheDocument();
+    expect(screen.getByText('blog')).toBeInTheDocument();
+    expect(screen.getByText('accessibility')).toBeInTheDocument();
 
     // Check for disclaimers
-    expect(screen.getByAltText('University of California, Office of the President (UCOP) logo')).toBeInTheDocument();
-    expect(screen.getByText(/DMP Tool is a service of the California Digital Library/)).toBeInTheDocument();
-    const year = new Date().getFullYear()
-    const regex = new RegExp(`Copyright ©\\s+${year}\\s+The Regents of the University of California`, 'i')
-    expect(screen.getByText(regex)).toBeInTheDocument()
+    expect(screen.getByAltText('ucopLogoAlt')).toBeInTheDocument();
+    expect(screen.getByText(/serviceOf/)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`copyright ${new Date().getFullYear()}`))).toBeInTheDocument();
   });
 
   it('should link the Get Started button and quick links to their routes', () => {
     render(<Footer />);
 
     const expectedHrefs: Record<string, string> = {
-      'Get Started': '/login',
-      'Funder Requirements': '/funder-requirements',
-      'Public Plans': '/public-plans',
-      Help: '/help',
-      'Terms & Privacy': '/terms',
-      Contact: '/contact',
-      Login: '/login',
+      getStarted: '/login',
+      funderRequirements: '/funder-requirements',
+      publicPlans: '/public-plans',
+      help: '/help',
+      termsAndPrivacy: '/terms',
+      contact: '/contact',
+      login: '/login',
     };
     Object.entries(expectedHrefs).forEach(([name, href]) => {
       expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
@@ -73,9 +84,9 @@ describe('Footer', () => {
     render(<Footer />);
 
     // Check for external links
-    const githubLink = screen.getByText('GitHub');
-    const blogLink = screen.getByText('Blog');
-    const accessibilityLink = screen.getByText('Accessibility');
+    const githubLink = screen.getByText('github');
+    const blogLink = screen.getByText('blog');
+    const accessibilityLink = screen.getByText('accessibility');
 
     expect(githubLink).toHaveAttribute('href', 'https://github.com/cdluc3/dmptool/wiki');
     expect(githubLink).toHaveAttribute('target', '_blank');

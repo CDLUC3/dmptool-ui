@@ -72,11 +72,32 @@
     "menuTemplates": "Templates",
     "subMenuAccountOverview": "Account overview",
     "menuMainNavigation": "Main",
-    "subMenuAdminOverview": "Admin overview"
+    "subMenuAdminOverview": "Admin overview",
+    "logoHomeLink": "DMP Tool home",
+    "btnOpenMenu": "Open menu",
+    "btnCloseMenu": "Close menu"
   },
   "SubHeader": {
     "ucopHomepage": "UCOP homepage",
     "uc3Helpdesk": "UC3 Helpdesk"
+  },
+  "Footer": {
+    "logoAlt": "DMP Tool",
+    "getStarted": "Get Started",
+    "quickLinks": "Quick links",
+    "funderRequirements": "Funder Requirements",
+    "publicPlans": "Public Plans",
+    "help": "Help",
+    "termsAndPrivacy": "Terms & Privacy",
+    "contact": "Contact",
+    "login": "Login",
+    "externalLinks": "External links",
+    "github": "GitHub",
+    "blog": "Blog",
+    "accessibility": "Accessibility",
+    "ucopLogoAlt": "University of California, Office of the President (UCOP) logo",
+    "serviceOf": "DMP Tool is a service of the California Digital Library, a division of the University of California Office of the President.",
+    "copyright": "Copyright © {year} The Regents of the University of California"
   },
   "AffiliationSearchQuestion": {
     "label": "Institution",

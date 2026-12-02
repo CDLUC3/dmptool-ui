@@ -95,6 +95,20 @@ describe('LanguageSelector', () => {
     expect(refreshAuthTokens).not.toHaveBeenCalled();
   });
 
+  it('should keep the query string when switching the locale', async () => {
+    const user = userEvent.setup();
+    setUp({ isAuthenticated: false });
+    window.history.pushState({}, '', '/en-US/projects?search=soil&page=2');
+    render(<LanguageSelector locales={locales} label="Language" />);
+
+    await user.click(screen.getByRole('button', { name: 'Português (Brasil)' }));
+
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith('/projects?search=soil&page=2', { locale: 'pt-BR' });
+    });
+    window.history.pushState({}, '', '/');
+  });
+
   it('should save the preferred language and refresh tokens before switching when logged in', async () => {
     const user = userEvent.setup();
     setUp({ isAuthenticated: true });

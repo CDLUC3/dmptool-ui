@@ -95,8 +95,8 @@ describe("Header", () => {
   it("should render the header with logo and main navigation", () => {
     render(<Header />);
 
-    // Check for the logo
-    expect(screen.getByAltText("DMP Tool")).toBeInTheDocument();
+    // Check for the logo, which links home
+    expect(screen.getByAltText("logoHomeLink").closest("a")).toHaveAttribute("href", "/app.home");
 
     // Check for key navigation items (authenticated user) - expect 2 instances (desktop and mobile)
     expect(screen.getAllByText("menuProjectsPlans")).toHaveLength(2);
@@ -124,19 +124,102 @@ describe("Header", () => {
     const mobileMenu = document.getElementById("mobile-navigation");
     expect(mobileMenu).toHaveAttribute("inert");
 
-    const mobileMenuButton = screen.getByAltText("Mobile menu");
+    const mobileMenuButton = screen.getByRole("button", { name: "btnOpenMenu" });
     fireEvent.click(mobileMenuButton);
 
     // Mobile menu should be visible
     expect(mobileMenu).toHaveClass("showMenu");
     expect(mobileMenu).not.toHaveAttribute("inert");
 
-    const closeButton = screen.getByAltText("Close mobile menu");
+    const closeButton = screen.getByRole("button", { name: "btnCloseMenu" });
     fireEvent.click(closeButton);
 
     // Mobile menu should be hidden
     expect(mobileMenu).not.toHaveClass("showMenu");
     expect(mobileMenu).toHaveAttribute("inert");
+  });
+
+  it("should tell assistive technology whether the mobile menu is open, and which element it controls", () => {
+    render(<Header />);
+
+    const openButton = screen.getByRole("button", { name: "btnOpenMenu" });
+    expect(openButton).toHaveAttribute("aria-controls", "mobile-navigation");
+    expect(openButton).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(openButton);
+    expect(openButton).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("should move focus into the mobile menu when it opens, and back to the menu button when it closes", async () => {
+    const user = userEvent.setup();
+    render(<Header />);
+
+    const openButton = screen.getByRole("button", { name: "btnOpenMenu" });
+    await user.click(openButton);
+
+    const closeButton = screen.getByRole("button", { name: "btnCloseMenu" });
+    await waitFor(() => expect(closeButton).toHaveFocus());
+
+    await user.click(closeButton);
+    expect(openButton).toHaveFocus();
+  });
+
+  it("should close the mobile menu on Escape and return focus to the menu button", async () => {
+    const user = userEvent.setup();
+    render(<Header />);
+
+    const mobileMenu = document.getElementById("mobile-navigation");
+    const openButton = screen.getByRole("button", { name: "btnOpenMenu" });
+    await user.click(openButton);
+    await waitFor(() => expect(screen.getByRole("button", { name: "btnCloseMenu" })).toHaveFocus());
+
+    await user.keyboard("{Escape}");
+
+    expect(mobileMenu).not.toHaveClass("showMenu");
+    expect(mobileMenu).toHaveAttribute("inert");
+    expect(openButton).toHaveFocus();
+  });
+
+  it("should close the mobile menu when one of its links is used", () => {
+    // jsdom can't navigate, so stop the links' default action
+    const preventNavigation = (event: MouseEvent) => event.preventDefault();
+    document.addEventListener("click", preventNavigation);
+    render(<Header />);
+
+    const mobileMenu = document.getElementById("mobile-navigation") as HTMLElement;
+    const links = within(mobileMenu).getAllByRole("link");
+    expect(links.length).toBeGreaterThan(0);
+
+    links.forEach((link) => {
+      fireEvent.click(screen.getByRole("button", { name: "btnOpenMenu" }));
+      expect(mobileMenu).toHaveClass("showMenu");
+
+      fireEvent.click(link);
+      expect({ link: link.textContent, open: mobileMenu.classList.contains("showMenu") })
+        .toEqual({ link: link.textContent, open: false });
+    });
+    document.removeEventListener("click", preventNavigation);
+  });
+
+  it("should close the mobile menu when Login or Sign up is used", () => {
+    (useAuthContext as jest.Mock).mockReturnValue({
+      isAuthenticated: false,
+      setIsAuthenticated: jest.fn(),
+    });
+    render(<Header />);
+
+    const mobileMenu = document.getElementById("mobile-navigation") as HTMLElement;
+    [
+      { name: "btnLogin", route: "/app.login" },
+      { name: "btnSignup", route: "/app.signup" },
+    ].forEach(({ name, route }) => {
+      fireEvent.click(screen.getByRole("button", { name: "btnOpenMenu" }));
+      expect(mobileMenu).toHaveClass("showMenu");
+
+      fireEvent.click(within(mobileMenu).getByRole("button", { name }));
+      expect(mobileMenu).not.toHaveClass("showMenu");
+      expect(mockPush).toHaveBeenCalledWith(route);
+    });
   });
 
   it("should handle logout button click", async () => {
@@ -368,12 +451,15 @@ describe("Header", () => {
     });
   });
 
-  it("should start the Admin menu with the admin overview, and link the mobile Admin heading to it", async () => {
+  it("should start the Admin menu with the admin overview on desktop and mobile", async () => {
     const user = userEvent.setup();
     render(<Header />);
-    const mobileMenu = document.getElementById("mobile-navigation") as HTMLElement;
 
-    expect(within(mobileMenu).getByText("menuAdmin").closest("a")).toHaveAttribute("href", "/admin.index");
+    await user.click(screen.getByTestId("adminMenuMobile"));
+    const mobileItems = within(screen.getByRole("group", { name: "menuAdmin" })).getAllByRole("link");
+    expect(mobileItems).toHaveLength(12);
+    expect(mobileItems[0]).toHaveTextContent("subMenuAdminOverview");
+    expect(mobileItems[0]).toHaveAttribute("href", "/admin.index");
 
     await user.click(screen.getByTestId("adminMenuDesktop"));
 
@@ -381,6 +467,43 @@ describe("Header", () => {
     expect(items).toHaveLength(12);
     expect(items[0]).toHaveTextContent("subMenuAdminOverview");
     expect(items[0]).toHaveAttribute("href", "/admin.index");
+  });
+
+  it("should expand and collapse the About, Admin and Account groups in the mobile menu", async () => {
+    const user = userEvent.setup();
+    render(<Header />);
+
+    for (const [testId, label] of [
+      ["aboutMenuMobile", "menuAbout"],
+      ["adminMenuMobile", "menuAdmin"],
+      ["accountMenuMobile", "menuAccount"],
+    ]) {
+      const trigger = screen.getByTestId(testId);
+      expect(trigger).toHaveAttribute("aria-expanded", "false");
+      expect(screen.queryByRole("group", { name: label })).not.toBeInTheDocument();
+
+      await user.click(trigger);
+      expect(trigger).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("group", { name: label })).toBeVisible();
+
+      await user.click(trigger);
+      expect(trigger).toHaveAttribute("aria-expanded", "false");
+    }
+  });
+
+  it("should close the mobile menu when a link in an expanded group is used", async () => {
+    const preventNavigation = (event: MouseEvent) => event.preventDefault();
+    document.addEventListener("click", preventNavigation);
+    const user = userEvent.setup();
+    render(<Header />);
+    const mobileMenu = document.getElementById("mobile-navigation") as HTMLElement;
+
+    await user.click(screen.getByRole("button", { name: "btnOpenMenu" }));
+    await user.click(screen.getByTestId("aboutMenuMobile"));
+    await user.click(within(screen.getByRole("group", { name: "menuAbout" })).getByRole("link", { name: "subMenuFAQs" }));
+
+    expect(mobileMenu).not.toHaveClass("showMenu");
+    document.removeEventListener("click", preventNavigation);
   });
 
   it("should use the same menu button for About, Admin and Account on desktop", () => {
@@ -475,14 +598,17 @@ describe("Header", () => {
     });
   });
 
-  it("should show the account pages and Logout under Account on mobile", () => {
+  it("should show the account pages and Logout under Account on mobile", async () => {
+    const user = userEvent.setup();
     render(<Header />);
-    const mobileMenu = document.getElementById("mobile-navigation") as HTMLElement;
 
-    expect(within(mobileMenu).getByText("menuAccount").closest("a")).toHaveAttribute("href", "/account.index");
-    expect(within(mobileMenu).getByText("sections.userProfile.items.password.title").closest("a"))
+    await user.click(screen.getByTestId("accountMenuMobile"));
+    const group = screen.getByRole("group", { name: "menuAccount" });
+
+    expect(within(group).getByRole("link", { name: "subMenuAccountOverview" })).toHaveAttribute("href", "/account.index");
+    expect(within(group).getByRole("link", { name: "sections.userProfile.items.password.title" }))
       .toHaveAttribute("href", "/account.password");
-    expect(within(mobileMenu).getByTestId("logoutButtonMobile")).toHaveTextContent("btnLogout");
+    expect(within(group).getByTestId("logoutButtonMobile")).toHaveTextContent("btnLogout");
   });
 
   it("should end the logged-in navigation with a Create Plan button instead of Logout", () => {

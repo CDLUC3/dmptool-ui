@@ -42,6 +42,7 @@ test.describe('on mobile', () => {
       await expect(mobileNav).toBeInViewport({ ratio: 1, timeout: 1000 });
     }).toPass();
 
+    await mobileNav.getByTestId('accountMenuMobile').click();
     await mobileNav.getByTestId('logoutButtonMobile').click();
 
     await expect(page).toHaveURL(new RegExp(`/${LOCALE}/login`));

@@ -88,8 +88,10 @@ function LanguageSelector({ locales, label }: LanguageSelectorProps) {
               loadingLabel={locale.name}
               onPress={async ({ startTransition }) => {
                 await savePreferredLanguage(locale.id);
+                // Keeps search terms and filters; read on press so the header doesn't need a Suspense boundary
+                const search = window.location.search;
                 startTransition(() => {
-                  router.push(pathname, { locale: locale.id });
+                  router.push(`${pathname}${search}`, { locale: locale.id });
                 });
               }}
             >
