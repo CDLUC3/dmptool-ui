@@ -1330,5 +1330,61 @@
         "loadFailed": "Ocorreu um erro ao carregar os modelos dos financiadores. Tente novamente mais tarde."
       }
     }
+  },
+  "PublicPlans": {
+    "title": "Planos públicos",
+    "description": "Planos públicos são planos criados com o serviço DMP Tool e compartilhados publicamente por seus proprietários. Eles não são avaliados quanto à qualidade, completude ou conformidade com as diretrizes dos financiadores.",
+    "findAPlan": "Encontrar um plano",
+    "search": {
+      "label": "Pesquisar",
+      "submit": "Pesquisar planos",
+      "help": "Use apenas letras e números.",
+      "showingResultsFor": "Mostrando resultados para \"{term}\""
+    },
+    "clearSearch": "Limpar pesquisa",
+    "clearFilters": "Limpar filtros",
+    "filtersApplied": "{count, plural, =0 {Nenhum filtro aplicado} one {# filtro aplicado} other {# filtros aplicados}}",
+    "facets": {
+      "funder": "Financiador",
+      "institution": "Instituição",
+      "language": "Idioma",
+      "subject": "Assunto",
+      "heading": "{label} ({count})",
+      "count": "({count})",
+      "showMore": "Mostrar mais",
+      "showLess": "Mostrar menos",
+      "none": "Nenhuma opção para os resultados atuais",
+      "headingLabel": "{label}, {count, plural, one {# opção} other {# opções}}",
+      "optionLabel": "{name}, {count, plural, one {# plano} other {# planos}}"
+    },
+    "plans": "Planos ({count})",
+    "plansList": "Planos públicos",
+    "sort": {
+      "label": "Ordenar por",
+      "options": {
+        "featured": "Destaques",
+        "newest": "Mais recentes",
+        "oldest": "Mais antigos",
+        "titleAsc": "Título (A–Z)"
+      }
+    },
+    "card": {
+      "featured": "Destaque",
+      "dmpId": "ID do DMP",
+      "created": "Data de criação",
+      "language": "Idioma",
+      "downloadPdf": "Baixar PDF",
+      "downloading": "Baixando PDF"
+    },
+    "noResults": "Nenhum plano público corresponde à sua pesquisa.",
+    "noResultsHint": "Tente outros termos de pesquisa ou remova alguns filtros.",
+    "noPlans": "No momento, não há planos públicos.",
+    "resultsAnnouncement": "{count, plural, =0 {Nenhum plano encontrado} one {# plano encontrado} other {# planos encontrados}}",
+    "messages": {
+      "errors": {
+        "loadFailed": "Ocorreu um erro ao carregar os planos públicos. Tente novamente mais tarde.",
+        "downloadFailed": "Ocorreu um erro ao baixar o plano. Tente novamente mais tarde."
+      }
+    }
   }
 }

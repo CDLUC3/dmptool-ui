@@ -15,12 +15,9 @@ export type Scalars = {
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
   DateTimeISO: { input: any; output: any; }
-  /** A Data Management and Sharing Plan's (DMSP) ID */
   DmspId: { input: any; output: any; }
   EmailAddress: { input: any; output: any; }
-  /** An MD5 hash, represented as a 32-character hexadecimal string. */
   MD5: { input: any; output: any; }
-  /** A researcher ORCID */
   Orcid: { input: any; output: any; }
   /**
    * Repository type values follow the re3data standard:
@@ -32,7 +29,6 @@ export type Scalars = {
    * - governmental: A repository owned and managed by a government entity (e.g. NCBI, NASA)
    */
   RepositoryTypeValue: { input: any; output: any; }
-  /** An organization ROR ID */
   Ror: { input: any; output: any; }
   URL: { input: any; output: any; }
 };
@@ -3846,6 +3842,102 @@ export type ProjectSearchResults = PaginatedQueryResults & {
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
 
+/** The options for searching/filtering/sorting public plans */
+export type PublicPlanSearchOptions = {
+  /** The affiliation ids to filter the public plans search results by */
+  affiliationIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  /** The funder ids to filter the public plans search results by */
+  funderIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  /** The languages to filter the public plans search results by */
+  languages?: InputMaybe<Array<Scalars['String']['input']>>;
+  /** The number of items to return */
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  /** The offset to start the search from (used for standard offset pagination only!) */
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  /** The search term to use for the public plans search */
+  query?: InputMaybe<Scalars['String']['input']>;
+  /** The sort field and direction. Options are 'featured', 'created,desc', 'created,asc', 'title,asc'. Default is 'featured' */
+  sort?: InputMaybe<Scalars['String']['input']>;
+  /** The subjects to filter the public plans search results by */
+  subjects?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+/** A public representation of a plan for use in the public plans search results */
+export type PublicPlanSearchResult = {
+  __typename?: 'PublicPlanSearchResult';
+  /** The timestamp when the Object was created */
+  created?: Maybe<Scalars['String']['output']>;
+  /** The DMP id/DOI for the plan (applicable if the plan has been registered/published) */
+  dmpId?: Maybe<Scalars['String']['output']>;
+  /** Whether the plan is featured on the public plans page */
+  featured?: Maybe<Scalars['Boolean']['output']>;
+  /** The human readable language name for the plan */
+  language?: Maybe<Scalars['String']['output']>;
+  /** The language code for the plan */
+  languageCode?: Maybe<Scalars['String']['output']>;
+  /** The URI for the owner of the plan */
+  ownerAffiliationName?: Maybe<Scalars['String']['output']>;
+  /** The URI for the affiliation that owns the plan */
+  ownerAffiliationURI?: Maybe<Scalars['String']['output']>;
+  /** The name of the primary contact for the plan (the project's PRIMARY collaborator), e.g. Jane Doe */
+  ownerName?: Maybe<Scalars['String']['output']>;
+  /** The ORCID of the owner of the plan */
+  ownerORCID?: Maybe<Scalars['String']['output']>;
+  /** The unique identifier for the Object */
+  planId?: Maybe<Scalars['Int']['output']>;
+  /** The unique identifier for the Project */
+  projectId?: Maybe<Scalars['Int']['output']>;
+  /** The name of the affiliation that owns the template the plan is based on */
+  templateOwnerAffiliationName?: Maybe<Scalars['String']['output']>;
+  /** The URI for the affiliation that owns the template the plan is based on */
+  templateOwnerAffiliationURI?: Maybe<Scalars['String']['output']>;
+  /** The name of the template the plan is based on */
+  templateTitle?: Maybe<Scalars['String']['output']>;
+  /** The title of the plan */
+  title?: Maybe<Scalars['String']['output']>;
+};
+
+/** A facet for the public plans search results */
+export type PublicPlanSearchResultFacet = {
+  __typename?: 'PublicPlanSearchResultFacet';
+  /** The number of plans that match the facet */
+  count: Scalars['Int']['output'];
+  /** The unique identifier for the facet */
+  id: Scalars['String']['output'];
+  /** The name of the facet */
+  name: Scalars['String']['output'];
+};
+
+/** Faceting information for the public plans search results */
+export type PublicPlanSearchResultFacets = {
+  __typename?: 'PublicPlanSearchResultFacets';
+  /** The affiliations contained within the public plans search results */
+  affiliationIds: Array<PublicPlanSearchResultFacet>;
+  /** The funder ids contained within the public plans search results */
+  funderIds: Array<PublicPlanSearchResultFacet>;
+  /** The languages contained within the public plans search results */
+  languages: Array<PublicPlanSearchResultFacet>;
+  /** The subjects contained within the public plans search results */
+  subjects: Array<PublicPlanSearchResultFacet>;
+};
+
+/** Results from the public plans search */
+export type PublicPlanSearchResults = {
+  __typename?: 'PublicPlanSearchResults';
+  /** The sortFields that are available for this query (for standard offset pagination only!) */
+  availableSortFields: Array<Scalars['String']['output']>;
+  /** The faceting information for the public plans search results */
+  facets: PublicPlanSearchResultFacets;
+  /** The public plans that match the search criteria */
+  items: Array<PublicPlanSearchResult>;
+  /** The number of items returned */
+  limit: Scalars['Int']['output'];
+  /** The current offset of the results (for standard offset pagination only!) */
+  offset: Scalars['Int']['output'];
+  /** The total number of possible items */
+  totalCount: Scalars['Int']['output'];
+};
+
 /** A normalized question result covering both base and custom questions, with answer status */
 export type PublishedQuestion = {
   __typename?: 'PublishedQuestion';
@@ -4024,6 +4116,8 @@ export type Query = {
   projectMembers?: Maybe<Array<Maybe<ProjectMember>>>;
   /** Get data for a specific version of a plan */
   publicPlanVersionByDMPId?: Maybe<PlanVersionSnapshot>;
+  /** Search for public plans with pagination support */
+  publicPlansSearch: PublicPlanSearchResults;
   /** Get the published VersionedQuestionConditionGroups (and their nested conditions) for the specified versioned question */
   publishedConditionGroupsForQuestion?: Maybe<Array<Maybe<VersionedQuestionConditionGroup>>>;
   /** Get a specific published custom question based on versionedCustomQuestionId */
@@ -4401,6 +4495,11 @@ export type QueryProjectMembersArgs = {
 export type QueryPublicPlanVersionByDmpIdArgs = {
   dmpId: Scalars['String']['input'];
   version: Scalars['String']['input'];
+};
+
+
+export type QueryPublicPlansSearchArgs = {
+  options: PublicPlanSearchOptions;
 };
 
 
@@ -8071,6 +8170,13 @@ export type PublicPlanVersionByDmpIdQueryVariables = Exact<{
 
 export type PublicPlanVersionByDmpIdQuery = { __typename?: 'Query', publicPlanVersionByDMPId?: { __typename?: 'PlanVersionSnapshot', isHistoricalVersion: boolean, versionTimestamp: string, latestVersionTimestamp: string, dmpId?: string | null, created?: string | null, modified?: string | null, registered?: string | null, relatedWorkIdentifiers?: Array<string> | null, title?: string | null, visibility?: PlanVisibility | null, members?: Array<{ __typename?: 'PlanVersionSnapshotMember', name?: string | null, orcid?: string | null, affiliationName?: string | null, isPrimaryContact?: boolean | null, memberRoles?: Array<{ __typename?: 'PlanVersionSnapshotMemberRole', id?: number | null, label?: string | null, uri?: string | null }> | null }> | null, project?: { __typename?: 'PlanVersionSnapshotProject', abstractText?: string | null, endDate?: string | null, startDate?: string | null, title?: string | null, researchDomain?: { __typename?: 'PlanVersionSnapshotResearchDomain', name?: string | null } | null } | null, owner?: { __typename?: 'PlanVersionSnapshotOwner', id?: number | null, name?: string | null, displayName?: string | null, uri?: string | null, homepage?: string | null } | null, answers?: Array<{ __typename?: 'PlanVersionSnapshotAnswer', id?: number | null, json?: string | null, questionText?: string | null }> | null, versionedTemplate?: { __typename?: 'PlanVersionSnapshotTemplate', id?: number | null, title?: string | null, version?: string | null } | null, versions?: Array<{ __typename?: 'PlanVersionSnapshotVersion', timestamp?: string | null, url?: string | null }> | null, fundings?: Array<{ __typename?: 'PlanVersionSnapshotFunding', funderName?: string | null, funderOpportunityNumber?: string | null, funderProjectNumber?: string | null, funderUri?: string | null, grantId?: string | null, status?: ProjectFundingStatus | null }> | null, relatedWorks?: Array<{ __typename?: 'PlanVersionSnapshotRelatedWork', id?: number | null, workVersion: { __typename?: 'PlanVersionSnapshotWorkVersion', title?: string | null, publicationDate?: string | null, workType: WorkType, publicationVenue?: string | null, sourceName: string, sourceUrl?: string | null, authors: Array<{ __typename?: 'Author', givenName?: string | null, surname?: string | null, full?: string | null }>, work: { __typename?: 'PlanVersionSnapshotWork', doi: string } } }> | null } | null };
 
+export type PublicPlansSearchQueryVariables = Exact<{
+  options: PublicPlanSearchOptions;
+}>;
+
+
+export type PublicPlansSearchQuery = { __typename?: 'Query', publicPlansSearch: { __typename?: 'PublicPlanSearchResults', totalCount: number, offset: number, limit: number, items: Array<{ __typename?: 'PublicPlanSearchResult', planId?: number | null, projectId?: number | null, title?: string | null, dmpId?: string | null, featured?: boolean | null, created?: string | null, language?: string | null, languageCode?: string | null, templateTitle?: string | null, templateOwnerAffiliationName?: string | null, ownerName?: string | null, ownerAffiliationName?: string | null }>, facets: { __typename?: 'PublicPlanSearchResultFacets', funderIds: Array<{ __typename?: 'PublicPlanSearchResultFacet', id: string, name: string, count: number }>, affiliationIds: Array<{ __typename?: 'PublicPlanSearchResultFacet', id: string, name: string, count: number }>, languages: Array<{ __typename?: 'PublicPlanSearchResultFacet', id: string, name: string, count: number }>, subjects: Array<{ __typename?: 'PublicPlanSearchResultFacet', id: string, name: string, count: number }> } } };
+
 export type QuestionConditionGroupsQueryVariables = Exact<{
   questionId: Scalars['Int']['input'];
 }>;
@@ -8575,6 +8681,7 @@ export const ProjectDocument = {"kind":"Document","definitions":[{"kind":"Operat
 export const ProjectFundingsApiDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ProjectFundingsApi"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"projectId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"project"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"projectId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"projectId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"fundings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"affiliation"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"apiTarget"}},{"kind":"Field","name":{"kind":"Name","value":"uri"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}}]}}]}}]}}]} as unknown as DocumentNode<ProjectFundingsApiQuery, ProjectFundingsApiQueryVariables>;
 export const SearchExternalProjectsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SearchExternalProjects"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ExternalSearchInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"searchExternalProjects"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"abstractText"}},{"kind":"Field","name":{"kind":"Name","value":"endDate"}},{"kind":"Field","name":{"kind":"Name","value":"fundings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"funderProjectNumber"}},{"kind":"Field","name":{"kind":"Name","value":"funderOpportunityNumber"}},{"kind":"Field","name":{"kind":"Name","value":"grantId"}}]}},{"kind":"Field","name":{"kind":"Name","value":"members"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"affiliationId"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"givenName"}},{"kind":"Field","name":{"kind":"Name","value":"orcid"}},{"kind":"Field","name":{"kind":"Name","value":"surName"}},{"kind":"Field","name":{"kind":"Name","value":"role"}}]}},{"kind":"Field","name":{"kind":"Name","value":"startDate"}},{"kind":"Field","name":{"kind":"Name","value":"title"}}]}}]}}]} as unknown as DocumentNode<SearchExternalProjectsQuery, SearchExternalProjectsQueryVariables>;
 export const PublicPlanVersionByDmpIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"PublicPlanVersionByDMPId"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"dmpId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"version"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"publicPlanVersionByDMPId"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"dmpId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"dmpId"}}},{"kind":"Argument","name":{"kind":"Name","value":"version"},"value":{"kind":"Variable","name":{"kind":"Name","value":"version"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"isHistoricalVersion"}},{"kind":"Field","name":{"kind":"Name","value":"versionTimestamp"}},{"kind":"Field","name":{"kind":"Name","value":"latestVersionTimestamp"}},{"kind":"Field","name":{"kind":"Name","value":"dmpId"}},{"kind":"Field","name":{"kind":"Name","value":"created"}},{"kind":"Field","name":{"kind":"Name","value":"members"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"orcid"}},{"kind":"Field","name":{"kind":"Name","value":"affiliationName"}},{"kind":"Field","name":{"kind":"Name","value":"isPrimaryContact"}},{"kind":"Field","name":{"kind":"Name","value":"memberRoles"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"label"}},{"kind":"Field","name":{"kind":"Name","value":"uri"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"project"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"abstractText"}},{"kind":"Field","name":{"kind":"Name","value":"endDate"}},{"kind":"Field","name":{"kind":"Name","value":"startDate"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"researchDomain"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"modified"}},{"kind":"Field","name":{"kind":"Name","value":"registered"}},{"kind":"Field","name":{"kind":"Name","value":"relatedWorkIdentifiers"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"visibility"}},{"kind":"Field","name":{"kind":"Name","value":"owner"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"uri"}},{"kind":"Field","name":{"kind":"Name","value":"homepage"}}]}},{"kind":"Field","name":{"kind":"Name","value":"answers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"json"}},{"kind":"Field","name":{"kind":"Name","value":"questionText"}}]}},{"kind":"Field","name":{"kind":"Name","value":"versionedTemplate"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"version"}}]}},{"kind":"Field","name":{"kind":"Name","value":"versions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"timestamp"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"fundings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"funderName"}},{"kind":"Field","name":{"kind":"Name","value":"funderOpportunityNumber"}},{"kind":"Field","name":{"kind":"Name","value":"funderProjectNumber"}},{"kind":"Field","name":{"kind":"Name","value":"funderUri"}},{"kind":"Field","name":{"kind":"Name","value":"grantId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}}]}},{"kind":"Field","name":{"kind":"Name","value":"relatedWorks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"workVersion"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"publicationDate"}},{"kind":"Field","name":{"kind":"Name","value":"workType"}},{"kind":"Field","name":{"kind":"Name","value":"publicationVenue"}},{"kind":"Field","name":{"kind":"Name","value":"sourceName"}},{"kind":"Field","name":{"kind":"Name","value":"sourceUrl"}},{"kind":"Field","name":{"kind":"Name","value":"authors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"givenName"}},{"kind":"Field","name":{"kind":"Name","value":"surname"}},{"kind":"Field","name":{"kind":"Name","value":"full"}}]}},{"kind":"Field","name":{"kind":"Name","value":"work"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"doi"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<PublicPlanVersionByDmpIdQuery, PublicPlanVersionByDmpIdQueryVariables>;
+export const PublicPlansSearchDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"PublicPlansSearch"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"options"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PublicPlanSearchOptions"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"publicPlansSearch"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"options"},"value":{"kind":"Variable","name":{"kind":"Name","value":"options"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"totalCount"}},{"kind":"Field","name":{"kind":"Name","value":"offset"}},{"kind":"Field","name":{"kind":"Name","value":"limit"}},{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"planId"}},{"kind":"Field","name":{"kind":"Name","value":"projectId"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"dmpId"}},{"kind":"Field","name":{"kind":"Name","value":"featured"}},{"kind":"Field","name":{"kind":"Name","value":"created"}},{"kind":"Field","name":{"kind":"Name","value":"language"}},{"kind":"Field","name":{"kind":"Name","value":"languageCode"}},{"kind":"Field","name":{"kind":"Name","value":"templateTitle"}},{"kind":"Field","name":{"kind":"Name","value":"templateOwnerAffiliationName"}},{"kind":"Field","name":{"kind":"Name","value":"ownerName"}},{"kind":"Field","name":{"kind":"Name","value":"ownerAffiliationName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"facets"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"funderIds"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}},{"kind":"Field","name":{"kind":"Name","value":"affiliationIds"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}},{"kind":"Field","name":{"kind":"Name","value":"languages"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}},{"kind":"Field","name":{"kind":"Name","value":"subjects"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]}}]}}]} as unknown as DocumentNode<PublicPlansSearchQuery, PublicPlansSearchQueryVariables>;
 export const QuestionConditionGroupsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"QuestionConditionGroups"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"questionId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"questionConditionGroups"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"questionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"questionId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"triggerQuestionId"}},{"kind":"Field","name":{"kind":"Name","value":"conditions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"conditionType"}},{"kind":"Field","name":{"kind":"Name","value":"conditionMatch"}}]}}]}}]}}]} as unknown as DocumentNode<QuestionConditionGroupsQuery, QuestionConditionGroupsQueryVariables>;
 export const QuestionCustomizationByVersionedQuestionDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"QuestionCustomizationByVersionedQuestion"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"templateCustomizationId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"versionedQuestionId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"questionCustomizationByVersionedQuestion"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"templateCustomizationId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"templateCustomizationId"}}},{"kind":"Argument","name":{"kind":"Name","value":"versionedQuestionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"versionedQuestionId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"guidanceText"}},{"kind":"Field","name":{"kind":"Name","value":"migrationStatus"}},{"kind":"Field","name":{"kind":"Name","value":"modified"}},{"kind":"Field","name":{"kind":"Name","value":"questionId"}},{"kind":"Field","name":{"kind":"Name","value":"sampleText"}},{"kind":"Field","name":{"kind":"Name","value":"templateCustomizationId"}},{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"general"}},{"kind":"Field","name":{"kind":"Name","value":"guidanceText"}},{"kind":"Field","name":{"kind":"Name","value":"migrationStatus"}},{"kind":"Field","name":{"kind":"Name","value":"questionId"}},{"kind":"Field","name":{"kind":"Name","value":"sampleText"}},{"kind":"Field","name":{"kind":"Name","value":"templateCustomizationId"}}]}},{"kind":"Field","name":{"kind":"Name","value":"versionedQuestion"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"guidanceText"}},{"kind":"Field","name":{"kind":"Name","value":"questionText"}},{"kind":"Field","name":{"kind":"Name","value":"requirementText"}},{"kind":"Field","name":{"kind":"Name","value":"required"}},{"kind":"Field","name":{"kind":"Name","value":"sampleText"}},{"kind":"Field","name":{"kind":"Name","value":"ownerAffiliation"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]}}]}}]} as unknown as DocumentNode<QuestionCustomizationByVersionedQuestionQuery, QuestionCustomizationByVersionedQuestionQueryVariables>;
 export const QuestionsDisplayOrderDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"QuestionsDisplayOrder"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"sectionId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"questions"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"sectionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"sectionId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayOrder"}}]}}]}}]} as unknown as DocumentNode<QuestionsDisplayOrderQuery, QuestionsDisplayOrderQueryVariables>;

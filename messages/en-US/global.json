@@ -1317,5 +1317,61 @@
         "loadFailed": "Something went wrong loading the funder templates. Please try again later."
       }
     }
+  },
+  "PublicPlans": {
+    "title": "Public Plans",
+    "description": "Public plans are plans created using the DMP Tool service and shared publicly by their owners. They are not vetted for quality, completeness, or adherence to funder guidelines.",
+    "findAPlan": "Find a plan",
+    "search": {
+      "label": "Search",
+      "submit": "Search plans",
+      "help": "Please enter only letters and numbers.",
+      "showingResultsFor": "Showing results for \"{term}\""
+    },
+    "clearSearch": "Clear search",
+    "clearFilters": "Clear filters",
+    "filtersApplied": "{count, plural, =0 {No filters applied} one {# filter applied} other {# filters applied}}",
+    "facets": {
+      "funder": "Funder",
+      "institution": "Institution",
+      "language": "Language",
+      "subject": "Subject",
+      "heading": "{label} ({count})",
+      "count": "({count})",
+      "showMore": "Show more",
+      "showLess": "Show less",
+      "none": "No options for the current results",
+      "headingLabel": "{label}, {count, plural, one {# option} other {# options}}",
+      "optionLabel": "{name}, {count, plural, one {# plan} other {# plans}}"
+    },
+    "plans": "Plans ({count})",
+    "plansList": "Public plans",
+    "sort": {
+      "label": "Sort by",
+      "options": {
+        "featured": "Featured",
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "titleAsc": "Title (A–Z)"
+      }
+    },
+    "card": {
+      "featured": "Featured",
+      "dmpId": "DMP ID",
+      "created": "Creation date",
+      "language": "Language",
+      "downloadPdf": "Download PDF",
+      "downloading": "Downloading PDF"
+    },
+    "noResults": "No public plans match your search.",
+    "noResultsHint": "Try different search terms, or remove some filters.",
+    "noPlans": "There are currently no public plans.",
+    "resultsAnnouncement": "{count, plural, =0 {No plans found} one {# plan found} other {# plans found}}",
+    "messages": {
+      "errors": {
+        "loadFailed": "Something went wrong loading the public plans. Please try again later.",
+        "downloadFailed": "Something went wrong downloading the plan. Please try again later."
+      }
+    }
   }
 }
