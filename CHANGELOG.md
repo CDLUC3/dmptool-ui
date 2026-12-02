@@ -83,6 +83,7 @@
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
 ## Updated
+- Updated the access level descriptions on the project collaboration page to say only Co-Owners can edit project details, and ordered the descriptions and radio buttons (collaboration and invite pages) from most to least permissions. Moved the radio buttons closer to the collaborator's name and formatted the pending invite date for the user's locale [#608]
 - Updated the `/email/email-confirmed` and `/email/verification-failed` pages to use translations. The confirmed page now links to the profile instead of the login page, and no longer says the alias can't be used to sign in. The failed page explains why the link didn't work (`?reason=invalid`, `wrongAccount` or `claimedByOther`) [#106]
 - Redesigned the related works pages with "Your research outputs", "Confirm matches" and "Dismissed" tabs, new cards, and empty and loading states [#216]
 - Updated the project related-works add flow to choose a plan with radio buttons, then continue to that plan's add page (one plan skips straight there) [#216]
@@ -224,6 +225,7 @@
 
 ## Fixed
 - Fixed info popovers covering the fields below them by opening them above their button, on the guidance group, plan writing, add/edit question and profile pages [#194]
+- Fixed the `PlanAuthoring` guidance sidebar showing "Select a guidance source." when there was no guidance to select. It now says the template has no guidance, or points to Customize when other organizations have some [#584]
 - Stopped logging access tokens in the `/api/download-narrative` route [#565]
 - Fixed duplicate fundings on the Add funding page (`/projects/:projectId/fundings/add`): a second submit while saving, such as a double click or a click while the next page loads, added the funding again. Save changes now ignores repeat submits, shows "Saving..." and stays disabled until the next page loads, and is enabled again when saving fails [#653]
 - Fixed the e2e test "Back returns to the previous step", which failed on AWS dev: it now waits for the Add funding details page before clicking Back, so it can't click the Back button of the page being replaced. `clickAndWaitFor` now finds its target again when the element it clicked has been removed from the page, and its failure message includes why the last click failed [#653]
