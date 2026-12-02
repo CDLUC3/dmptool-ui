@@ -19,17 +19,17 @@
   },
   "CustomizableTemplates": {
     "title": "Modelos personalizáveis",
-    "description": "Selecione um modelo que possa personalizar com orientação adicional ou perguntas.",
+    "description": "Adicione as orientações e os requisitos da sua organização a modelos de financiadores e outros modelos públicos. Encontre personalizações que você já iniciou ou publicou, ou navegue pelos modelos que ainda não personalizou.",
     "templateStatus": {
       "hasChanged": "Modelo de falsa mudou",
       "notCustomized": "Não personalizado",
       "published": "Publicado",
-      "unPublished": "Inédito",
+      "unPublished": "Alterações não publicadas",
       "notCustomizable": "Não personalizável",
-      "lastCustomized": "Última data personalizada",
-      "lastCustomizedBy": "Última personalização por",
+      "lastEdited": "Última edição em {date}",
       "customizationStatus": "Status da personalização",
-      "templateLastUpdated": "Modelo atualizado recentemente"
+      "templateLastUpdated": "Modelo original atualizado em {date}",
+      "draft": "Rascunho"
     },
     "heading": {
       "deleteCustomization": "Excluir personalização"
@@ -55,7 +55,8 @@
         "deleteCustomizationError": "Erro ao excluir personalizações de templates",
         "saveCustomizationError": "Erro ao salvar personalizações de templates",
         "updatingSectionMoveError": "Erro ao reordenar as seções",
-        "unpublishCustomizationError": "Erro ao despublicar personalizações de template"
+        "unpublishCustomizationError": "Erro ao despublicar personalizações de template",
+        "loadTemplatesError": "Ocorreu um erro ao carregar os modelos. Tente novamente."
       }
     },
     "status": {
@@ -63,7 +64,36 @@
       "notCompleted": "Não concluído",
       "added": "Adicionado",
       "notAdded": "Não adicionado"
-    }
+    },
+    "actions": {
+      "continueDraft": "Continuar rascunho"
+    },
+    "tabs": {
+      "ariaLabel": "Personalizações de modelos",
+      "yours": "Suas personalizações ({count})",
+      "all": "Todos os modelos ({count})",
+      "yoursHeading": "Suas personalizações",
+      "allHeading": "Todos os modelos",
+      "yoursIntro": "Personalizações em rascunho e publicadas da sua organização. Abra uma para continuar editando ou publicar alterações.",
+      "allIntro": "Modelos de financiadores e outros modelos públicos que sua organização pode personalizar."
+    },
+    "filters": {
+      "searchLabel": "Pesquisar",
+      "searchPlaceholder": "Modelo ou organização…",
+      "statusLabel": "Status",
+      "allStatuses": "Todos os status",
+      "clearFilters": "Limpar filtros"
+    },
+    "results": {
+      "customizationsCount": "Mostrando {shown} de {total, plural, one {# personalização} other {# personalizações}}",
+      "templatesCount": "Mostrando {shown} de {total, plural, one {# modelo} other {# modelos}}",
+      "noCustomizations": "Sua organização ainda não personalizou nenhum modelo.",
+      "browseAllTemplates": "Ver todos os modelos",
+      "noMatches": "Nenhum modelo corresponde à sua pesquisa ou filtro.",
+      "listLabelYours": "Suas personalizações",
+      "listLabelAll": "Todos os modelos personalizáveis"
+    },
+    "organizationTemplatesPrompt": "Procurando modelos criados pela sua organização? <link>Modelos da organização</link>"
   },
   "EditTemplates": {
     "title": "Editar modelo",

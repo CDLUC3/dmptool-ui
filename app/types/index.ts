@@ -116,6 +116,8 @@ export interface TemplateItemProps {
   latestPublishVisibility?: string | null;
 }
 
+export type CustomizationState = 'notCustomized' | 'draft' | 'published' | 'unpublishedChanges' | 'hasChanged';
+
 export interface CustomizedTemplatesProps {
   id?: number;
   title?: string;
@@ -125,6 +127,8 @@ export interface CustomizedTemplatesProps {
   lastCustomized: string | null;
   lastCustomizedByName?: string;
   customizationStatus: string;
+  // Picks the status badge and the action label
+  customizationState?: CustomizationState;
   defaultExpanded: boolean;
   templateModified: string | null;
   status?: TemplateCustomizationStatus;
