@@ -17,6 +17,8 @@ import Loading from "@/components/Loading";
 import ErrorMessages from "@/components/ErrorMessages";
 import { useFormatDateWithMonth } from "@/hooks/useFormatDate";
 import AccountSidebarNav, { AccountSidebarNavPagesEnum } from "@/components/AccountSidebarNav";
+import { authRequest } from "@/utils/authRequest";
+import { useCsrf } from "@/context/CsrfContext";
 
 interface Grant {
   id: string;
@@ -34,6 +36,7 @@ const ConnectionsPage: React.FC = () => {
   const globalT = useTranslations("Global");
   const formatDate = useFormatDateWithMonth();
   const toast = useToast();
+  const { getCsrfToken } = useCsrf();
   const searchParams = useSearchParams();
   const errorRef = useRef<HTMLDivElement | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -152,14 +155,15 @@ const ConnectionsPage: React.FC = () => {
   // Fetch the OAuth grants for the logged-in user
   async function fetchGrants() {
     if (data && data.me) {
+      const userId = data.me.id;
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-grants/${data.me.id}`, {
+        const response = await authRequest(() => fetch(`${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-grants/${userId}`, {
           method: "GET",
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },
-        });
+        }));
 
         if (response.ok) {
           const body = await response.json();
@@ -186,12 +190,23 @@ const ConnectionsPage: React.FC = () => {
   // and prevent that system from accessing the user's data in the future.
   async function handleGrantDisconnect(grantId: string, clientName: string) {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-grants/${grantId}`, {
-        method: "DELETE",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
+      const deleteGrant = async () => {
+        const csrfToken = await getCsrfToken();
+        return fetch(`${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-grants/${grantId}`, {
+          method: "DELETE",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": csrfToken || "",
+          },
+        });
+      };
+      const response = await authRequest(async () => {
+        let result = await deleteGrant();
+        if (result.status === 403) {
+          result = await deleteGrant();
+        }
+        return result;
       });
 
       if (response.ok) {

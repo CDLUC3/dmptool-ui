@@ -1,4 +1,5 @@
 ## Added
+- Added a shared auth-service request helper that refreshes expired sessions and retries account requests.
 - Added `AccountSidebarNav` component and updated account pages to use it
 - Added "Developer Tools" section to the account page that links to the new `/account/dev-tools` page
 - Added new `/app/[locale]/account/dev-tools` page, styling and unit tests

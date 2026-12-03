@@ -2,6 +2,7 @@ import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { axe, toHaveNoViolations } from "jest-axe";
 import DeveloperToolsPage from "../page";
+import { refreshAuthTokens } from "@/utils/authHelper";
 
 expect.extend(toHaveNoViolations);
 
@@ -23,6 +24,10 @@ jest.mock("@/context/ToastContext", () => ({
 
 jest.mock("@/context/CsrfContext", () => ({
   useCsrf: () => ({ getCsrfToken: mockGetCsrfToken }),
+}));
+
+jest.mock("@/utils/authHelper", () => ({
+  refreshAuthTokens: jest.fn(),
 }));
 
 jest.mock("@/i18n/routing", () => ({
@@ -128,6 +133,7 @@ describe("DeveloperToolsPage", () => {
     jest.clearAllMocks();
     mockUseQuery.mockReturnValue(queryResult());
     mockGetCsrfToken.mockReset().mockResolvedValue("csrf-token");
+    jest.mocked(refreshAuthTokens).mockReset();
     mockFetch.mockReset().mockResolvedValue(response(404));
     global.fetch = mockFetch;
   });
@@ -306,6 +312,38 @@ describe("DeveloperToolsPage", () => {
     expect(mockGetCsrfToken).toHaveBeenCalledTimes(2);
     expect(mockFetch.mock.calls[2][1].headers["X-CSRF-TOKEN"]).toBe("fresh-token");
   });
+
+  it("refreshes and retries an unauthorized client lookup", async () => {
+    const refreshResponse: Response = Object.assign(Object.create(null), response(200));
+    jest.mocked(refreshAuthTokens).mockResolvedValue({ response: refreshResponse, message: {} });
+    mockFetch.mockResolvedValueOnce(response(401)).mockResolvedValueOnce(response(200, { success: true, client }));
+
+    render(<DeveloperToolsPage />);
+
+    expect(await screen.findByRole("button", { name: "btnUpdate" })).toBeInTheDocument();
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(refreshAuthTokens).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([["register", false], ["update", true]])(
+    "refreshes and retries %s with a new CSRF token",
+    async (_action, existing) => {
+      if (existing) await renderExistingClient();
+      else await renderNewClient();
+      const refreshResponse: Response = Object.assign(Object.create(null), response(200));
+      jest.mocked(refreshAuthTokens).mockResolvedValue({ response: refreshResponse, message: {} });
+      mockGetCsrfToken.mockResolvedValueOnce("first-token").mockResolvedValueOnce("retry-token");
+      mockFetch.mockResolvedValueOnce(response(401)).mockResolvedValueOnce(response(200, { success: true, client }));
+
+      fireEvent.click(screen.getByRole("button", { name: existing ? "btnUpdate" : "btnRegister" }));
+
+      await waitFor(() => expect(mockToastAdd).toHaveBeenCalledWith(
+        existing ? "clientUpdated" : "clientRegistered", { type: "success" },
+      ));
+      expect(mockFetch.mock.calls[2][1].headers["X-CSRF-TOKEN"]).toBe("retry-token");
+      expect(refreshAuthTokens).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("uses an empty CSRF header if no token is returned", async () => {
     await renderNewClient();

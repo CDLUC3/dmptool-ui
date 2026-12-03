@@ -19,6 +19,7 @@ import { SanitizeHTML } from "@/utils";
 import { isValidEmail} from "@/utils/validation";
 import logECS from "../../../../utils/clientLogger";
 import AccountSidebarNav, { AccountSidebarNavPagesEnum } from "@/components/AccountSidebarNav";
+import { authRequest } from "@/utils/authRequest";
 
 interface OAuthClient {
   client_id: string;
@@ -189,14 +190,15 @@ const DeveloperToolsPage: React.FC = () => {
   // Fetch the OAuth client for the logged-in user
   async function fetchOAuthClient() {
     if (data && data.me) {
+      const userId = data.me.id;
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-clients/${data.me.id}`, {
+        const response = await authRequest(() => fetch(`${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-clients/${userId}`, {
           method: "GET",
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },
-        });
+        }));
 
         if (response.ok) {
           // If the client is found, update the form data with the retrieved client information
@@ -253,11 +255,13 @@ const DeveloperToolsPage: React.FC = () => {
 
       try {
         if (isFormValid(true)) {
-          let response = await addOAuthClient(await getCsrfToken());
-          // CSRF tokens are single-use, so retry once with a fresh token if this one was rejected
-          if (response.status === 403) {
-            response = await addOAuthClient(await getCsrfToken());
-          }
+          const response = await authRequest(async () => {
+            let result = await addOAuthClient(await getCsrfToken());
+            if (result.status === 403) {
+              result = await addOAuthClient(await getCsrfToken());
+            }
+            return result;
+          });
 
           if (response.ok) {
             const body = await response.json();
@@ -310,11 +314,13 @@ const DeveloperToolsPage: React.FC = () => {
 
       try {
         if (isFormValid()) {
-          let response = await updateOAuthClient(await getCsrfToken());
-          // CSRF tokens are single-use, so retry once with a fresh token if this one was rejected
-          if (response.status === 403) {
-            response = await updateOAuthClient(await getCsrfToken());
-          }
+          const response = await authRequest(async () => {
+            let result = await updateOAuthClient(await getCsrfToken());
+            if (result.status === 403) {
+              result = await updateOAuthClient(await getCsrfToken());
+            }
+            return result;
+          });
 
           if (response.ok) {
             const body = await response.json();

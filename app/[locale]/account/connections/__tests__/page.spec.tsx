@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ConnectionsPage from '../page';
+import { refreshAuthTokens } from '@/utils/authHelper';
 
 const mockToastAdd = jest.fn();
 const mockUseQuery = jest.fn();
@@ -10,6 +11,7 @@ const mockRefetch = jest.fn();
 const mockLogECS = jest.fn();
 const mockRoutePath = jest.fn(() => '/account/connections');
 const mockFetch = jest.fn();
+const mockGetCsrfToken = jest.fn();
 const mockFormatDateTime = jest.fn((date: Date, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(date)
 );
@@ -24,6 +26,14 @@ jest.mock('@apollo/client/react', () => ({
 
 jest.mock('@/context/ToastContext', () => ({
   useToast: () => ({ add: mockToastAdd }),
+}));
+
+jest.mock('@/context/CsrfContext', () => ({
+  useCsrf: () => ({ getCsrfToken: mockGetCsrfToken }),
+}));
+
+jest.mock('@/utils/authHelper', () => ({
+  refreshAuthTokens: jest.fn(),
 }));
 
 jest.mock('@/i18n/routing', () => ({
@@ -96,6 +106,8 @@ const renderPage = async () => {
 describe('ConnectionsPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(refreshAuthTokens).mockReset();
+    mockGetCsrfToken.mockReset().mockResolvedValue('csrf-token');
     global.URLSearchParams = OriginalUrlSearchParams;
     mockFetch.mockReset().mockResolvedValue({
       ok: true,
@@ -146,6 +158,48 @@ describe('ConnectionsPage', () => {
       month: 'short',
       year: 'numeric',
     });
+  });
+
+  it('refreshes and retries an unauthorized grant lookup', async () => {
+    const refreshResponse: Response = Object.assign(Object.create(null), { ok: true });
+    jest.mocked(refreshAuthTokens).mockResolvedValue({ response: refreshResponse, message: {} });
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 401 }).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        success: true,
+        grants: [{ id: 'grant-1', clientName: 'Example', claims: [], created: '2024-01-15T00:00:00Z' }],
+      }),
+    });
+
+    await renderPage();
+
+    expect(screen.getByTestId('oauth-connection')).toHaveTextContent('grant-1');
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(refreshAuthTokens).toHaveBeenCalledTimes(1);
+  });
+
+  it('refreshes and retries an unauthorized grant disconnect', async () => {
+    const refreshResponse: Response = Object.assign(Object.create(null), { ok: true });
+    jest.mocked(refreshAuthTokens).mockResolvedValue({ response: refreshResponse, message: {} });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        success: true,
+        grants: [{ id: 'grant-1', clientName: 'Example', claims: [], created: '2024-01-15T00:00:00Z' }],
+      }),
+    });
+    await renderPage();
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 401 }).mockResolvedValueOnce({ ok: true, status: 204 });
+
+    fireEvent.click(screen.getByRole('button', { name: 'oauth-disconnect' }));
+
+    await waitFor(() => expect(mockToastAdd).toHaveBeenCalledWith(
+      'oauthGrants.grantDisconnectSuccess', { type: 'success', timeout: 3000 },
+    ));
+    expect(refreshAuthTokens).toHaveBeenCalledTimes(1);
+    expect(mockFetch.mock.calls[1][1].method).toBe('DELETE');
+    expect(mockFetch.mock.calls[2]).toEqual(mockFetch.mock.calls[1]);
+    expect(mockGetCsrfToken).toHaveBeenCalledTimes(2);
   });
 
   it.each([

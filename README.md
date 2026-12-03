@@ -360,6 +360,8 @@ All forms submitted to the backend need to include the CSRF token in the header 
 
 The endpoint to refresh the csrf token is called when getting a 403 returned from the backend server.
 
+For authenticated requests made directly to the auth service, `authRequest` in `utils/authRequest.ts` refreshes the browser's auth cookies and retries once after a 401. Pass a callback that creates a fresh request each time; for writes, obtain a new CSRF token inside the callback and retry a rejected CSRF token once. A failed refresh returns the original 401 for the caller to handle, while other refresh errors propagate. `shouldRefresh` can exclude endpoint-specific 401 responses such as an incorrect current password. Concurrent browser refreshes share the same in-flight refresh, including those initiated by GraphQL.
+
 ## Testing
 When new components or functions are added, corresponding unit tests should ideally be added. We want to shoot for above 70% coverage. React components are tested using jest and React Testing Library.
 

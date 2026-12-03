@@ -17,6 +17,7 @@ import logECS from "@/utils/clientLogger";
 import { useToast } from "@/context/ToastContext";
 import { useCsrf } from "@/context/CsrfContext";
 import AccountSidebarNav, { AccountSidebarNavPagesEnum } from "@/components/AccountSidebarNav";
+import { authRequest } from "@/utils/authRequest";
 
 type PasswordFields = {
   currentPassword: string;
@@ -136,11 +137,16 @@ const UpdatePasswordPage: React.FC = () => {
     };
 
     try {
-      let response = await changePasswordRequest(await getCsrfToken());
-      // CSRF tokens are single-use, so retry once with a fresh token if this one was rejected
-      if (response.status === 403) {
-        response = await changePasswordRequest(await getCsrfToken());
-      }
+      const response = await authRequest(async () => {
+        let result = await changePasswordRequest(await getCsrfToken());
+        if (result.status === 403) {
+          result = await changePasswordRequest(await getCsrfToken());
+        }
+        return result;
+      }, {
+        shouldRefresh: async (result) =>
+          (await getResponseMessage(result.clone())) !== "Invalid current password",
+      });
 
       if (!response.ok) {
         const message = await getResponseMessage(response);

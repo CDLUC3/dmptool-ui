@@ -8,6 +8,7 @@ import { useCsrf } from "@/context/CsrfContext";
 import { getPasswordRequirements } from "@/utils/validation";
 import logECS from "@/utils/clientLogger";
 import UpdatePasswordPage from "../page";
+import { refreshAuthTokens } from "@/utils/authHelper";
 
 expect.extend(toHaveNoViolations);
 
@@ -26,6 +27,10 @@ jest.mock('@/i18n/routing', () => ({
 
 jest.mock("@/context/CsrfContext", () => ({
   useCsrf: jest.fn(),
+}));
+
+jest.mock("@/utils/authHelper", () => ({
+  refreshAuthTokens: jest.fn(),
 }));
 
 jest.mock("@/utils/clientLogger", () => ({
@@ -56,6 +61,7 @@ function mockResponse(status: number, body: unknown = { success: status === 200,
     ok: status >= 200 && status < 300,
     status,
     json: jest.fn().mockResolvedValue(body),
+    clone: () => ({ json: jest.fn().mockResolvedValue(body) }),
   };
 }
 
@@ -85,6 +91,8 @@ describe("UpdatePasswordPage", () => {
     mockFetch.mockReset();
     mockFetch.mockResolvedValue(mockResponse(200));
     mockGetCsrfToken.mockReset();
+    jest.mocked(refreshAuthTokens).mockReset();
+    jest.mocked(refreshAuthTokens).mockResolvedValue({ shouldRedirect: true, redirectTo: "/login" });
     mockGetCsrfToken.mockResolvedValue("mocked-csrf-token");
     (useCsrf as jest.Mock).mockReturnValue({ getCsrfToken: mockGetCsrfToken });
     (getPasswordRequirements as jest.Mock).mockImplementation(realGetPasswordRequirements);
@@ -184,6 +192,54 @@ describe("UpdatePasswordPage", () => {
     expect(screen.getByText("messages.errors.errorUpdatingPassword")).toBeInTheDocument();
     expect(screen.getByTestId("current-password")).toHaveValue(CURRENT_PASSWORD);
     expect(mockToastAdd).not.toHaveBeenCalled();
+    expect(refreshAuthTokens).not.toHaveBeenCalled();
+  });
+
+  it("refreshes an expired session and retries the password change with a fresh CSRF token", async () => {
+    mockGetCsrfToken.mockResolvedValueOnce("first-token").mockResolvedValueOnce("retry-token");
+    mockFetch
+      .mockResolvedValueOnce(mockResponse(401, { message: "Invalid access token" }))
+      .mockResolvedValueOnce(mockResponse(200));
+    const refreshResponse: Response = Object.assign(Object.create(null), mockResponse(200));
+    jest.mocked(refreshAuthTokens).mockResolvedValue({ response: refreshResponse, message: {} });
+
+    render(<UpdatePasswordPage />);
+    fillPasswordFields();
+    submitForm();
+
+    await waitFor(() => expect(mockToastAdd).toHaveBeenCalledWith("messages.passwordUpdateSuccess", {
+      type: "success",
+      timeout: 3000,
+    }));
+    expect(refreshAuthTokens).toHaveBeenCalledTimes(1);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(mockFetch.mock.calls[1][1].headers["X-CSRF-TOKEN"]).toBe("retry-token");
+  });
+
+  it.each([
+    [403, 401],
+    [401, 403],
+  ])("handles CSRF and authentication failures in order %i, %i", async (first, second) => {
+    mockGetCsrfToken.mockResolvedValueOnce("token-1").mockResolvedValueOnce("token-2").mockResolvedValueOnce("token-3");
+    mockFetch
+      .mockResolvedValueOnce(mockResponse(first, { message: first === 401 ? "Invalid access token" : "Invalid CSRF token" }))
+      .mockResolvedValueOnce(mockResponse(second, { message: second === 401 ? "Invalid access token" : "Invalid CSRF token" }))
+      .mockResolvedValueOnce(mockResponse(200));
+    const refreshResponse: Response = Object.assign(Object.create(null), mockResponse(200));
+    jest.mocked(refreshAuthTokens).mockResolvedValue({ response: refreshResponse, message: {} });
+
+    render(<UpdatePasswordPage />);
+    fillPasswordFields();
+    submitForm();
+
+    await waitFor(() => expect(mockToastAdd).toHaveBeenCalledWith("messages.passwordUpdateSuccess", {
+      type: "success",
+      timeout: 3000,
+    }));
+    expect(mockFetch.mock.calls.map((call) => call[1].headers["X-CSRF-TOKEN"])).toEqual([
+      "token-1", "token-2", "token-3",
+    ]);
+    expect(refreshAuthTokens).toHaveBeenCalledTimes(1);
   });
 
   it("maps an invalid password format 400 onto the new password field", async () => {
