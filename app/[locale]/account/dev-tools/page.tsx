@@ -18,6 +18,17 @@ import FormInput from "../../../../components/Form/FormInput";
 import { SanitizeHTML } from "@/utils";
 import { isValidEmail} from "@/utils/validation";
 import logECS from "../../../../utils/clientLogger";
+import AccountSidebarNav, { AccountSidebarNavPagesEnum } from "@/components/AccountSidebarNav";
+
+interface OAuthClient {
+  client_id: string;
+  client_secret: string;
+  client_name: string;
+  extraClientMetadata?: {
+    contactName?: string;
+    contactEmail?: string;
+  };
+}
 
 interface DeveloperToolsFields {
   clientId?: string;
@@ -56,7 +67,6 @@ const DeveloperToolsPage: React.FC = () => {
   const [isRegistering, setIsRegistering] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
-  const isValid: boolean = !!formData.contactEmail && !errors.contactEmail;
 
   const clearErrors = () => {
     //Remove all field errors
@@ -149,7 +159,7 @@ const DeveloperToolsPage: React.FC = () => {
     return isValid;
   };
 
-  function handleOAuthClientResponse(client: any) {
+  function handleOAuthClientResponse(client: OAuthClient) {
     setFormData((prevData) => ({
       ...prevData,
       clientId: client.client_id || "",
@@ -520,6 +530,9 @@ const DeveloperToolsPage: React.FC = () => {
             </div>
           </Form>
         </ContentContainer>
+
+        <AccountSidebarNav currentPage={AccountSidebarNavPagesEnum.DEV_TOOLS} />
+
       </LayoutWithPanel>
     </>
   );

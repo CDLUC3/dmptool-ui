@@ -13,7 +13,7 @@ import { ModalOverlayComponent } from '../ModalOverlayComponent';
 import { DmpIcon } from '@/components/Icons';
 import styles from './connectionSection.module.scss';
 
-type ConnectionType = 'orcid' | 'sso';
+type ConnectionType = 'orcid' | 'sso' | 'oauth';
 
 interface ConnectionSectionProps {
   type: ConnectionType;
@@ -26,6 +26,7 @@ interface ConnectionSectionProps {
   connectedIdentifier?: string;
   onConnect?: () => void;
   onDisconnect?: () => void | Promise<void>;
+  connectionText?: string;
 }
 
 type CloseFunction = () => void;
@@ -45,10 +46,11 @@ const ConnectionSection = ({
   connectedIdentifier,
   onConnect,
   onDisconnect,
+  connectionText
 }: ConnectionSectionProps) => {
   const t = useTranslations('UserConnections');
   const tGlobal = useTranslations('Global');
-  const connectedTranslationScope = type === 'orcid' ? 'orcidConnectionConnected' : 'ssoConnectionConnected';
+  const connectedTranslationScope = type === 'orcid' ? 'orcidConnectionConnected' : type ==='sso' ? 'ssoConnectionConnected' : 'oauthGrants';
 
   const handleDisconnect: HandleDisconnectFunction = async (_e, close) => {
     if (onDisconnect) {
@@ -97,8 +99,10 @@ const ConnectionSection = ({
                   {orcidUrl}
                 </span>
               </a>
-            ) : (
+            ) : type === 'sso' ? (
               <span className={styles.connectedIdentifier}>{resolvedIdentifier}</span>
+            ) : (
+              <span className={styles.connectedIdentifier}>{connectionText}</span>
             )}
           </div>
 
@@ -116,13 +120,13 @@ const ConnectionSection = ({
             <DialogTrigger>
               <Button
                 className={`danger ${styles.disconnectButton}`}
-                aria-label={t(`${connectedTranslationScope}.disconnectAria`)}
+                aria-label={t(`${connectedTranslationScope}.disconnectAria`, { clientName: title })}
               >
                 {t(`${connectedTranslationScope}.disconnect`)}
               </Button>
               <ModalOverlayComponent
                 heading={t(`${connectedTranslationScope}.disconnectConfirmTitle`)}
-                content={t(`${connectedTranslationScope}.disconnectConfirmMessage`)}
+                content={t(`${connectedTranslationScope}.disconnectConfirmMessage`, { clientName: title })}
                 btnSecondaryText={t('btnCancel')}
                 btnPrimaryText={t(`${connectedTranslationScope}.disconnect`)}
                 onPressAction={handleDisconnect}

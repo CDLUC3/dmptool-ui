@@ -315,7 +315,7 @@ When adding a new page that should bypass the shared Header/Footer, it can be ad
 |   |-- fragment-masking.ts
 |   |-- gql.ts
 |   |-- graphql.ts
-|   |-- index.ts
+|   |-- index.tsx
 |-- graphql
 |   |-- mutations
 |       |-- affilations.mutations.graphql
@@ -480,7 +480,7 @@ When you add or update GraphQL files in the `graphql` directory (or when the bac
 - `gql.ts`: Exports the `gql` tag for defining GraphQL operations, which is used to write queries and mutations in a type-safe way.
 - `graphql.ts`: Contains all generated document nodes (typed GraphQL documents) for queries, mutations, and fragments. These are used with Apollo Client hooks and methods.
 - `fragment-masking.ts`: Provides utilities for fragment masking, which helps ensure that only the fields selected in a fragment are accessible in your code. This improves type safety when working with GraphQL fragments.
-- `index.ts`: Re-exports the main generated modules for convenience, so you can import from a single entry point.
+- `index.tsx`: Re-exports the main generated modules for convenience, so you can import from a single entry point.
 
 This app is currently using only the `graphql.ts` generated file by using the GraphQL Documents generated, wrapping them in `useQuery` and `useMutation` hooks from Apollo v4.
 

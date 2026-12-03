@@ -62,7 +62,7 @@
     "subMenuNotifications": "Notificações",
     "subMenuEditProfile": "Editar perfil",
     "subMenu3rdParty": "Apps de terceiros",
-    "subMenuDevTools": "Ferramentas para desenvolvedor",
+    "subMenuDevTools": "Chaves de API",
     "subMenuEnglish": "Portuguese (Brazil)",
     "subMenuPortuguese": "Português (Brasil)",
     "btnLogout": "Sair",
@@ -78,6 +78,14 @@
     "helpText": "Procurar sua instituição",
     "otherLabel": "Outra instituição",
     "otherPlaceholder": "Digite o nome de outra instituição"
+  },
+  "AccountLinks": {
+    "relatedLinks": "Ações relacionadas",
+    "updateProfile": "Perfil do usuário",
+    "updatePassword": "Atualizar senha",
+    "updateConnections": "Gerenciar conexões",
+    "updateNotifications": "Gerenciar notificações",
+    "updateDevTools": "Gerenciar chaves de API"
   },
   "UserProfile": {
     "breadcrumbHome": "Home",
@@ -121,9 +129,6 @@
     "btnDelete": "Apagar",
     "btnResendVerification": "Reenviar link de verificação",
     "btnResendingVerification": "Enviando...",
-    "linkUpdatePassword": "Atualizar senha",
-    "linkUpdateConnections": "Atualizar conexão?",
-    "linkManageNotifications": "Atualizar conexão?",
     "messages": {
       "profileUpdateSuccess": "Formulário de perfil atualizado com sucesso.",
       "emailAddressUpdateSuccess": "Um link de verificação foi enviado para {email}. Ele aparecerá como não confirmado até que você clique no link.",
@@ -227,9 +232,6 @@
     "confirmPassword": "Confirme a nova senha",
     "btnChangePassword": "Mudar Senha",
     "btnChangingPassword": "Alterando a senha...",
-    "headingRelatedActions": "Ações relacionadas",
-    "linkUpdateConnections": "Atualizar conexões",
-    "linkManageNotifications": "Gerenciar notificações",
     "messages": {
       "passwordUpdateSuccess": "Sua senha foi atualizada com sucesso.",
       "errors": {
@@ -258,7 +260,13 @@
       "title": "ORCID iD",
       "content": "O ORCID fornece um identificador persistente — um ORCID iD — que distingue você de outros usuários. Saiba mais em <link>ORCID.org</link>.",
       "btnText": "Conecte seu ORCID iD",
-      "connectSuccess": "Seu ID ORCID foi conectado."
+      "connectSuccess": "Seu ID ORCID foi conectado.",
+      "connectError": "Houve um erro ao conectar seu ORCID iD. Por favor, tente novamente mais tarde."
+    },
+    "oauthGrants": {
+      "errorFetchingGrants": "Houve um erro ao buscar suas conexões com parceiros externos. Por favor, tente novamente mais tarde.",
+      "grantDisconnectSuccess": "Desconectado com sucesso de {clientName}.",
+      "grantDisconnectError": "Houve um erro ao desconectar de {clientName}. Por favor, tente novamente mais tarde."
     },
     "orcidConnectionConnected": {
       "connectedBadge": "Conectado",
@@ -290,11 +298,7 @@
     "previewOrcidNotConnected": "ORCID — Não conectado",
     "previewOrcidConnected": "ORCID - Conectado",
     "previewSsoNotConnected": "Logon único — Não conectado",
-    "previewSsoConnected": "Logon único — Conectado",
-    "headingRelatedActions": "Ações relacionadas",
-    "linkUpdatePassword": "Atualizar senha",
-    "linkUpdateConnections": "Atualizar conexão?",
-    "linkManageNotifications": "Atualizar conexão?"
+    "previewSsoConnected": "Logon único — Conectado"
   },
   "FunderSearch": {
     "headerTitle": "Procurar por fragmentos",
@@ -837,7 +841,7 @@
             "description": "Configure suas preferências de notificação e configurações de e-mail"
           },
           "developerTools": {
-            "title": "Ferramentas de Desenvolvedor",
+            "title": "Chaves de API",
             "description": "Gere, gerencie e rotacione suas chaves de API"
           }
         }

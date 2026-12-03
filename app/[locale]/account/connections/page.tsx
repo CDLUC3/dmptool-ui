@@ -3,25 +3,36 @@
 import React, { useEffect, useRef, useState } from "react";
 import ConnectionSection from '@/components/ConnectionSection';
 import PageHeader from '@/components/PageHeader';
-import { ContentContainer, LayoutWithPanel, SidebarPanel } from '@/components/Container';
+import { ContentContainer, LayoutWithPanel } from '@/components/Container';
 import { Breadcrumb, Breadcrumbs } from "react-aria-components";
 import { Link } from "@/i18n/routing";
-import { useTranslations } from 'next-intl';
+import { useTranslations } from "next-intl";
 import { useToast } from '@/context/ToastContext';
-import profileStyles from "@/app/[locale]/account/profile/profile.module.scss";
-import { routePath } from "@/utils/index";
+import { routePath } from "@/utils/routes";
 import logECS from "../../../../utils/clientLogger";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { DisconnectFromSsoDocument, MeDocument } from "@/generated/graphql";
 import { useSearchParams } from "next/navigation";
 import Loading from "@/components/Loading";
 import ErrorMessages from "@/components/ErrorMessages";
+import { useFormatDateWithMonth } from "@/hooks/useFormatDate";
+import AccountSidebarNav, { AccountSidebarNavPagesEnum } from "@/components/AccountSidebarNav";
 
-const FAKE_ORCID_ID = "0000-0001-2345-6789";
+interface Grant {
+  id: string;
+  clientName: string;
+  scope: string;
+  claims: string[];
+  resources: Record<string, string>;
+  expiresAt: string;
+  created: string;
+  modified: string;
+}
 
 const ConnectionsPage: React.FC = () => {
   const t = useTranslations("UserConnections");
   const globalT = useTranslations("Global");
+  const formatDate = useFormatDateWithMonth();
   const toast = useToast();
   const searchParams = useSearchParams();
   const errorRef = useRef<HTMLDivElement | null>(null);
@@ -32,22 +43,53 @@ const ConnectionsPage: React.FC = () => {
 
   const processedSsoCallback = useRef(false);
 
-  const [isOrcidConnected, setIsOrcidConnected] = useState(false);
+  const [grants, setGrants] = useState<Grant[]>([]);
+  const [isOrcidConnected, setIsOrcidConnected] = useState(data?.me?.orcid || false);
 
   const orcidContent = t.markup("orcidConnection.content", {
     link: (chunks) => `<a href="https://orcid.org/" target="_blank" rel="noopener noreferrer">${chunks}</a>`,
   });
 
+  // Connect the user to their ORCID iD. This will redirect the user to the ORCID login page, and after
+  // successful authentication, ORCID will redirect back to the app.
   const handleOrcidConnect = () => {
-    setIsOrcidConnected(true);
-    toast.add(t("orcidConnection.connectSuccess"), { type: "success" });
+    setConnecting(true);
+    setErrors([]); // Clear previous errors
+
+    try {
+      // TODO: Implement the actual ORCID connection logic here. This is a placeholder for demonstration purposes.
+      setIsOrcidConnected(true);
+
+      toast.add(t("orcidConnection.connectSuccess"), { type: "success" });
+    } catch (error) {
+      logECS("error", "ORCID connection error", { error });
+      setErrors([t("orcidConnection.connectError")]);
+    } finally {
+      setConnecting(false);
+    }
   };
 
+  // Disconnect the user from their ORCID iD. This will remove the ORCID iD from the user's account and prevent
+  // automated updates to their ORCID record in the future.
   const handleOrcidDisconnect = async () => {
-    setIsOrcidConnected(false);
-    toast.add(t("orcidConnectionConnected.disconnectSuccess"), { type: "success" });
+    setConnecting(true);
+    setErrors([]); // Clear previous errors
+
+    try {
+      // TODO: Implement the actual ORCID connection logic here. This is a placeholder for demonstration purposes.
+      setIsOrcidConnected(false);
+
+      toast.add(t("orcidConnectionConnected.disconnectSuccess"), { type: "success" });
+    } catch (error) {
+      logECS("error", "ORCID disconnection error", { error });
+      setErrors([t("orcidConnection.connectError")]);
+    } finally {
+      setConnecting(false);
+    }
   };
 
+  // Connect the user to their affiliation's SSO. This will redirect the user to the SSO provider's login page,
+  // and after successful authentication, the SSO provider will redirect back to the app.
   const handleSsoConnect = async () => {
     setConnecting(true);
     setErrors([]); // Clear previous errors
@@ -107,6 +149,74 @@ const ConnectionsPage: React.FC = () => {
     }
   };
 
+  // Fetch the OAuth grants for the logged-in user
+  async function fetchGrants() {
+    if (data && data.me) {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-grants/${data.me.id}`, {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (response.ok) {
+          const body = await response.json();
+          if (body?.success && body.grants) {
+            setGrants(Array.isArray(body.grants) ? body.grants : []);
+          }
+        } else if (response.status === 404) {
+          setGrants([]);
+        } else {
+          // Otherwise show a generic error message
+          toast.add(t("oauthGrants.errorFetchingGrants"), { type: "error" });
+        }
+      } catch (error) {
+        logECS("error", "fetchGrants", {
+          error,
+          url: { path: routePath("account.connections") },
+        });
+        toast.add(t("oauthGrants.errorFetchingGrants"), { type: "error" });
+      }
+    }
+  }
+
+  // Disconnect the user from a specific OAuth grant. This will remove the grant from the user's account
+  // and prevent that system from accessing the user's data in the future.
+  async function handleGrantDisconnect(grantId: string, clientName: string) {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-grants/${grantId}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (response.ok) {
+        // Successfully disconnected the grant, refetch the grants to update the UI
+        await fetchGrants();
+        toast.add(t("oauthGrants.grantDisconnectSuccess", { clientName }), { type: "success", timeout: 3000 });
+      } else {
+        // Otherwise show a generic error message
+        toast.add(t("oauthGrants.grantDisconnectError", { clientName }), { type: "error" });
+      }
+    } catch (error) {
+      logECS("error", "handleGrantDisconnect", {
+        error,
+        url: { path: routePath("account.connections") },
+      });
+      toast.add(t("oauthGrants.grantDisconnectError", { clientName }), { type: "error" });
+    }
+  }
+
+  useEffect(() => {
+    if (data && data.me) {
+      void fetchGrants();
+    }
+  }, [data]);
+
   useEffect(() => {
     if (processedSsoCallback.current) return;
 
@@ -136,7 +246,10 @@ const ConnectionsPage: React.FC = () => {
   const loading = queryLoading || disconnectLoading || connecting;
   if (loading) {
     return (
-      <Loading variant="page" message={t("loading")} />
+      <Loading
+        variant="page"
+        message={t("loading")}
+      />
     );
   }
 
@@ -171,7 +284,7 @@ const ConnectionsPage: React.FC = () => {
               <ConnectionSection
                 type="orcid"
                 isConnected={isOrcidConnected}
-                connectedIdentifier={FAKE_ORCID_ID}
+                connectedIdentifier={data?.me?.orcid}
                 title={t("orcidConnection.title")}
                 content={orcidContent}
                 btnImageUrl="/images/orcid.svg"
@@ -192,27 +305,32 @@ const ConnectionsPage: React.FC = () => {
                   onDisconnect={handleSsoDisconnect}
                 />
               )}
+
+              {grants.map((grant) => {
+                const connectedOn = formatDate(grant.created, false);
+                return (
+                  <ConnectionSection
+                    key={grant.id}
+                    type="oauth"
+                    isConnected={true}
+                    connectedIdentifier={grant.id}
+                    title={grant.clientName}
+                    content={t("oauthGrants.content", { claims: (grant.claims ?? ["read"]).join(", ") })}
+                    btnText={t("oauthGrants.btnText")}
+                    connectionText={t("oauthGrants.connectionText", { connectedOn })}
+                    onDisconnect={() => handleGrantDisconnect(grant.id, grant.clientName)}
+                  />
+                );
+              })}
             </div>
           </div>
         </ContentContainer>
 
-        <SidebarPanel className={profileStyles.layoutSidebarPanel}>
-          <h2>{t("headingRelatedActions")}</h2>
-          <ul className={profileStyles.relatedItems}>
-            <li>
-              <Link href="/account/profile">{t("breadcrumbProfile")}</Link>
-            </li>
-            <li>
-              <Link href="/account/update-password">{t("linkUpdatePassword")}</Link>
-            </li>
-            <li>
-              <Link href="/account/notifications">{t("linkManageNotifications")}</Link>
-            </li>
-          </ul>
-        </SidebarPanel>
+        <AccountSidebarNav currentPage={AccountSidebarNavPagesEnum.CONNECTIONS} />
+
       </LayoutWithPanel>
     </>
   );
-};
+};;
 
 export default ConnectionsPage;
