@@ -166,8 +166,14 @@ export default function PlanQuestionSidebar({
                     />
                   )}
                 </>
+              ) : canCustomize ? (
+                <p className={styles.guidanceBody}>
+                  {t("sidebar.noQuestionGuidance")}
+                </p>
               ) : (
-                <p>{t("sidebar.selectGuidanceSource")}</p>
+                <p className={styles.guidanceBody}>
+                  {t("sidebar.noTemplateGuidance")}
+                </p>
               )}
             </div>
             {showGuidanceScrollFade ? (

@@ -173,8 +173,47 @@
       }
     }
   },
+  "DeveloperTools": {
+    "title": "Ferramentas de desenvolvimento",
+    "description": "Gere, gerencie e rotacione suas chaves de API.",
+    "helpTextResearcher": "Você pode usar suas chaves de API para criar e gerenciar seus DMPs programaticamente.",
+    "helpTextAdmin": "Você pode usar suas chaves de API para criar e gerenciar os DMPs de seus usuários programaticamente.",
+    "securityWarning": "Mantenha suas chaves seguras. Nunca as envie para repositórios públicos ou as exponha em código executado no lado do cliente!",
+    "instructions": "Consulte nosso {link} para obter instruções sobre como usar a API.",
+    "instructionsAuthCode": "Interessado em criar uma integração com a API do DMP Tool? Por favor, {link} e nos diga sobre seu caso de uso.",
+    "instructionsLink": "Documentação da API",
+    "contactUsLink": "contatar",
+    "clientName": "Nome do cliente",
+    "clientNameHelp": "O nome do cliente é o nome do seu aplicativo. Isso é usado para fins de identificação e gerenciamento.",
+    "contactName": "Nome do contato",
+    "contactNameHelp": "O contato é a pessoa responsável por gerenciar esta chave de API (geralmente o mesmo que o nome do cliente).",
+    "contactEmail": "E-mail do contato",
+    "contactEmailHelp": "Este e-mail será notificado quando novas versões da API forem lançadas.",
+    "btnUpdate": "Salvar alterações",
+    "btnUpdating": "Salvando...",
+    "clientId": "ID do cliente",
+    "clientIdHelp": "O Client ID é um identificador exclusivo para sua chave de API. Ele é utilizado para identificar sua aplicação ao realizar solicitações à API.",
+    "clientSecret": "Segredo do cliente",
+    "clientSecretHelp": "O segredo do cliente é uma string confidencial que é usada para autenticar sua aplicação com a API.",
+    "btnGenerate": "Gerar chave de API",
+    "btnRegenerate": "Regenerar segredo do cliente",
+    "btnSubmitting": "Gerando...",
+    "credentialsGenerated": "Suas credenciais de API foram geradas com sucesso.",
+    "credentialsRegenerated": "Seu segredo do cliente foi regenerado com sucesso.",
+    "errorGeneratingCredentials": "Erro ao gerar credenciais de API",
+    "errorRegeneratingCredentials": "Erro ao regenerar segredo do cliente",
+    "clientNameValidation": "O nome do cliente deve ter pelo menos 2 caracteres",
+    "contactNameValidation": "O nome do contato deve ter pelo menos 2 caracteres",
+    "contactEmailValidation": "O e-mail do contato não é válido",
+    "clientIdValidation": "O ID do cliente é obrigatório. Clique no botão 'Gerar chave de API' para criar uma.",
+    "clientSecretValidation": "O segredo do cliente é obrigatório.",
+    "clientRegistered": "Sua chave de API foi registrada com sucesso.",
+    "errorRegistering": "Erro ao registrar chave de API",
+    "clientUpdated": "Suas informações foram atualizadas com sucesso.",
+    "errorUpdating": "Erro ao atualizar informações"
+  },
   "UpdatePassword": {
-    "breadcrumbHome": "Home",
+    "breadcrumbHome": "Início",
     "breadcrumbProfile": "Perfil",
     "title": "Atualize sua senha",
     "headingPasswordRequirements": "Senhas necessárias:",
@@ -796,6 +835,10 @@
           "notifications": {
             "title": "Notificações",
             "description": "Configure suas preferências de notificação e configurações de e-mail"
+          },
+          "developerTools": {
+            "title": "Ferramentas de Desenvolvedor",
+            "description": "Gere, gerencie e rotacione suas chaves de API"
           }
         }
       }
@@ -1285,6 +1328,62 @@
     "messages": {
       "errors": {
         "loadFailed": "Ocorreu um erro ao carregar os modelos dos financiadores. Tente novamente mais tarde."
+      }
+    }
+  },
+  "PublicPlans": {
+    "title": "Planos públicos",
+    "description": "Planos públicos são planos criados com o serviço DMP Tool e compartilhados publicamente por seus proprietários. Eles não são avaliados quanto à qualidade, completude ou conformidade com as diretrizes dos financiadores.",
+    "findAPlan": "Encontrar um plano",
+    "search": {
+      "label": "Pesquisar",
+      "submit": "Pesquisar planos",
+      "help": "Use apenas letras e números.",
+      "showingResultsFor": "Mostrando resultados para \"{term}\""
+    },
+    "clearSearch": "Limpar pesquisa",
+    "clearFilters": "Limpar filtros",
+    "filtersApplied": "{count, plural, =0 {Nenhum filtro aplicado} one {# filtro aplicado} other {# filtros aplicados}}",
+    "facets": {
+      "funder": "Financiador",
+      "institution": "Instituição",
+      "language": "Idioma",
+      "subject": "Assunto",
+      "heading": "{label} ({count})",
+      "count": "({count})",
+      "showMore": "Mostrar mais",
+      "showLess": "Mostrar menos",
+      "none": "Nenhuma opção para os resultados atuais",
+      "headingLabel": "{label}, {count, plural, one {# opção} other {# opções}}",
+      "optionLabel": "{name}, {count, plural, one {# plano} other {# planos}}"
+    },
+    "plans": "Planos ({count})",
+    "plansList": "Planos públicos",
+    "sort": {
+      "label": "Ordenar por",
+      "options": {
+        "featured": "Destaques",
+        "newest": "Mais recentes",
+        "oldest": "Mais antigos",
+        "titleAsc": "Título (A–Z)"
+      }
+    },
+    "card": {
+      "featured": "Destaque",
+      "dmpId": "ID do DMP",
+      "created": "Data de criação",
+      "language": "Idioma",
+      "downloadPdf": "Baixar PDF",
+      "downloading": "Baixando PDF"
+    },
+    "noResults": "Nenhum plano público corresponde à sua pesquisa.",
+    "noResultsHint": "Tente outros termos de pesquisa ou remova alguns filtros.",
+    "noPlans": "No momento, não há planos públicos.",
+    "resultsAnnouncement": "{count, plural, =0 {Nenhum plano encontrado} one {# plano encontrado} other {# planos encontrados}}",
+    "messages": {
+      "errors": {
+        "loadFailed": "Ocorreu um erro ao carregar os planos públicos. Tente novamente mais tarde.",
+        "downloadFailed": "Ocorreu um erro ao baixar o plano. Tente novamente mais tarde."
       }
     }
   }
