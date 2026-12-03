@@ -32,6 +32,9 @@ export interface CustomizationPreviewQuestion {
   required: boolean;
   json: string | null;
   customization?: { guidanceText: string | null; sampleText: string | null };
+  /** A base question's own tags, or its section's when it has none, as in a plan. Custom questions have none. */
+  tagIds?: number[];
+  tagNames?: ReadonlyMap<number, string>;
 }
 
 export interface CustomizationPreviewSection {
@@ -42,8 +45,6 @@ export interface CustomizationPreviewSection {
   /** The template owner's for a base section; the customizing org's for a custom one. */
   guidance: string | null;
   customizationGuidance: string | null;
-  tagIds: number[];
-  tagNames: ReadonlyMap<number, string>;
   questions: CustomizationPreviewQuestion[];
 }
 
@@ -159,6 +160,7 @@ export async function loadCustomizationPreview(
   );
 
   const sections = overviewSections.flatMap((overviewSection): CustomizationPreviewSection[] => {
+    const baseSection = isCustom(overviewSection.sectionType) ? undefined : baseSections.get(overviewSection.id);
     const questions = (overviewSection.questions ?? [])
       .slice()
       .sort(byDisplayOrder)
@@ -195,6 +197,8 @@ export async function loadCustomizationPreview(
                 useSampleTextAsDefault: question.useSampleTextAsDefault ?? false,
                 required: question.required ?? false,
                 json: question.json ?? null,
+                tagIds: previewTagIds(question.tags, baseSection?.tags),
+                tagNames: previewTagNames(question.tags, baseSection?.tags),
                 ...(customization
                   ? {
                       customization: {
@@ -219,29 +223,22 @@ export async function loadCustomizationPreview(
               requirements: section.requirements ?? null,
               guidance: section.guidance ?? null,
               customizationGuidance: null,
-              // Custom sections' tags aren't in the API.
-              tagIds: [],
-              tagNames: new Map(),
               questions,
             },
           ]
         : [];
     }
-    const section = baseSections.get(overviewSection.id);
-    return section
+    return baseSection
       ? [
           {
             identity: { kind: "base", versionedSectionId: overviewSection.id },
-            name: section.name,
-            introduction: section.introduction ?? null,
-            requirements: section.requirements ?? null,
-            guidance: section.guidance ?? null,
+            name: baseSection.name,
+            introduction: baseSection.introduction ?? null,
+            requirements: baseSection.requirements ?? null,
+            guidance: baseSection.guidance ?? null,
             customizationGuidance: overviewSection.sectionCustomizationId
               ? sectionCustomizations.get(overviewSection.sectionCustomizationId)?.guidance ?? null
               : null,
-            // Versioned questions don't expose their own tags, so section tags stand in.
-            tagIds: previewTagIds(null, section.tags),
-            tagNames: previewTagNames(null, section.tags),
             questions,
           },
         ]
@@ -255,7 +252,7 @@ export async function loadCustomizationPreview(
   const owner = template.owner ?? null;
   const [guidance, conditionGroups] = await Promise.all([
     loadPreviewGuidance(client, {
-      tagIds: sections.flatMap((section) => section.tagIds),
+      tagIds: sections.flatMap((section) => section.questions.flatMap((question) => question.tagIds ?? [])),
       ownerAffiliationId: owner?.uri,
       orgAffiliationId: org?.uri,
     }),

@@ -228,6 +228,8 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed the template customization preview (`/template/customizations/:templateCustomizationId/preview`) showing no tag guidance for the template's questions when their tags are set on the questions rather than on their sections. The `CustomizationPreviewTemplate` query now gets each published question's `tags` (new in dmptool-apollo-server), and each base question uses its own tags, or its section's when it has none, as in a plan [#654]
+- Fixed the template customization preview not showing the template owner's guidance on a custom question added to one of the template's sections. The question now also gets the template owner's tab with that section's guidance, after the customizing org's tab, as in a plan [#654]
 - Fixed info popovers covering the fields below them by opening them above their button, on the guidance group, plan writing, add/edit question and profile pages [#194]
 - Fixed the `PlanAuthoring` guidance sidebar showing "Select a guidance source." when there was no guidance to select. It now says the template has no guidance, or points to Customize when other organizations have some [#584]
 - Stopped logging access tokens in the `/api/download-narrative` route [#565]
