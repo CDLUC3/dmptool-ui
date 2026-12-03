@@ -15,9 +15,12 @@ export type Scalars = {
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
   DateTimeISO: { input: any; output: any; }
+  /** A Data Management and Sharing Plan's (DMSP) ID */
   DmspId: { input: any; output: any; }
   EmailAddress: { input: any; output: any; }
+  /** An MD5 hash, represented as a 32-character hexadecimal string. */
   MD5: { input: any; output: any; }
+  /** A researcher ORCID */
   Orcid: { input: any; output: any; }
   /**
    * Repository type values follow the re3data standard:
@@ -29,6 +32,7 @@ export type Scalars = {
    * - governmental: A repository owned and managed by a government entity (e.g. NCBI, NASA)
    */
   RepositoryTypeValue: { input: any; output: any; }
+  /** An organization ROR ID */
   Ror: { input: any; output: any; }
   URL: { input: any; output: any; }
 };
@@ -1468,14 +1472,16 @@ export type GuidanceSource = {
 
 /** Types of guidance sources */
 export enum GuidanceSourceType {
-  /** Best practice guidance from DMP Tool */
+  /** Best practice guidance, from any guidance group marked as best practice */
   BestPractice = 'BEST_PRACTICE',
   /** Guidance from another affiliation that has not yet been selected by the user */
   OtherAffiliation = 'OTHER_AFFILIATION',
+  /** Guidance from the affiliation the plan was created for */
+  PlanAffiliation = 'PLAN_AFFILIATION',
+  /** Guidance from the affiliation that customized the template the plan was created from */
+  TemplateCustomizer = 'TEMPLATE_CUSTOMIZER',
   /** Guidance from the template owner affiliation */
   TemplateOwner = 'TEMPLATE_OWNER',
-  /** Guidance from the user's affiliation */
-  UserAffiliation = 'USER_AFFILIATION',
   /** Guidance from user-selected affiliations */
   UserSelected = 'USER_SELECTED'
 }

@@ -86,7 +86,8 @@
     },
     "guidance": {
       "sourcesAria": "Salvar fontes de orientação",
-      "customize": "+ Personalizar"
+      "customize": "+ Personalizar",
+      "noGuidanceForQuestion": "{org} não tem orientação para esta pergunta."
     },
     "comments": {
       "empty": "Nenhum comentário ainda.",

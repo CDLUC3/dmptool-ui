@@ -6,7 +6,6 @@ import {
 } from "@/components/PlanAuthoring/model";
 import { parseQuestionJson } from "@/components/PlanAuthoring/toPlanAuthoringModel";
 import {
-  EMPTY_GUIDANCE_LOOKUP,
   toPreviewGuidanceSources,
   type PreviewResearcherGuidance,
 } from "@/components/PlanPreview/previewGuidance";
@@ -46,24 +45,20 @@ function toQuestion(
     jsonError,
     answerJson: null,
     hasAnswer: false,
-    // Custom questions have no tags, so a plan gives them their org's guidance plus, in one of
-    // the template's own sections, the template owner's guidance for that section.
-    guidanceSources: isCustom
-      ? toPreviewGuidanceSources({
-          tagIds: [],
-          guidance: EMPTY_GUIDANCE_LOOKUP,
-          owner,
-          ownerGuidanceHtml: section.identity.kind === "base" ? [section.guidance] : [],
-          researcher,
-        })
-      : toPreviewGuidanceSources({
-          tagIds: question.tagIds ?? [],
-          tagNames: question.tagNames,
-          guidance,
-          owner,
-          ownerGuidanceHtml: [section.guidance, question.guidanceText],
-          researcher,
-        }),
+    // As in a plan, a custom question gets tag guidance only in one of the template's own sections, where it
+    // also gets the template owner's guidance for that section.
+    guidanceSources: toPreviewGuidanceSources({
+      tagIds: question.tagIds ?? [],
+      tagNames: question.tagNames,
+      guidance,
+      owner,
+      ownerGuidanceHtml: isCustom
+        ? section.identity.kind === "base"
+          ? [section.guidance]
+          : []
+        : [section.guidance, question.guidanceText],
+      researcher,
+    }),
     comments: [],
     useSampleTextAsDefault: question.useSampleTextAsDefault,
     ...(question.sampleText ? { sampleText: question.sampleText, sampleTextOrgLabel: authorName } : {}),

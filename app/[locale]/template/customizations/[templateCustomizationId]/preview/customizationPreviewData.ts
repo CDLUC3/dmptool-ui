@@ -32,7 +32,11 @@ export interface CustomizationPreviewQuestion {
   required: boolean;
   json: string | null;
   customization?: { guidanceText: string | null; sampleText: string | null };
-  /** A base question's own tags, or its section's when it has none, as in a plan. Custom questions have none. */
+  /**
+   * A base question's own tags, or its section's when it has none, as in a plan. A custom question in one
+   * of the template's sections gets the tags of the template's questions in that section, or the section's
+   * own tags when they have none, as the API does. A custom question in a custom section has none.
+   */
   tagIds?: number[];
   tagNames?: ReadonlyMap<number, string>;
 }
@@ -58,6 +62,18 @@ export interface CustomizationPreviewData {
   guidance: PreviewGuidanceLookup;
   /** Keyed by versionedQuestionId. Custom questions have no display logic. */
   displayLogic: Map<number, PreviewDisplayLogic>;
+}
+
+/** The tags with an id, without repeats. */
+function uniqueTags<T extends { id?: number | null } | null>(tags: T[]): T[] {
+  const seen = new Set<number>();
+  return tags.filter((tag) => {
+    if (tag?.id == null || seen.has(tag.id)) {
+      return false;
+    }
+    seen.add(tag.id);
+    return true;
+  });
 }
 
 async function loadByIds<T>(ids: number[], load: (id: number) => Promise<T | null | undefined>) {
@@ -161,6 +177,14 @@ export async function loadCustomizationPreview(
 
   const sections = overviewSections.flatMap((overviewSection): CustomizationPreviewSection[] => {
     const baseSection = isCustom(overviewSection.sectionType) ? undefined : baseSections.get(overviewSection.id);
+    const sectionQuestionTags = uniqueTags((baseSection?.versionedQuestions ?? []).flatMap((question) => question.tags ?? []));
+    // Since a custom question has no tags of its own, it borrows them from the questions within the same section, if there are any.
+    const customQuestionTags = baseSection
+      ? {
+        tagIds: previewTagIds(sectionQuestionTags, baseSection.tags),
+        tagNames: previewTagNames(sectionQuestionTags, baseSection.tags),
+      }
+      : {};
     const questions = (overviewSection.questions ?? [])
       .slice()
       .sort(byDisplayOrder)
@@ -169,17 +193,18 @@ export async function loadCustomizationPreview(
           const question = customQuestions.get(overviewQuestion.id);
           return question
             ? [
-                {
-                  identity: { kind: "custom", customQuestionId: overviewQuestion.id },
-                  questionText: question.questionText ?? null,
-                  requirementText: question.requirementText ?? null,
-                  guidanceText: question.guidanceText ?? null,
-                  sampleText: question.sampleText ?? null,
-                  useSampleTextAsDefault: question.useSampleTextAsDefault ?? false,
-                  required: question.required ?? false,
-                  json: question.json ?? null,
-                },
-              ]
+              {
+                identity: { kind: "custom", customQuestionId: overviewQuestion.id },
+                questionText: question.questionText ?? null,
+                requirementText: question.requirementText ?? null,
+                guidanceText: question.guidanceText ?? null,
+                sampleText: question.sampleText ?? null,
+                useSampleTextAsDefault: question.useSampleTextAsDefault ?? false,
+                required: question.required ?? false,
+                json: question.json ?? null,
+                ...customQuestionTags,
+              },
+            ]
             : [];
         }
         const question = baseQuestions.get(overviewQuestion.id);
@@ -188,27 +213,27 @@ export async function loadCustomizationPreview(
           : null;
         return question
           ? [
-              {
-                identity: { kind: "base", versionedQuestionId: overviewQuestion.id },
-                questionText: question.questionText ?? null,
-                requirementText: question.requirementText ?? null,
-                guidanceText: question.guidanceText ?? null,
-                sampleText: question.sampleText ?? null,
-                useSampleTextAsDefault: question.useSampleTextAsDefault ?? false,
-                required: question.required ?? false,
-                json: question.json ?? null,
-                tagIds: previewTagIds(question.tags, baseSection?.tags),
-                tagNames: previewTagNames(question.tags, baseSection?.tags),
-                ...(customization
-                  ? {
-                      customization: {
-                        guidanceText: customization.guidanceText ?? null,
-                        sampleText: customization.sampleText ?? null,
-                      },
-                    }
-                  : {}),
-              },
-            ]
+            {
+              identity: { kind: "base", versionedQuestionId: overviewQuestion.id },
+              questionText: question.questionText ?? null,
+              requirementText: question.requirementText ?? null,
+              guidanceText: question.guidanceText ?? null,
+              sampleText: question.sampleText ?? null,
+              useSampleTextAsDefault: question.useSampleTextAsDefault ?? false,
+              required: question.required ?? false,
+              json: question.json ?? null,
+              tagIds: previewTagIds(question.tags, baseSection?.tags),
+              tagNames: previewTagNames(question.tags, baseSection?.tags),
+              ...(customization
+                ? {
+                  customization: {
+                    guidanceText: customization.guidanceText ?? null,
+                    sampleText: customization.sampleText ?? null,
+                  },
+                }
+                : {}),
+            },
+          ]
           : [];
       });
 
@@ -216,32 +241,32 @@ export async function loadCustomizationPreview(
       const section = customSections.get(overviewSection.id);
       return section
         ? [
-            {
-              identity: { kind: "custom", customSectionId: overviewSection.id },
-              name: section.name ?? "",
-              introduction: section.introduction ?? null,
-              requirements: section.requirements ?? null,
-              guidance: section.guidance ?? null,
-              customizationGuidance: null,
-              questions,
-            },
-          ]
+          {
+            identity: { kind: "custom", customSectionId: overviewSection.id },
+            name: section.name ?? "",
+            introduction: section.introduction ?? null,
+            requirements: section.requirements ?? null,
+            guidance: section.guidance ?? null,
+            customizationGuidance: null,
+            questions,
+          },
+        ]
         : [];
     }
     return baseSection
       ? [
-          {
-            identity: { kind: "base", versionedSectionId: overviewSection.id },
-            name: baseSection.name,
-            introduction: baseSection.introduction ?? null,
-            requirements: baseSection.requirements ?? null,
-            guidance: baseSection.guidance ?? null,
-            customizationGuidance: overviewSection.sectionCustomizationId
-              ? sectionCustomizations.get(overviewSection.sectionCustomizationId)?.guidance ?? null
-              : null,
-            questions,
-          },
-        ]
+        {
+          identity: { kind: "base", versionedSectionId: overviewSection.id },
+          name: baseSection.name,
+          introduction: baseSection.introduction ?? null,
+          requirements: baseSection.requirements ?? null,
+          guidance: baseSection.guidance ?? null,
+          customizationGuidance: overviewSection.sectionCustomizationId
+            ? sectionCustomizations.get(overviewSection.sectionCustomizationId)?.guidance ?? null
+            : null,
+          questions,
+        },
+      ]
       : [];
   });
 

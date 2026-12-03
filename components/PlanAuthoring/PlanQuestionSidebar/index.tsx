@@ -12,26 +12,17 @@ import { useTranslations } from "next-intl";
 import { Button } from "react-aria-components";
 import { DmpIcon } from "@/components/Icons";
 import SafeHtml from "@/components/SafeHtml";
-import { GuidanceSourceType } from "@/generated/graphql";
 import type { PlanComment, PlanGuidanceSource } from "../model";
 import PlanGuidanceTabs from "../PlanGuidanceTabs";
 import PlanComments from "../PlanComments";
 import { usePlanComments } from "../usePlanComments";
 import styles from "./PlanQuestionSidebar.module.scss";
 
-const DEFAULT_GUIDANCE_PRIORITY = [
-  GuidanceSourceType.UserAffiliation,
-  GuidanceSourceType.TemplateOwner,
-];
-
+// As in the old DMP Tool, open on the first tab, whoever is viewing the plan
+// (the tabs are already in the same order for everyone), skipping tabs with
+// no guidance for this question.
 function defaultGuidanceSource(sources: PlanGuidanceSource[]): PlanGuidanceSource | null {
-  for (const type of DEFAULT_GUIDANCE_PRIORITY) {
-    const match = sources.find((source) => source.type === type);
-    if (match) {
-      return match;
-    }
-  }
-  return sources[0] ?? null;
+  return sources.find((source) => !source.noGuidance) ?? sources[0] ?? null;
 }
 
 interface PlanQuestionSidebarProps {
@@ -162,10 +153,18 @@ export default function PlanQuestionSidebar({
               {selectedSource ? (
                 <>
                   <h4>{selectedSource.label}</h4>
-                  <SafeHtml
-                    html={selectedSource.bodyHtml}
-                    className={styles.guidanceBody}
-                  />
+                  {selectedSource.noGuidance ? (
+                    <p className={styles.guidanceBody}>
+                      {t("guidance.noGuidanceForQuestion", {
+                        org: selectedSource.label,
+                      })}
+                    </p>
+                  ) : (
+                    <SafeHtml
+                      html={selectedSource.bodyHtml}
+                      className={styles.guidanceBody}
+                    />
+                  )}
                 </>
               ) : canCustomize ? (
                 <p className={styles.guidanceBody}>

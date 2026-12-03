@@ -186,11 +186,11 @@ describe("toTemplatePreviewModel", () => {
     );
 
     expect(model.sections[0].questions[0].guidanceSources.map(({ label, bodyHtml }) => [label, bodyHtml])).toEqual([
-      ["DMP Tool", "<h5>Data &amp; &lt;Metadata&gt;</h5><p>Best</p>"],
       [
         "National Science Foundation",
         "<p>Section</p><p>Question guidance</p><h5>Data &amp; &lt;Metadata&gt;</h5><p>Owner tag</p>",
       ],
+      ["DMP Tool", "<h5>Data &amp; &lt;Metadata&gt;</h5><p>Best</p>"],
       ["Researcher's organization (example)", "<p>Example</p>"],
     ]);
   });
