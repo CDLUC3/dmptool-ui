@@ -27,6 +27,7 @@ interface ConnectionSectionProps {
   onConnect?: () => void;
   onDisconnect?: () => void | Promise<void>;
   connectionText?: string;
+  disconnectDisabled?: boolean;
 }
 
 type CloseFunction = () => void;
@@ -46,7 +47,8 @@ const ConnectionSection = ({
   connectedIdentifier,
   onConnect,
   onDisconnect,
-  connectionText
+  connectionText,
+  disconnectDisabled = false
 }: ConnectionSectionProps) => {
   const t = useTranslations('UserConnections');
   const tGlobal = useTranslations('Global');
@@ -121,6 +123,8 @@ const ConnectionSection = ({
               <Button
                 className={`danger ${styles.disconnectButton}`}
                 aria-label={t(`${connectedTranslationScope}.disconnectAria`, { clientName: title })}
+                isDisabled={disconnectDisabled}
+                aria-disabled={disconnectDisabled}
               >
                 {t(`${connectedTranslationScope}.disconnect`)}
               </Button>

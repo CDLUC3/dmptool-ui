@@ -1,4 +1,5 @@
 import { refreshAuthTokens } from "@/utils/authHelper";
+import { navigateTo } from "@/utils/navigation";
 
 type AuthRequestOptions = {
   shouldRefresh?: (response: Response) => Promise<boolean>;
@@ -18,6 +19,11 @@ export async function authRequest(
   }
 
   const result = await refreshAuthTokens();
+  if (result?.shouldRedirect) {
+    // The refresh token is gone too; the session can't be recovered, so send the user to log in
+    navigateTo(result.redirectTo);
+    return response;
+  }
   if (!result.response?.ok) {
     return response;
   }

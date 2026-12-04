@@ -1,9 +1,14 @@
 /** @jest-environment node */
 import { authRequest } from "@/utils/authRequest";
 import { refreshAuthTokens } from "@/utils/authHelper";
+import { navigateTo } from "@/utils/navigation";
 
 jest.mock("@/utils/authHelper", () => ({
   refreshAuthTokens: jest.fn(),
+}));
+
+jest.mock("@/utils/navigation", () => ({
+  navigateTo: jest.fn(),
 }));
 
 const mockRefresh = jest.mocked(refreshAuthTokens);
@@ -11,6 +16,7 @@ const mockRefresh = jest.mocked(refreshAuthTokens);
 describe("authRequest", () => {
   beforeEach(() => {
     mockRefresh.mockReset();
+    jest.mocked(navigateTo).mockReset();
   });
 
   it("returns successful and non-authentication failures without refreshing", async () => {
@@ -22,6 +28,7 @@ describe("authRequest", () => {
       expect(request).toHaveBeenCalledTimes(1);
     }
     expect(mockRefresh).not.toHaveBeenCalled();
+    expect(navigateTo).not.toHaveBeenCalled();
   });
 
   it("refreshes once and retries an unauthorized request", async () => {
@@ -35,13 +42,15 @@ describe("authRequest", () => {
     expect(request).toHaveBeenCalledTimes(2);
   });
 
-  it("returns the original response when refreshing cannot authenticate", async () => {
+  it("redirects to login and returns the original response when the refresh token has expired", async () => {
     const unauthorized = new Response(null, { status: 401 });
     const request = jest.fn().mockResolvedValue(unauthorized);
     mockRefresh.mockResolvedValue({ shouldRedirect: true, redirectTo: "/login" });
 
     expect(await authRequest(request)).toBe(unauthorized);
     expect(request).toHaveBeenCalledTimes(1);
+    expect(navigateTo).toHaveBeenCalledTimes(1);
+    expect(navigateTo).toHaveBeenCalledWith("/login");
   });
 
   it("does not refresh again when the retried request is unauthorized", async () => {

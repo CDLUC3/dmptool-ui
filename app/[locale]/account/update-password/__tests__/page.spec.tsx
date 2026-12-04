@@ -9,6 +9,7 @@ import { getPasswordRequirements } from "@/utils/validation";
 import logECS from "@/utils/clientLogger";
 import UpdatePasswordPage from "../page";
 import { refreshAuthTokens } from "@/utils/authHelper";
+import { navigateTo } from "@/utils/navigation";
 
 expect.extend(toHaveNoViolations);
 
@@ -31,6 +32,10 @@ jest.mock("@/context/CsrfContext", () => ({
 
 jest.mock("@/utils/authHelper", () => ({
   refreshAuthTokens: jest.fn(),
+}));
+
+jest.mock("@/utils/navigation", () => ({
+  navigateTo: jest.fn(),
 }));
 
 jest.mock("@/utils/clientLogger", () => ({
@@ -269,7 +274,7 @@ describe("UpdatePasswordPage", () => {
     expect(mockToastAdd).not.toHaveBeenCalled();
   });
 
-  it("shows a general error and logs when the access token is invalid", async () => {
+  it("redirects to login and shows a general error when the session cannot be refreshed", async () => {
     mockFetch.mockResolvedValueOnce(mockResponse(401, { success: false, message: "Invalid access token" }));
 
     render(<UpdatePasswordPage />);
@@ -279,6 +284,7 @@ describe("UpdatePasswordPage", () => {
 
     expect(await screen.findByText("messages.errors.errorUpdatingPassword")).toBeInTheDocument();
     expect(screen.queryByText("messages.errors.incorrectCurrentPassword")).not.toBeInTheDocument();
+    expect(navigateTo).toHaveBeenCalledWith("/login");
     expect(logECS).toHaveBeenCalledWith("error", "updatePassword", expect.objectContaining({
       status: 401,
       message: "Invalid access token",

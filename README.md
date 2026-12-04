@@ -315,7 +315,7 @@ When adding a new page that should bypass the shared Header/Footer, it can be ad
 |   |-- fragment-masking.ts
 |   |-- gql.ts
 |   |-- graphql.ts
-|   |-- index.tsx
+|   |-- index.ts
 |-- graphql
 |   |-- mutations
 |       |-- affilations.mutations.graphql

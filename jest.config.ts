@@ -33,7 +33,7 @@ const customJestConfig = {
     "<rootDir>/components/Header", // Exclude Header component for now until we implement a new one
     "<rootDir>/components/Footer", // Exclude Footer component for now until we implement a new one
     "<rootDir>/app/\\[locale\\]/styleguide/", // Exclude style guide
-    "<rootDir>/app/types/index.tsx", // Exclude types
+    "<rootDir>/app/types/index.ts", // Exclude types
     "<rootDir>/app/\\[locale\\]/healthcheck/page.tsx", // Exclude health check
     ".*\\.server\\.(js|ts|tsx)$",  // Optional: Exclude files ending with .server.ts etc.
   ],

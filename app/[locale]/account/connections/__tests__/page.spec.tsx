@@ -116,7 +116,7 @@ describe('ConnectionsPage', () => {
     global.fetch = mockFetch;
     mockSearchParams = new URLSearchParams();
     mockUseQuery.mockReturnValue({
-      data: { me: { email: 'person@example.edu', ssoEntityId: 'entity-id', hasSSO: false } },
+      data: { me: { id: 'user-1', email: 'person@example.edu', ssoEntityId: 'entity-id', hasSSO: false } },
       loading: false,
       refetch: mockRefetch,
     });
@@ -141,6 +141,18 @@ describe('ConnectionsPage', () => {
     expect(screen.queryByTestId('sso-connection')).not.toBeInTheDocument();
   });
 
+  it('does not request OAuth grants until the user has an id', async () => {
+    mockUseQuery.mockReturnValue({
+      data: { me: { email: 'person@example.edu', ssoEntityId: null, hasSSO: false } },
+      loading: false,
+      refetch: mockRefetch,
+    });
+
+    await renderPage();
+
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
   it('formats the creation date of an OAuth grant', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
@@ -153,6 +165,10 @@ describe('ConnectionsPage', () => {
     await renderPage();
 
     expect(screen.getByTestId('oauth-connection')).toHaveTextContent('grant-1');
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-grants/user-1`,
+      expect.objectContaining({ method: 'GET', credentials: 'include' }),
+    );
     expect(mockFormatDateTime).toHaveBeenCalledWith(new Date('2024-01-15T00:00:00Z'), {
       day: 'numeric',
       month: 'short',
