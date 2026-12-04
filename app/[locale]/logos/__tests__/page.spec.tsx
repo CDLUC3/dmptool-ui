@@ -27,7 +27,7 @@ describe("LogosPage", () => {
 
   beforeEach(() => {
     mockScrollTo();
-    process.env.CDN_ENDPOINT = "cdn.example.com";
+    process.env.CDN_ENDPOINT = "https://cdn.example.com";
     messages = mockServerTranslations(logosMessages);
   });
 

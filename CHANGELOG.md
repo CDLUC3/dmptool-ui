@@ -91,6 +91,7 @@
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
 ## Updated
+- `CDN_ENDPOINT` can be a domain or a full URL. The site layouts build their icon URLs with `cdnAssetUrl()` in `generateMetadata()`, and a missing or invalid `CDN_ENDPOINT` logs a warning and breaks only the CDN images instead of every page [#612]
 - Updated the header's Admin menu: it now starts with an Admin overview item (`/admin`), and lists the same pages, in the same order and with the same labels, as the admin overview page. Removed Themes, API Clients, API Logs and the duplicate Org Details item, which aren't on that page. Added a Templates link (`/template`) to the main navigation, and renamed "Plan Dashboard" in the menu to "Plans". Templates and Admin are only shown to ADMIN and SUPERADMIN users, matching the backend's `isAdmin` check [#611]
 - Updated the logged-in header: Logout moved into a new Account menu with Account overview, Profile, Update Password, Connections and Notifications, the same pages as the account overview page. On mobile the same pages and Logout are listed under Account. Create Plan replaces Logout as the primary button at the end of the navigation [#611]
 - Updated the header's desktop About, Admin and Account dropdowns to one shared React Aria menu (`MenuTrigger`), replacing the hover-only CSS dropdowns. Each opens on click, Enter or Space, supports arrow keys and Escape, and returns focus to its button when closed [#611]
