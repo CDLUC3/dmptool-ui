@@ -828,7 +828,8 @@ const projectMembers = [
           <p>
             Initials of the people who have access to a project, shown next to the Manage access link.
             After <code>maxVisible</code> (default 3) the rest collapse into a <code>+N</code> circle.
-            Hover a circle to see the name; click to go to Manage access.
+            Hover a circle to see the name; click to jump to that person on Manage access
+            (the <code>+N</code> circle jumps to the first person it hides).
           </p>
 
           <SGComponentExample>
@@ -851,7 +852,7 @@ const projectMembers = [
               <h4>Usage</h4>
               <SGCodeBlock>{`import CollaboratorAvatars, { toCollaboratorAvatarItems } from '@/components/CollaboratorAvatars';
 
-// Hovering a circle shows the name; clicking the circles goes to href.
+// Hovering a circle shows the name; clicking one goes to that person on href.
 // The circles are mouse-only, so give the Manage access link the summary as its description.
 <CollaboratorAvatars
   collaborators={toCollaboratorAvatarItems(project.collaborators)}

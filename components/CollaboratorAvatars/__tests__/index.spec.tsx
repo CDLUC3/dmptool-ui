@@ -1,7 +1,7 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { axe, toHaveNoViolations } from "jest-axe";
-import CollaboratorAvatars, { getInitials, toCollaboratorAvatarItems } from "../index";
+import CollaboratorAvatars, { getCollaboratorAnchorId, getInitials, toCollaboratorAvatarItems } from "../index";
 
 expect.extend(toHaveNoViolations);
 
@@ -37,6 +37,12 @@ describe("getInitials", () => {
   });
 });
 
+describe("getCollaboratorAnchorId", () => {
+  it("prefixes the collaborator id so it is a valid, unique element id", () => {
+    expect(getCollaboratorAnchorId(21)).toBe("collaborator-21");
+  });
+});
+
 describe("toCollaboratorAvatarItems", () => {
   it("returns an empty list for missing collaborators", () => {
     expect(toCollaboratorAvatarItems(undefined)).toEqual([]);
@@ -67,15 +73,34 @@ describe("CollaboratorAvatars", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("links the circles to href without adding a tab stop or a duplicate link for screen readers", () => {
+  it("links each circle to that person's row without adding tab stops or duplicate links for screen readers", () => {
     render(<CollaboratorAvatars collaborators={collaborators.slice(0, 3)} href={HREF} />);
 
     const avatars = screen.getByTestId("collaborator-avatars");
-    expect(avatars.tagName).toBe("A");
-    expect(avatars).toHaveAttribute("href", HREF);
-    expect(avatars).toHaveAttribute("tabindex", "-1");
     expect(avatars).toHaveAttribute("aria-hidden", "true");
+    const circles = Array.from(avatars.children);
+    expect(circles.map((circle) => circle.tagName)).toEqual(["A", "A", "A"]);
+    expect(circles.map((circle) => circle.getAttribute("href"))).toEqual([
+      `${HREF}#collaborator-1`,
+      `${HREF}#collaborator-2`,
+      `${HREF}#collaborator-3`,
+    ]);
+    circles.forEach((circle) => expect(circle).toHaveAttribute("tabindex", "-1"));
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("links the +N circle to the first collaborator it hides", () => {
+    render(<CollaboratorAvatars collaborators={collaborators} href={HREF} />);
+
+    const circles = Array.from(screen.getByTestId("collaborator-avatars").children);
+    expect(circles[3]).toHaveAttribute("href", `${HREF}#collaborator-4`);
+  });
+
+  it("replaces a hash already on href instead of adding a second one", () => {
+    render(<CollaboratorAvatars collaborators={collaborators.slice(0, 1)} href="#collaborator-avatars" />);
+
+    const circles = Array.from(screen.getByTestId("collaborator-avatars").children);
+    expect(circles[0]).toHaveAttribute("href", "#collaborator-1");
   });
 
   it("shows initials, with each full name ready for the hover label", () => {

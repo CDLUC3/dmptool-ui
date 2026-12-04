@@ -234,6 +234,7 @@ const PlanOverviewPage: React.FC = () => {
   const { data: collaboratorsData, error: collaboratorsError } = useQuery(ProjectCollaboratorsDocument, {
     variables: { projectId: Number(projectId) },
     skip: isNaN(Number(projectId)),
+    fetchPolicy: "cache-and-network",
   });
 
   const collaboratorAvatars = useMemo(

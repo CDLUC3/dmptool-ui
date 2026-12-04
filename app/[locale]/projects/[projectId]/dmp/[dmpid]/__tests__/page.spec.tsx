@@ -954,8 +954,8 @@ describe('PlanOverviewPage', () => {
     expect(within(sidebar).getByText('status.collaboration.description')).toBeInTheDocument();
 
     const avatars = within(sidebar).getByTestId('collaborator-avatars');
-    expect(avatars).toHaveAttribute('href', '/projects/1/collaboration');
     const circles = Array.from(avatars.children);
+    expect(circles[0]).toHaveAttribute('href', '/projects/1/collaboration#collaborator-1');
     // 4 accepted collaborators: 3 avatars plus a "+1" circle; the pending invite is left out
     expect(circles).toHaveLength(4);
     expect(circles[0]).toHaveTextContent('AR');
@@ -973,6 +973,15 @@ describe('PlanOverviewPage', () => {
     expect(mockUseQuery).toHaveBeenCalledWith(
       ProjectCollaboratorsDocument,
       expect.objectContaining({ variables: { projectId: 1 } })
+    );
+  });
+
+  it('should refresh collaborators from the network so newly invited collaborators appear', () => {
+    render(<PlanOverviewPage />);
+
+    expect(mockUseQuery).toHaveBeenCalledWith(
+      ProjectCollaboratorsDocument,
+      expect.objectContaining({ fetchPolicy: 'cache-and-network' })
     );
   });
 

@@ -39,6 +39,7 @@ import {
 } from "@/components/Container";
 import ErrorMessages from '@/components/ErrorMessages';
 import Loading from '@/components/Loading';
+import { getCollaboratorAnchorId } from '@/components/CollaboratorAvatars';
 
 // Utils and other
 import { routePath } from '@/utils/routes';
@@ -97,6 +98,8 @@ const ProjectsProjectCollaboration = () => {
 
   // Added for accessibility
   const [announcement, setAnnouncement] = useState('');
+
+  const hasScrolledToHash = useRef(false);
 
   // Track whether the project should be in read-only mode based on the "readOnly" field 
   // returned from the backend from ProjectDocument query
@@ -404,6 +407,15 @@ const ProjectsProjectCollaboration = () => {
   }, [projectCollaborators]);
 
   useEffect(() => {
+    if (hasScrolledToHash.current || loading || meLoading || hasAccess.length === 0) return;
+    hasScrolledToHash.current = true;
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    if (hash) {
+      document.getElementById(hash)?.scrollIntoView({ block: 'start' });
+    }
+  }, [hasAccess, loading, meLoading]);
+
+  useEffect(() => {
     const messages = [queryError?.message, meError?.message].filter(Boolean) as string[];
     if (messages.length > 0) {
       setErrorMessages(messages);
@@ -477,6 +489,7 @@ const ProjectsProjectCollaboration = () => {
                 return (
                   <div
                     key={collaborator.id}
+                    id={getCollaboratorAnchorId(Number(collaborator.id))}
                     data-id={collaborator.id}
                     className={styles.membersListItem}
                     role="listitem"

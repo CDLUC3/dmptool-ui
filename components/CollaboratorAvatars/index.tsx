@@ -53,6 +53,11 @@ export const toCollaboratorAvatarItems = (
     return [{ id: collaborator.id ?? userId ?? `collaborator-${index}`, name }];
   });
 
+export const getCollaboratorAnchorId = (id: string | number): string => `collaborator-${id}`;
+
+const withAnchor = (href: string, id: string | number): string =>
+  `${href.split("#")[0]}#${getCollaboratorAnchorId(id)}`;
+
 export const getInitials = (name: string): string => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "";
@@ -90,9 +95,7 @@ const CollaboratorAvatars: React.FC<CollaboratorAvatarsProps> = ({
 
   return (
     <>
-      <TransitionLink
-        href={href}
-        tabIndex={-1}
+      <span
         aria-hidden="true"
         className={[styles.avatars, isDismissed && styles.dismissed, className].filter(Boolean).join(" ")}
         data-testid="collaborator-avatars"
@@ -103,23 +106,27 @@ const CollaboratorAvatars: React.FC<CollaboratorAvatarsProps> = ({
         }}
       >
         {visible.map((collaborator, index) => (
-          <span
+          <TransitionLink
             key={collaborator.id}
+            href={withAnchor(href, collaborator.id)}
+            tabIndex={-1}
             className={`${styles.avatar} ${styles[TONES[index % TONES.length]]}`}
             data-name={collaborator.name}
           >
             {getInitials(collaborator.name)}
-          </span>
+          </TransitionLink>
         ))}
         {hidden.length > 0 && (
-          <span
+          <TransitionLink
+            href={withAnchor(href, hidden[0].id)}
+            tabIndex={-1}
             className={`${styles.avatar} ${styles.overflow}`}
             data-name={hidden.length === 1 ? hidden[0].name : t("more", { count: hidden.length })}
           >
             +{hidden.length}
-          </span>
+          </TransitionLink>
         )}
-      </TransitionLink>
+      </span>
       {summaryId && (
         <span id={summaryId} className="hidden-accessibly">
           {t("summary", { names })}

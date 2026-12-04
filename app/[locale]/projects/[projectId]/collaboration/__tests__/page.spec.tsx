@@ -775,6 +775,50 @@ describe('ProjectsProjectCollaborationPage', () => {
     expect(results).toHaveNoViolations();
   });
 
+  describe('anchors for collaborator avatars', () => {
+    afterEach(() => {
+      window.history.replaceState(null, '', window.location.pathname);
+    });
+
+    it('should give each collaborator row the id the avatars link to', async () => {
+      render(
+        <MockedProvider mocks={MOCKS}>
+          <ProjectsProjectCollaboration />
+        </MockedProvider>
+      );
+
+      const row = await screen.findByRole('listitem', { name: /Project member: User Three/i });
+      expect(row).toHaveAttribute('id', 'collaborator-22');
+    });
+
+    it('should scroll to the collaborator in the URL hash once the list has loaded', async () => {
+      window.history.replaceState(null, '', '#collaborator-22');
+
+      render(
+        <MockedProvider mocks={MOCKS}>
+          <ProjectsProjectCollaboration />
+        </MockedProvider>
+      );
+
+      const row = await screen.findByRole('listitem', { name: /Project member: User Three/i });
+      await waitFor(() => {
+        expect(mockScrollIntoView.mock.contexts).toContain(row);
+      });
+      expect(mockScrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+    });
+
+    it('should not scroll when there is no hash', async () => {
+      render(
+        <MockedProvider mocks={MOCKS}>
+          <ProjectsProjectCollaboration />
+        </MockedProvider>
+      );
+
+      await screen.findByRole('listitem', { name: /Project member: User Three/i });
+      expect(mockScrollIntoView).not.toHaveBeenCalled();
+    });
+  });
+
   describe('when isReadOnly is true', () => {
     // Helper: wait for page data without relying on the invite link (which is hidden in read-only)
     const waitForPageLoad = () =>

@@ -414,8 +414,8 @@ describe('ProjectOverviewPage', () => {
     render(<ProjectOverviewPage />);
 
     const avatars = screen.getByTestId('collaborator-avatars');
-    expect(avatars).toHaveAttribute('href', '/projects/123/collaboration');
     const circles = Array.from(avatars.children);
+    expect(circles[0]).toHaveAttribute('href', '/projects/123/collaboration#collaborator-1');
     expect(circles.map((circle) => circle.getAttribute('data-name'))).toEqual([
       'Astrid Regnström',
       'Linnea Snöberg',
