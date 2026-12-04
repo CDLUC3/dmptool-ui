@@ -92,6 +92,7 @@
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
 ## Updated
+- Updated Dockerfile.dev to exclude the `.npmrc` file because we sometimes need to use new dependencies that would otherwise violate out "no younger than 7 days" rule
 - Updated `dompurify` to 3.5.1 to fix a security vulnerability
 - Updated `papaparse` to 5.5.5 to fix a security vulnerability
 - Added override for `cross-spawn` to 7.1.0 to fix a security vulnerability and removed old overrides that were no longer needed
