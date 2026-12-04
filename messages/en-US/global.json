@@ -37,7 +37,7 @@
     "menuDashboard": "Dashboard",
     "menuUpload": "Upload Plan",
     "menuCreatePlan": "Create Plan",
-    "menuProjectsPlans": "Plan Dashboard",
+    "menuProjectsPlans": "Plans",
     "menuPublicPlans": "Public Plans",
     "menuFunderRequirements": "Funder Requirements",
     "menuAbout": "About",
@@ -67,11 +67,37 @@
     "subMenuPortuguese": "Português (Brasil)",
     "btnLogout": "Logout",
     "btnSignup": "Sign up",
-    "btnLogin": "Login"
+    "btnLogin": "Login",
+    "menuAccount": "Account",
+    "menuTemplates": "Templates",
+    "subMenuAccountOverview": "Account overview",
+    "menuMainNavigation": "Main",
+    "subMenuAdminOverview": "Admin overview",
+    "logoHomeLink": "DMP Tool home",
+    "btnOpenMenu": "Open menu",
+    "btnCloseMenu": "Close menu"
   },
   "SubHeader": {
     "ucopHomepage": "UCOP homepage",
     "uc3Helpdesk": "UC3 Helpdesk"
+  },
+  "Footer": {
+    "logoAlt": "DMP Tool",
+    "getStarted": "Get Started",
+    "quickLinks": "Quick links",
+    "funderRequirements": "Funder Requirements",
+    "publicPlans": "Public Plans",
+    "help": "Help",
+    "termsAndPrivacy": "Terms & Privacy",
+    "contact": "Contact",
+    "login": "Login",
+    "externalLinks": "External links",
+    "github": "GitHub",
+    "blog": "Blog",
+    "accessibility": "Accessibility",
+    "ucopLogoAlt": "University of California, Office of the President (UCOP) logo",
+    "serviceOf": "DMP Tool is a service of the California Digital Library, a division of the University of California Office of the President.",
+    "copyright": "Copyright © {year} The Regents of the University of California"
   },
   "AffiliationSearchQuestion": {
     "label": "Institution",
@@ -172,6 +198,46 @@
         "errorUpdatingPreferences": "Error when updating notification preferences"
       }
     }
+  },
+  "DeveloperTools": {
+    "title": "Developer tools",
+    "description": "Generate, manage, and rotate your API keys.",
+    "helpTextResearcher": "You can use your API keys to create and manage your DMPs programmatically.",
+    "helpTextAdmin": "You can use your API keys to create and manage your user's DMPs programmatically.",
+    "securityWarning": "Keep your keys secure. Never commit them to public repositories or expose them in client-side code!",
+    "instructions": "Please see our {link} for instructions on how to use the API.",
+    "instructionsAuthCode": "Interested in creating an integration with the DMP Tool API? Please {link} and tell us about your use case.",
+    "instructionsLink": "API documentation",
+    "contactUsLink": "contact us",
+    "clientName": "Client name",
+    "clientNameHelp": "The client name is either your own name, or the name of the application that will use these API keys. This is used for identification and management purposes.",
+    "contactName": "Contact name",
+    "contactNameHelp": "The contact is the person responsible for managing this API key (often the same as the client name).",
+    "contactEmail": "Contact email",
+    "contactEmailHelp": "This email will be notified when new versions of the API are released.",
+    "btnRegister": "Register for an API key",
+    "btnRegistering": "Registering...",
+    "btnUpdate": "Save changes",
+    "btnUpdating": "Saving...",
+    "clientId": "Client ID",
+    "clientIdHelp": "Client ID is a unique identifier for your API key. It is used to identify your application when making API requests.",
+    "clientSecret": "Client secret",
+    "clientSecretHelp": "The client secret is a confidential string that is used to authenticate your application with the API.",
+    "btnRegenerate": "Regenerate client secret",
+    "btnSubmitting": "Generating...",
+    "credentialsGenerated": "Your API credentials have been generated successfully.",
+    "credentialsRegenerated": "Your client secret has been regenerated successfully.",
+    "errorGeneratingCredentials": "Error when generating API credentials",
+    "errorRegeneratingCredentials": "Error when regenerating client secret",
+    "clientNameValidation": "Client name must be at least 2 characters",
+    "contactNameValidation": "Contact name must be at least 2 characters",
+    "contactEmailValidation": "Contact email is not valid",
+    "clientIdValidation": "Client ID is required. Click the 'Generate API key' button to create one.",
+    "clientSecretValidation": "Client secret is required.",
+    "clientRegistered": "Your API key has been successfully registered.",
+    "errorRegistering": "Error when registering API key",
+    "clientUpdated": "Your information has been successfully updated.",
+    "errorUpdating": "Error when updating information"
   },
   "UpdatePassword": {
     "breadcrumbHome": "Home",
@@ -782,6 +848,10 @@
           "notifications": {
             "title": "Notifications",
             "description": "Configure your notification preferences and email settings"
+          },
+          "developerTools": {
+            "title": "Developer Tools",
+            "description": "Generate, manage, and rotate your API keys"
           }
         }
       }
@@ -1277,5 +1347,94 @@
   "CollaboratorAvatars": {
     "summary": "People with access: {names}",
     "more": "and {count} more"
+  },
+  "PublicPlans": {
+    "title": "Public Plans",
+    "description": "Public plans are plans created using the DMP Tool service and shared publicly by their owners. They are not vetted for quality, completeness, or adherence to funder guidelines.",
+    "findAPlan": "Find a plan",
+    "search": {
+      "label": "Search",
+      "submit": "Search plans",
+      "help": "Please enter only letters and numbers.",
+      "showingResultsFor": "Showing results for \"{term}\""
+    },
+    "clearSearch": "Clear search",
+    "clearFilters": "Clear filters",
+    "filtersApplied": "{count, plural, =0 {No filters applied} one {# filter applied} other {# filters applied}}",
+    "facets": {
+      "funder": "Funder",
+      "institution": "Institution",
+      "language": "Language",
+      "subject": "Subject",
+      "heading": "{label} ({count})",
+      "count": "({count})",
+      "showMore": "Show more",
+      "showLess": "Show less",
+      "none": "No options for the current results",
+      "headingLabel": "{label}, {count, plural, one {# option} other {# options}}",
+      "optionLabel": "{name}, {count, plural, one {# plan} other {# plans}}"
+    },
+    "plans": "Plans ({count})",
+    "plansList": "Public plans",
+    "sort": {
+      "label": "Sort by",
+      "options": {
+        "featured": "Featured",
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "titleAsc": "Title (A–Z)"
+      }
+    },
+    "card": {
+      "featured": "Featured",
+      "dmpId": "DMP ID",
+      "created": "Creation date",
+      "language": "Language",
+      "downloadPdf": "Download PDF",
+      "downloading": "Downloading PDF"
+    },
+    "noResults": "No public plans match your search.",
+    "noResultsHint": "Try different search terms, or remove some filters.",
+    "noPlans": "There are currently no public plans.",
+    "resultsAnnouncement": "{count, plural, =0 {No plans found} one {# plan found} other {# plans found}}",
+    "messages": {
+      "errors": {
+        "loadFailed": "Something went wrong loading the public plans. Please try again later.",
+        "downloadFailed": "Something went wrong downloading the plan. Please try again later."
+      }
+    }
+  },
+  "ComingSoon": {
+    "message": "This page is coming soon.",
+    "pages": {
+      "about": {
+        "title": "About the DMP Tool",
+        "description": "Learn what the DMP Tool is and who builds it."
+      },
+      "membership": {
+        "title": "Institutional membership",
+        "description": "Find out how your institution can join the DMP Tool."
+      },
+      "faq": {
+        "title": "Frequently asked questions",
+        "description": "Answers to common questions about the DMP Tool."
+      },
+      "editorialBoard": {
+        "title": "Editorial board",
+        "description": "Meet the people who review the funder templates and guidance in the DMP Tool."
+      },
+      "logos": {
+        "title": "DMP Tool logos",
+        "description": "Download DMP Tool logos to promote the tool at your institution."
+      },
+      "help": {
+        "title": "Help",
+        "description": "Guidance on creating and managing data management plans with the DMP Tool."
+      },
+      "terms": {
+        "title": "Terms of use and privacy policy",
+        "description": "Read the terms of use and privacy policy for the DMP Tool."
+      }
+    }
   }
 }

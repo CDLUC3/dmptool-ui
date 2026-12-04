@@ -19,17 +19,17 @@
   },
   "CustomizableTemplates": {
     "title": "Customizable templates",
-    "description": "Select a template that you can customize with additional guidance or questions.",
+    "description": "Add your organization's guidance and requirements to funder and other public templates. Find customizations you've already started or published, or browse templates you haven't customized yet.",
     "templateStatus": {
       "hasChanged": "Funder template has changed",
       "notCustomized": "Not customized",
       "published": "Published",
-      "unPublished": "Unpublished",
+      "unPublished": "Unpublished changes",
       "notCustomizable": "Not customizable",
-      "lastCustomized": "Last customized date",
-      "lastCustomizedBy": "Last customized by",
+      "lastEdited": "Last edited {date}",
       "customizationStatus": "Customization status",
-      "templateLastUpdated": "Template last updated"
+      "templateLastUpdated": "Original template updated {date}",
+      "draft": "Draft"
     },
     "heading": {
       "deleteCustomization": "Delete customization"
@@ -55,7 +55,8 @@
         "deleteCustomizationError": "Error when deleting template customizations",
         "saveCustomizationError": "Error when saving template customizations",
         "updatingSectionMoveError": "Error when reordering sections",
-        "unpublishCustomizationError": "Error when unpublishing template customizations"
+        "unpublishCustomizationError": "Error when unpublishing template customizations",
+        "loadTemplatesError": "Something went wrong while loading templates. Please try again."
       }
     },
     "status": {
@@ -63,7 +64,36 @@
       "notCompleted": "Not completed",
       "added": "Added",
       "notAdded": "Not added"
-    }
+    },
+    "actions": {
+      "continueDraft": "Continue draft"
+    },
+    "tabs": {
+      "ariaLabel": "Template customizations",
+      "yours": "Your customizations ({count})",
+      "all": "All templates ({count})",
+      "yoursHeading": "Your customizations",
+      "allHeading": "All templates",
+      "yoursIntro": "Draft and published customizations for your organization. Open one to continue editing or publish changes.",
+      "allIntro": "Funder and other public templates your organization can customize."
+    },
+    "filters": {
+      "searchLabel": "Search",
+      "searchPlaceholder": "Template or organization…",
+      "statusLabel": "Status",
+      "allStatuses": "All statuses",
+      "clearFilters": "Clear filters"
+    },
+    "results": {
+      "customizationsCount": "Showing {shown} of {total, plural, one {# customization} other {# customizations}}",
+      "templatesCount": "Showing {shown} of {total, plural, one {# template} other {# templates}}",
+      "noCustomizations": "Your organization hasn't customized any templates yet.",
+      "browseAllTemplates": "Browse all templates",
+      "noMatches": "No templates match your search or filter.",
+      "listLabelYours": "Your customizations",
+      "listLabelAll": "All customizable templates"
+    },
+    "organizationTemplatesPrompt": "Looking for templates your organization created? <link>Organization templates</link>"
   },
   "EditTemplates": {
     "title": "Edit template",

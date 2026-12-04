@@ -1,5 +1,6 @@
 import React from 'react';
 import { act, fireEvent, render, screen, within, waitFor, cleanup } from '@/utils/test-utils';
+import userEvent from '@testing-library/user-event';
 import { MockedProvider } from '@apollo/client/testing/react';
 import { InMemoryCache } from '@apollo/client';
 import { useRouter } from '@/i18n/routing';
@@ -7,17 +8,18 @@ import { useToast } from '@/context/ToastContext';
 import TemplateListCustomizationsPage from '../page';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import {
-  CustomizableTemplatesDocument,
-  AddTemplateCustomizationDocument,
-  TemplateCustomizationStatus
-} from '@/generated/graphql';
-import {
+  addCustomizationErrorMock,
+  addCustomizationMock,
+  addedCustomization,
+  allItems,
+  draftItem,
   mocks,
-  errorMock,
-  mutationErrorMock,
-  multipleItemsMock,
-  multipleItemsErrorMock,
-  searchWithPaginationMock
+  notCustomizedItems,
+  publishedItem,
+  templateItem,
+  templatesErrorMock,
+  templatesQueryMock,
+  unpublishedChangesItem,
 } from '../__mocks__/customizableTemplates.mocks';
 
 expect.extend(toHaveNoViolations);
@@ -36,13 +38,19 @@ jest.mock('@/context/ToastContext', () => ({
   })),
 }));
 
-// Mock useFormatter and useTranslations  next-intl
-jest.mock('next-intl', () => ({
-  useFormatter: jest.fn(() => ({
-    dateTime: jest.fn(() => '01-01-2023'),
-  })),
-  useTranslations: jest.fn(() => jest.fn((key) => key)),
-}));
+// Returns the key, followed by the values when there are any, so tests can check both
+jest.mock('next-intl', () => {
+  const translate = (key: string, values?: Record<string, unknown>) =>
+    values ? `${key} ${JSON.stringify(values)}` : key;
+  translate.rich = (key: string, values: Record<string, (chunks: string) => React.ReactNode>) =>
+    values.link ? values.link(key) : key;
+  return {
+    useFormatter: jest.fn(() => ({
+      dateTime: jest.fn((date: Date) => date.toISOString().slice(0, 10)),
+    })),
+    useTranslations: jest.fn(() => translate),
+  };
+});
 
 interface PageHeaderProps {
   title: string;
@@ -65,862 +73,386 @@ jest.mock('@/components/PageHeader', () => {
   };
 });
 
+const titlesIn = (panel: HTMLElement) =>
+  within(panel).getAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
+
+const activePanel = () => screen.getByRole('tabpanel');
+
 let apolloCache: InMemoryCache;
 describe('TemplateListCustomizationsPage', () => {
   beforeEach(() => {
-    // Create fresh cache for each test
     apolloCache = new InMemoryCache();
-    // Prevent DOMException from scrollIntoView
+    window.history.replaceState(null, '', '/template/customizations');
     HTMLElement.prototype.scrollIntoView = jest.fn();
-
-    // Prevent DOMException from focus
-    HTMLElement.prototype.focus = jest.fn();
   });
 
   afterEach(async () => {
-    // Flush pending Apollo microtasks (VERY IMPORTANT)
+    // Flush pending Apollo microtasks
     await act(async () => {
       await new Promise(resolve => setTimeout(resolve, 50));
     });
     jest.clearAllMocks();
     await apolloCache.reset();
     cleanup();
-  })
+  });
 
   /* eslint-disable @typescript-eslint/no-explicit-any */
-  const renderPage = (apolloMocks: any = mocks) => render(
-    <MockedProvider
-      mocks={apolloMocks}
-      cache={apolloCache}
-    >
+  const renderPage = (apolloMocks: any[] = mocks) => render(
+    <MockedProvider mocks={apolloMocks} cache={apolloCache}>
       <TemplateListCustomizationsPage />
     </MockedProvider>
   );
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+
+  const openTab = async (name: RegExp) => {
+    const tab = await screen.findByRole('tab', { name });
+    await act(async () => {
+      fireEvent.click(tab);
+    });
+  };
 
   it('should render the page header with correct title and description', async () => {
     renderPage();
 
-    // MockedProvider requires await for requests to resolve
-    const heading = await screen.findByRole('heading', { level: 1 });
-    expect(heading).toHaveTextContent('title');
-
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('title');
     expect(screen.getByText('description')).toBeInTheDocument();
-  });
-
-  it('should render the search field with correct label and help text', async () => {
-
-    renderPage();
-
     await screen.findAllByTestId('template-list-item');
-
-    // MockedProvider requires await for requests to resolve
-    // Searching for translation keys since cannot run next-intl for unit tests
-    expect(screen.getByLabelText('searchLabel')).toBeInTheDocument();
-    expect(screen.getByText('searchHelpText')).toBeInTheDocument();
   });
-
-  it('should render the template list with correct number of items', async () => {
-    renderPage();
-
-    // Wait until the list renders with the right name
-    const list = await waitFor(() => screen.getByRole('list', { name: 'templateList' }));
-    expect(list).toBeInTheDocument();
-
-    // MockedProvider requires await for requests to resolve
-    const templateItems = await screen.findAllByTestId('template-list-item');
-    expect(templateItems).toHaveLength(2);
-  });
-
-  it('should render template items with correct metadata', async () => {
-    renderPage();
-
-    // MockedProvider requires await for requests to resolve
-    expect(await screen.findByText('NSF-BIO: Biological Sciences')).toBeInTheDocument();
-    expect(await screen.findByText('NSF-ENG: Engineering')).toBeInTheDocument();
-
-    const templateData = screen.getAllByTestId('template-metadata');
-    // First item should show customization metadata
-    const lastCustomizedBy = within(templateData[0]).getByText(/templateStatus.lastCustomizedBy.*Test User/);
-    const lastCustomized = within(templateData[0]).getByText(/templateStatus.lastCustomized.*01-01-2023/);
-    const customizationStatus = within(templateData[0]).getByText(/templateStatus.customizationStatus.*templateStatus.published/i);
-
-    expect(lastCustomizedBy).toBeInTheDocument();
-    expect(lastCustomized).toBeInTheDocument();
-    expect(customizationStatus).toBeInTheDocument();
-  });
-
-  it('should render the template list with correct ARIA role', async () => {
-    renderPage();
-
-    // Wait until the list renders with the right name
-    const list = await waitFor(() => screen.getByRole('list', { name: 'templateList' }));
-    expect(list).toBeInTheDocument();
-    // Count children by data-testid
-    // Wait for all template items to appear
-    const templateItems = await screen.findAllByTestId('template-list-item');
-    expect(templateItems).toHaveLength(2); // or however many are in your mock
-  })
 
   it('should render breadcrumbs with correct links', async () => {
     renderPage();
 
-    // MockedProvider requires await for requests to resolve
-    // Searching for translation keys since cannot run next-intl for unit tests
-    const homeLink = await screen.findByRole('link', { name: 'breadcrumbs.home' });
-    const templatesLink = await screen.findByRole('link', { name: 'breadcrumbs.templates' });
-
-    expect(homeLink).toHaveAttribute('href', '/');
-    expect(templatesLink).toHaveAttribute('href', '/template');
+    expect(await screen.findByRole('link', { name: 'breadcrumbs.home' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'breadcrumbs.templates' })).toHaveAttribute('href', '/template');
   });
 
-  it('should render error when graphql query returns as error', async () => {
-    renderPage(errorMock);
-
-    // MockedProvider requires await for requests to resolve
-    expect(await screen.findByText('Network error')).toBeInTheDocument();
-  });
-
-
-  it('should reset filters when user clicks on \'clear filter\' ', async () => {
+  it('should link to the organization templates page', async () => {
     renderPage();
 
-    // Wait for initial list to render
-    const initialItems = await screen.findAllByTestId('template-list-item');
-    expect(initialItems.length).toBeGreaterThan(0);
+    expect(await screen.findByRole('link', { name: 'organizationTemplatesPrompt' })).toHaveAttribute('href', '/template');
+  });
 
-    // Search for "biological" - wait a bit for button to be ready
-    const searchInput = await screen.findByLabelText(/searchLabel/i);
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: 'biological' } });
-    });
+  it('should show tabs with the number of customizations and templates, starting on the customizations', async () => {
+    renderPage();
 
-    // Find button by text content (React Aria SearchField shows "buttons.search" text)
-    const searchButton = await screen.findByText('buttons.search');
-    await act(async () => {
-      fireEvent.click(searchButton);
-    });
+    const yoursTab = await screen.findByRole('tab', { name: 'tabs.yours {"count":3}' });
+    expect(yoursTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'tabs.all {"count":5}' })).toHaveAttribute('aria-selected', 'false');
+  });
 
-    // Wait for filtered results
-    const filteredItems = await screen.findAllByTestId('template-list-item');
-    // Should only show the biological sciences template
-    expect(filteredItems.some(item => item.textContent?.includes('NSF-BIO: Biological Sciences'))).toBe(true);
-    expect(filteredItems.some(item => item.textContent?.includes('NSF-ENG: Engineering'))).toBe(false);
+  it('should list only the customizations, most recently edited first', async () => {
+    renderPage();
 
-    // Check that the clear filter button is present
-    const clearFilterButton = await screen.findAllByText(/links.clearFilter/i);
-    expect(clearFilterButton.length).toBeGreaterThan(0);
+    await screen.findAllByTestId('template-list-item');
+    expect(titlesIn(activePanel())).toEqual([
+      draftItem.versionedTemplateName,
+      unpublishedChangesItem.versionedTemplateName,
+      publishedItem.versionedTemplateName,
+    ]);
+    expect(within(activePanel()).getByRole('list', { name: 'results.listLabelYours' })).toBeInTheDocument();
+    expect(screen.getByText('results.customizationsCount {"shown":3,"total":3}')).toBeInTheDocument();
+  });
 
-    // Click the clear filter button
-    fireEvent.click(clearFilterButton[0]);
+  it('should show each customization\'s status and the action that fits it', async () => {
+    renderPage();
 
-    // Should show all items again
-    const allItemsAfterClear = await screen.findAllByTestId('template-list-item');
-    expect(allItemsAfterClear.some(item => item.textContent?.includes('NSF-BIO: Biological Sciences'))).toBe(true);
-    expect(allItemsAfterClear.some(item => item.textContent?.includes('NSF-ENG: Engineering'))).toBe(true);
-  })
+    const items = await screen.findAllByTestId('template-list-item');
+    const [draft, unpublished, published] = items;
 
-  it('should still show the results when searching again with the same term', async () => {
-    // Add the fields the shared mocks leave out (versionedTemplateVersion and limit), so the cache holds the whole
-    // result and the second search is answered from it, as it is in the browser
-    /* eslint-disable @typescript-eslint/no-explicit-any */
-    const completeMocks = mocks.map((mock: any) => !mock.result?.data?.customizableTemplates ? mock : ({
-      ...mock,
-      result: {
-        data: {
-          customizableTemplates: {
-            ...mock.result.data.customizableTemplates,
-            limit: 5,
-            items: mock.result.data.customizableTemplates.items.map((item: any) => ({ ...item, versionedTemplateVersion: 'v1' })),
-          },
-        },
-      },
-    }));
-    /* eslint-enable @typescript-eslint/no-explicit-any */
-    renderPage(completeMocks);
+    expect(within(draft).getByTestId('customization-status-badge')).toHaveTextContent('templateStatus.draft');
+    expect(within(draft).getAllByRole('link', { name: `actions.continueDraft ${draftItem.versionedTemplateName}` })).toHaveLength(2);
+
+    expect(within(unpublished).getAllByTestId('customization-status-badge').map(badge => badge.textContent)).toEqual([
+      'templateStatus.published',
+      'templateStatus.unPublished',
+    ]);
+    expect(within(unpublished).getAllByRole('link', { name: `links.update ${unpublishedChangesItem.versionedTemplateName}` })).toHaveLength(2);
+
+    expect(within(published).getByTestId('customization-status-badge')).toHaveTextContent('templateStatus.published');
+    const publishedTitle = within(published).getByRole('heading', { level: 3 });
+    expect(within(publishedTitle).getByRole('link')).toHaveAttribute('href', '/template/customizations/14');
+  });
+
+  it('should list every template alphabetically on the All templates tab, with Customize for those not customized', async () => {
+    renderPage();
+    await screen.findAllByTestId('template-list-item');
+    await openTab(/tabs\.all/);
+
+    expect(screen.getByRole('tab', { name: /tabs\.all/ })).toHaveAttribute('aria-selected', 'true');
+    expect(titlesIn(activePanel())).toEqual([
+      'Arctic Research Template',
+      'Biological Sciences',
+      unpublishedChangesItem.versionedTemplateName,
+      publishedItem.versionedTemplateName,
+      draftItem.versionedTemplateName,
+    ]);
+    expect(window.location.hash).toBe('#all');
+
+    const arctic = screen.getAllByTestId('template-list-item')[0];
+    expect(within(arctic).getByTestId('customization-status-badge')).toHaveTextContent('templateStatus.notCustomized');
+    // Not customized yet, so neither link goes to a customization page
+    const links = within(arctic).getAllByRole('link', { name: 'buttons.customize Arctic Research Template' });
+    expect(links).toHaveLength(2);
+    for (const link of links) {
+      expect(link).not.toHaveAttribute('href');
+    }
+  });
+
+  it('should open the tab named in the URL hash', async () => {
+    window.history.replaceState(null, '', '/template/customizations#all');
+    renderPage();
+
+    await screen.findAllByTestId('template-list-item');
+    expect(screen.getByRole('tab', { name: /tabs\.all/ })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('should filter by template or organization name as the user types', async () => {
+    renderPage();
     await screen.findAllByTestId('template-list-item');
 
-    const searchInput = await screen.findByLabelText(/searchLabel/i);
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: 'biological' } });
-    });
-    const searchButton = (await screen.findByText('buttons.search')).closest('button')!;
-    await act(async () => {
-      fireEvent.click(searchButton);
-    });
-    await waitFor(() => {
-      const items = screen.getAllByTestId('template-list-item');
-      expect(items.some(item => item.textContent?.includes('NSF-BIO: Biological Sciences'))).toBe(true);
-      expect(items.some(item => item.textContent?.includes('NSF-ENG: Engineering'))).toBe(false);
+    fireEvent.change(within(activePanel()).getByRole('searchbox', { name: 'filters.searchLabel' }), {
+      target: { value: 'energy' },
     });
 
-    // The second search with the same term is answered from the Apollo cache. It must still show only the
-    // matching template (not the full list or "No items found"), and the Search button must be usable again
-    // The page shows its loading state while a query runs, which re-mounts the search field, so find the button again
-    const searchAgainButton = (await screen.findByText('buttons.search')).closest('button')!;
-    await act(async () => {
-      fireEvent.click(searchAgainButton);
-    });
-    await waitFor(() => {
-      const items = screen.getAllByTestId('template-list-item');
-      expect(items.some(item => item.textContent?.includes('NSF-BIO: Biological Sciences'))).toBe(true);
-      expect(items.some(item => item.textContent?.includes('NSF-ENG: Engineering'))).toBe(false);
-    });
-    expect(screen.queryByText('messaging.noItemsFound')).not.toBeInTheDocument();
-    expect((await screen.findByText('buttons.search')).closest('button')).toBeEnabled();
+    expect(titlesIn(activePanel())).toEqual([unpublishedChangesItem.versionedTemplateName]);
+    expect(screen.getByText('results.customizationsCount {"shown":1,"total":1}')).toBeInTheDocument();
   });
 
-  it('should not link a template that is not customized yet to a customization page', async () => {
-    renderPage(mutationErrorMock);
-
-    const heading = await screen.findByRole('heading', { level: 3, name: /Test Template/ });
-    const titleLink = within(heading).getByRole('link');
-    expect(titleLink).not.toHaveAttribute('href');
-  });
-
-  it('should show error message when we cannot find item anything matching search term', async () => {
+  it('should filter by customization status', async () => {
     renderPage();
+    await screen.findAllByTestId('template-list-item');
 
-    // MockedProvider requires await for requests to resolve
-    const heading = await screen.findByRole('heading', { level: 1 });
-    expect(heading).toHaveTextContent('title');
+    fireEvent.click(within(activePanel()).getByTestId('select-button'));
+    await userEvent.click(await screen.findByRole('option', { name: 'templateStatus.draft' }));
 
-    const searchInput = await screen.findByLabelText(/searchLabel/i);
-    expect(searchInput).toBeInTheDocument();
-    fireEvent.change(searchInput, { target: { value: 'test' } });
-
-    const searchButton = await screen.findByRole('button', { name: /search/i });
-    fireEvent.click(searchButton);
-
-    // Check that we see the no items found message
-    const errorElement = await screen.findByText('messaging.noItemsFound');
-    expect(errorElement).toBeInTheDocument();
-
-  })
-
-  it('should display correct load more and remaining text when doing a search', async () => {
-    renderPage(searchWithPaginationMock);
-
-    const searchInput = await screen.findByLabelText(/searchLabel/i);
-    expect(searchInput).toBeInTheDocument();
-
-    // enter search term that matches searchWithPaginationMock and trigger search
-    await act(async () => {
-      fireEvent.change(searchInput, { target: { value: 'biological' } });
-    });
-
-    // Find button by text content and click it
-    const searchButton = await screen.findByText('buttons.search');
-    await act(async () => {
-      fireEvent.click(searchButton);
-    });
-
-    // Should show initial 1 item from search results
-    const templateItems = await screen.findAllByTestId('template-list-item');
-    expect(templateItems).toHaveLength(1);
-
-    const loadMoreButton = await screen.findByRole('button', { name: /loadMoreSearchResults/i });
-
-    await act(async () => {
-      fireEvent.click(loadMoreButton);
-    });
-
-    // Wait for the items to update
     await waitFor(() => {
-      const templateItems2 = screen.getAllByTestId('template-list-item');
-      expect(templateItems2).toHaveLength(2);
+      expect(titlesIn(activePanel())).toEqual([draftItem.versionedTemplateName]);
     });
   });
 
+  it('should include customizations with unpublished changes when filtering by Published', async () => {
+    renderPage();
+    await screen.findAllByTestId('template-list-item');
 
-  it('should display correct load more and remaining text', async () => {
-    renderPage(multipleItemsMock);
+    fireEvent.click(within(activePanel()).getByTestId('select-button'));
+    await userEvent.click(await screen.findByRole('option', { name: 'templateStatus.published' }));
 
-    // MockedProvider requires await for requests to resolve
-    const heading = await screen.findByRole('heading', { level: 1 });
-    expect(heading).toHaveTextContent('title');
-
-    // multipleItemsMock returns 3 items initially (LIMIT = 3)
-    const templateItems = await screen.findAllByTestId('template-list-item');
-    expect(templateItems).toHaveLength(3);
-
-    const loadMoreButton = await screen.findByRole('button', { name: /loadMoreTemplates/i });
-    expect(loadMoreButton).toBeInTheDocument();
-
-    await act(async () => {
-      fireEvent.click(loadMoreButton);
+    await waitFor(() => {
+      expect(titlesIn(activePanel())).toEqual([
+        unpublishedChangesItem.versionedTemplateName,
+        publishedItem.versionedTemplateName,
+      ]);
     });
 
-    // After loading more, should have 5 total items - wait for the items to update
+    fireEvent.click(within(activePanel()).getByTestId('select-button'));
+    await userEvent.click(await screen.findByRole('option', { name: 'templateStatus.unPublished' }));
+
     await waitFor(() => {
-      const templateItems2 = screen.getAllByTestId('template-list-item');
-      expect(templateItems2).toHaveLength(5);
+      expect(titlesIn(activePanel())).toEqual([unpublishedChangesItem.versionedTemplateName]);
     });
   });
 
-  it('should display error if loadMore fetch returns error', async () => {
-    renderPage(multipleItemsErrorMock);
+  it('should offer to clear the filters when nothing matches', async () => {
+    renderPage();
+    await screen.findAllByTestId('template-list-item');
 
-    // Wait for initial items to render
-    const templateItems = await screen.findAllByTestId('template-list-item');
-    expect(templateItems.length).toBeGreaterThan(0);
+    fireEvent.change(within(activePanel()).getByRole('searchbox', { name: 'filters.searchLabel' }), {
+      target: { value: 'no such template' },
+    });
+    expect(screen.getByText('results.noMatches')).toBeInTheDocument();
+    expect(screen.queryByTestId('template-list-item')).not.toBeInTheDocument();
 
-    // Click "Load more" to trigger error
-    const loadMoreButton = await screen.findByRole('button', { name: /loadMoreTemplates/i });
+    fireEvent.click(screen.getByRole('button', { name: 'filters.clearFilters' }));
+
+    expect(screen.getAllByTestId('template-list-item')).toHaveLength(3);
+    expect(within(activePanel()).getByRole('searchbox', { name: 'filters.searchLabel' })).toHaveValue('');
+  });
+
+  it('should keep each tab\'s filters when switching tabs', async () => {
+    renderPage();
+    await screen.findAllByTestId('template-list-item');
+
+    fireEvent.change(within(activePanel()).getByRole('searchbox', { name: 'filters.searchLabel' }), {
+      target: { value: 'energy' },
+    });
+    await openTab(/tabs\.all/);
+    expect(screen.getAllByTestId('template-list-item')).toHaveLength(5);
+
+    await openTab(/tabs\.yours/);
+    expect(within(activePanel()).getByRole('searchbox', { name: 'filters.searchLabel' })).toHaveValue('energy');
+    expect(titlesIn(activePanel())).toEqual([unpublishedChangesItem.versionedTemplateName]);
+  });
+
+  it('should start on All templates when the organization has no customizations, and say so on the other tab', async () => {
+    renderPage([templatesQueryMock(notCustomizedItems)]);
+
+    expect(await screen.findByRole('tab', { name: 'tabs.all {"count":2}' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getAllByTestId('template-list-item')).toHaveLength(2);
+
+    await openTab(/tabs\.yours/);
+    expect(screen.getByText('results.noCustomizations')).toBeInTheDocument();
+
     await act(async () => {
-      fireEvent.click(loadMoreButton);
+      fireEvent.click(screen.getByRole('button', { name: 'results.browseAllTemplates' }));
+    });
+    expect(screen.getByRole('tab', { name: /tabs\.all/ })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('should show 10 templates at a time, with Load more for the rest', async () => {
+    const manyTemplates = Array.from({ length: 12 }, (_, i) => templateItem({
+      versionedTemplateId: 200 + i,
+      versionedTemplateName: `Template ${String(i + 1).padStart(2, '0')}`,
+    }));
+    renderPage([templatesQueryMock(manyTemplates)]);
+
+    expect(await screen.findAllByTestId('template-list-item')).toHaveLength(10);
+    expect(screen.getByText('results.templatesCount {"shown":10,"total":12}')).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('load-more-all'));
     });
 
-    await waitFor(() => {
-      expect(screen.getByText('Network error')).toBeInTheDocument();
-    }, { timeout: 3000 });
+    expect(screen.getAllByTestId('template-list-item')).toHaveLength(12);
+    expect(screen.queryByTestId('load-more-all')).not.toBeInTheDocument();
+  });
 
+  it('should load every page of templates', async () => {
+    renderPage([
+      templatesQueryMock(allItems.slice(0, 3), { nextCursor: 'cursor-1' }),
+      templatesQueryMock(allItems.slice(3), { cursor: 'cursor-1' }),
+    ]);
+
+    expect(await screen.findByRole('tab', { name: 'tabs.all {"count":5}' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'tabs.yours {"count":3}' })).toBeInTheDocument();
+  });
+
+  it('should show an error when the templates can\'t be loaded', async () => {
+    renderPage([templatesErrorMock]);
+
+    expect(await screen.findByText('messages.error.loadTemplatesError')).toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   });
 
   it('should pass axe accessibility test', async () => {
-    const { container } = render(
-      <MockedProvider
-        mocks={mocks}
-        cache={apolloCache}
-        defaultOptions={{
-          query: { fetchPolicy: 'no-cache' },
-          watchQuery: { fetchPolicy: 'no-cache' },
-        }}
-      >
-        <TemplateListCustomizationsPage />
-      </MockedProvider>
-    );
+    const { container } = renderPage();
+    await screen.findAllByTestId('template-list-item');
 
     await act(async () => {
-      const results = await axe(container);
-      expect(results).toHaveNoViolations();
+      expect(await axe(container)).toHaveNoViolations();
     });
   });
 
   describe('handleAddCustomization', () => {
     let mockPush: jest.Mock;
     let mockToastAdd: jest.Mock;
+    const notCustomized = templateItem({ versionedTemplateId: 999, versionedTemplateName: 'Test Template' });
 
     beforeEach(() => {
       mockPush = jest.fn();
       mockToastAdd = jest.fn();
-
-      (useRouter as jest.Mock).mockReturnValue({
-        push: mockPush,
-      });
-
-      (useToast as jest.Mock).mockReturnValue({
-        add: mockToastAdd,
-      });
+      (useRouter as jest.Mock).mockReturnValue({ push: mockPush });
+      (useToast as jest.Mock).mockReturnValue({ add: mockToastAdd });
     });
 
-    it('should redirect directly if template customization already exists (has id)', async () => {
+    const pressCustomize = async () => {
+      const [, action] = await screen.findAllByRole('link', { name: 'buttons.customize Test Template' });
+      await act(async () => {
+        fireEvent.click(action);
+      });
+    };
+
+    it('should open an existing customization without creating one', async () => {
       renderPage();
 
-      // Wait for initial load
-      await screen.findAllByTestId('template-list-item');
-
-      // Find the customize button for the first item (which has id=1)
-      const updateButton = screen.getAllByLabelText("links.update NSF-BIO: Biological Sciences");
-
+      const [, action] = await screen.findAllByRole('link', { name: `links.update ${publishedItem.versionedTemplateName}` });
       await act(async () => {
-        fireEvent.click(updateButton[1]);
+        fireEvent.click(action);
       });
 
-      // Should redirect without calling mutation
-      expect(mockPush).toHaveBeenCalledWith('/template/customizations/1');
+      expect(mockPush).toHaveBeenCalledWith('/template/customizations/14');
     });
 
-    it('should create new template customization and redirect on success', async () => {
-      const newCustomizationMock = [
-        {
-          request: {
-            query: CustomizableTemplatesDocument,
-            variables: {
-              paginationOptions: {
-                type: "CURSOR",
-                limit: 5,
-              },
-            },
-          },
-          result: {
-            data: {
-              customizableTemplates: {
-                items: [
-                  {
-                    __typename: 'CustomizableTemplateSearchResult',
-                    customizationId: null, // ← No existing customization
-                    customizationIsDirty: false,
-                    customizationLastCustomized: null,
-                    customizationLastCustomizedById: null,
-                    customizationLastCustomizedByName: null,
-                    customizationMigrationStatus: null,
-                    versionedTemplateDescription: 'NSF-BIO: Biological Sciences',
-                    versionedTemplateAffiliationId: "https://ror.org/03yrm5c26",
-                    versionedTemplateAffiliationName: 'National Science Foundation',
-                    versionedTemplateId: 2,
-                    versionedTemplateName: 'NSF-BIO: Biological Sciences',
-                    versionedTemplateBestPractice: false,
-                    customizationStatus: null,
-                    versionedTemplateLastModified: '2023-12-01T00:00:00Z',
-                  },
-                ],
-                nextCursor: null,
-                totalCount: 1,
-              },
-            },
-          },
-        },
-        {
-          request: {
-            query: AddTemplateCustomizationDocument,
-            variables: {
-              input: {
-                versionedTemplateId: 2,
-                status: TemplateCustomizationStatus.Draft,
-              }
-            }
-          },
-          result: {
-            data: {
-              addTemplateCustomization: {
-                customizationId: 19,
-                customizationIsDirty: false,
-                customizationMigrationStatus: "OK",
-                customizationStatus: "DRAFT",
-                errors: {
-                  general: null,
-                  __typename: "TemplateErrors"
-                },
-                versionedTemplateAffiliationId: "https://ror.org/03yrm5c26",
-                versionedTemplateId: 2,
-                __typename: "TemplateCustomization"
-              }
-            }
-          }
-        }
-      ];
-      renderPage(newCustomizationMock);
+    it('should create a customization and open it', async () => {
+      renderPage([
+        templatesQueryMock([notCustomized]),
+        addCustomizationMock(999, addedCustomization(19, 999)),
+      ]);
 
-      // Wait for initial load
-      await screen.findAllByTestId('template-list-item');
+      await pressCustomize();
 
-      // Create a mock for a template without customizationId
-      const updateButton = screen.getAllByLabelText("links.update NSF-BIO: Biological Sciences");
-
-      await act(async () => {
-        fireEvent.click(updateButton[1]);
-      });
-
-      // Wait for mutation to complete
       await waitFor(() => {
-        expect(mockToastAdd).toHaveBeenCalledWith(
-          expect.any(String),
-          { type: 'success' }
-        );
+        expect(mockToastAdd).toHaveBeenCalledWith(expect.any(String), { type: 'success' });
       });
-
-      // Should redirect to the new customization page
       await waitFor(() => {
         expect(mockPush).toHaveBeenCalledWith('/template/customizations/19');
       });
     });
 
-    it('should display errors when mutation returns errors', async () => {
-      renderPage(mutationErrorMock);
+    it('should show the errors the mutation returns', async () => {
+      renderPage([
+        templatesQueryMock([notCustomized]),
+        addCustomizationMock(999, {
+          ...addedCustomization(null, 999),
+          errors: { __typename: 'TemplateCustomizationErrors', general: 'Something went wrong' },
+        }),
+      ]);
 
-      await screen.findAllByTestId('template-list-item');
+      await pressCustomize();
 
-      const updateButton = screen.getAllByLabelText("links.update Test Template");
-
-      await act(async () => {
-        fireEvent.click(updateButton[1]);
-      });
-
-
-      // Should display the error message on page
-      await waitFor(() => {
-        // Try finding the error in different ways
-        const errorByTestId = screen.queryByTestId('error-messages');
-
-        expect(
-          screen.getByText('Something went wrong') ||
-          errorByTestId?.textContent?.includes('Something went wrong')
-        ).toBeTruthy();
-      }, { timeout: 3000 });
-
-      // Should not redirect
+      expect(await screen.findByText('Something went wrong')).toBeInTheDocument();
       expect(mockPush).not.toHaveBeenCalled();
     });
 
-    it('should handle error when mutation succeeds but no ID is returned', async () => {
-      const noIdMocks = [
-        {
-          request: {
-            query: CustomizableTemplatesDocument,
-            variables: {
-              paginationOptions: {
-                type: "CURSOR",
-                limit: 5,
-              },
-            },
-          },
-          result: {
-            data: {
-              customizableTemplates: {
-                items: [
-                  {
-                    __typename: 'CustomizableTemplateSearchResult',
-                    customizationId: null,
-                    customizationIsDirty: false,
-                    customizationLastCustomized: null,
-                    customizationLastCustomizedById: null,
-                    customizationLastCustomizedByName: null,
-                    customizationMigrationStatus: null,
-                    versionedTemplateDescription: 'Test Template',
-                    versionedTemplateAffiliationId: "https://ror.org/test",
-                    versionedTemplateAffiliationName: 'Test Funder',
-                    versionedTemplateId: 999,
-                    versionedTemplateName: 'Test Template',
-                    versionedTemplateBestPractice: false,
-                    customizationStatus: null,
-                    versionedTemplateLastModified: '2023-12-01T00:00:00Z',
-                  },
-                ],
-                nextCursor: null,
-                totalCount: 1,
-              },
-            },
-          },
-        },
-        {
-          request: {
-            query: AddTemplateCustomizationDocument,
-            variables: {
-              input: {
-                versionedTemplateId: 999,
-                status: TemplateCustomizationStatus.Draft,
-              }
+    it('should show an error when the mutation returns no id', async () => {
+      renderPage([
+        templatesQueryMock([notCustomized]),
+        addCustomizationMock(999, addedCustomization(null, 999)),
+      ]);
 
-            }
-          },
-          result: {
-            data: {
-              addTemplateCustomization: {
-                id: null, // No ID returned
-                errors: {
-                  collaboratorIds: null,
-                  description: null,
-                  general: null,
-                  languageId: null,
-                  latestPublishVersion: null,
-                  latestPublishVisibility: null,
-                  name: null,
-                  ownerId: null,
-                  sectionIds: null,
-                  sourceTemplateId: null,
-                  __typename: "TemplateErrors"
-                },
-                isDirty: false,
-                currentVersionedTemplateId: null,
-                affiliationId: null,
-                status: "DRAFT",
-                migrationStatus: null,
-                latestPublishedDate: null,
-                __typename: "TemplateCustomization"
-              }
-            }
-          }
-        }
-      ];
+      await pressCustomize();
 
-      renderPage(noIdMocks);
-
-      await screen.findAllByTestId('template-list-item');
-
-      const updateButton = screen.getAllByLabelText("links.update Test Template");
-
-      await act(async () => {
-        fireEvent.click(updateButton[1]);
-      });
-
-      // Should display error message
-      await waitFor(() => {
-        expect(screen.getByText('messaging.somethingWentWrong')).toBeInTheDocument();
-      });
-
-      // Should NOT redirect
+      expect(await screen.findByText('messaging.somethingWentWrong')).toBeInTheDocument();
       expect(mockPush).not.toHaveBeenCalled();
     });
 
-    it('should handle mutation error with catch block', async () => {
-      const mutationErrorMocks = [
-        {
-          request: {
-            query: CustomizableTemplatesDocument,
-            variables: {
-              paginationOptions: {
-                type: "CURSOR",
-                limit: 5,
-              },
-            },
-          },
-          result: {
-            data: {
-              customizableTemplates: {
-                items: [
-                  {
-                    __typename: 'CustomizableTemplateSearchResult',
-                    customizationId: null,
-                    customizationIsDirty: false,
-                    customizationLastCustomized: null,
-                    customizationLastCustomizedById: null,
-                    customizationLastCustomizedByName: null,
-                    customizationMigrationStatus: null,
-                    versionedTemplateDescription: 'Test Template',
-                    versionedTemplateAffiliationId: "https://ror.org/test",
-                    versionedTemplateAffiliationName: 'Test Funder',
-                    versionedTemplateId: 999,
-                    versionedTemplateName: 'Test Template',
-                    versionedTemplateBestPractice: false,
-                    customizationStatus: null,
-                    versionedTemplateLastModified: '2023-12-01T00:00:00Z',
-                  },
-                ],
-                nextCursor: null,
-                totalCount: 1,
-              },
-            },
-          },
-        },
-        {
-          request: {
-            query: AddTemplateCustomizationDocument,
-            variables: {
-              input: {
-                versionedTemplateId: 999,
-                status: TemplateCustomizationStatus.Draft,
-              }
-            }
-          },
-          error: new Error('Network error during mutation'),
-        }
-      ];
+    it('should show an error when the mutation fails', async () => {
+      renderPage([
+        templatesQueryMock([notCustomized]),
+        addCustomizationErrorMock(999),
+      ]);
 
-      renderPage(mutationErrorMocks);
+      await pressCustomize();
 
-      await screen.findAllByTestId('template-list-item');
-
-      const updateButton = screen.getAllByLabelText("links.update Test Template");
-
-      await act(async () => {
-        fireEvent.click(updateButton[1]);
-      });
-
-      // Should display error message
-      await waitFor(() => {
-        expect(screen.getByText('messaging.somethingWentWrong')).toBeInTheDocument();
-      }, { timeout: 3000 });
-
-      // Should NOT redirect
+      expect(await screen.findByText('messaging.somethingWentWrong')).toBeInTheDocument();
       expect(mockPush).not.toHaveBeenCalled();
     });
-  });
 
-  describe('Loading state', () => {
-    let mockPush: jest.Mock;
-    let mockToastAdd: jest.Mock;
+    it('should show the loading state while creating the customization', async () => {
+      renderPage([
+        templatesQueryMock([notCustomized]),
+        addCustomizationMock(999, addedCustomization(19, 999), { delay: 100 }),
+      ]);
 
-    beforeEach(() => {
-      mockPush = jest.fn();
-      mockToastAdd = jest.fn();
+      await pressCustomize();
 
-      (useRouter as jest.Mock).mockReturnValue({
-        push: mockPush,
-      });
-
-      (useToast as jest.Mock).mockReturnValue({
-        add: mockToastAdd,
+      expect(await screen.findByTestId('loading-component')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(mockPush).toHaveBeenCalledWith('/template/customizations/19');
       });
     });
 
-    it('should show loading component during mutation then hide after completion', async () => {
-      const loadingMocks = [
-        {
-          request: {
-            query: CustomizableTemplatesDocument,
-            variables: {
-              paginationOptions: {
-                type: "CURSOR",
-                limit: 5,
-              },
-            },
-          },
-          result: {
-            data: {
-              customizableTemplates: {
-                items: [
-                  {
-                    __typename: 'CustomizableTemplateSearchResult',
-                    customizationId: null,
-                    customizationIsDirty: false,
-                    customizationLastCustomized: null,
-                    customizationLastCustomizedById: null,
-                    customizationLastCustomizedByName: null,
-                    customizationMigrationStatus: null,
-                    versionedTemplateDescription: 'Test Template',
-                    versionedTemplateAffiliationId: "https://ror.org/test",
-                    versionedTemplateAffiliationName: 'Test Funder',
-                    versionedTemplateId: 999,
-                    versionedTemplateName: 'Test Template',
-                    versionedTemplateBestPractice: false,
-                    customizationStatus: null,
-                    versionedTemplateLastModified: '2023-12-01T00:00:00Z',
-                  },
-                ],
-                nextCursor: null,
-                totalCount: 1,
-              },
-            },
-          },
-        },
-        {
-          request: {
-            query: AddTemplateCustomizationDocument,
-            variables: {
-              input: {
-                versionedTemplateId: 999,
-                status: TemplateCustomizationStatus.Draft,
-              }
-            }
-          },
-          delay: 100, // Small delay to ensure we can capture loading state
-          result: {
-            data: {
-              addTemplateCustomization: {
-                customizationId: 19,
-                errors: {
-                  general: null,
-                  __typename: "TemplateErrors"
-                },
-                customizationIsDirty: false,
-                customizationMigrationStatus: "OK",
-                customizationStatus: "DRAFT",
-                versionedTemplateAffiliationId: "https://ror.org/test",
-                versionedTemplateId: 945,
-                __typename: "TemplateCustomization"
-              }
-            }
-          }
-        }
-      ];
+    it('should hide the loading state and keep the list after an error', async () => {
+      renderPage([
+        templatesQueryMock([notCustomized]),
+        addCustomizationErrorMock(999, { delay: 100 }),
+      ]);
 
-      renderPage(loadingMocks);
+      await pressCustomize();
 
-      await screen.findAllByTestId('template-list-item');
-
-      const customizeButton = screen.getAllByLabelText("links.update Test Template");
-
-      // Click the button to trigger mutation
-      await act(async () => {
-        fireEvent.click(customizeButton[1]);
-      });
-
-
-      // Loading component should appear
-      await waitFor(() => {
-        expect(screen.getByTestId('loading-component')).toBeInTheDocument();
-      });
-
-      // Verify the redirect happened (mutation succeeded)
-      await waitFor(() => {
-        expect(mockPush).toHaveBeenCalledWith('/template/customizations/19'); // ← Fixed path
-      });
-
-    });
-
-    it('should hide loading component after error', async () => {
-      const errorLoadingMocks = [
-        {
-          request: {
-            query: CustomizableTemplatesDocument,
-            variables: {
-              paginationOptions: {
-                type: "CURSOR",
-                limit: 5,
-              },
-            },
-          },
-          result: {
-            data: {
-              customizableTemplates: {
-                items: [
-                  {
-                    __typename: 'CustomizableTemplateSearchResult',
-                    customizationId: null,
-                    customizationIsDirty: false,
-                    customizationLastCustomized: null,
-                    customizationLastCustomizedById: null,
-                    customizationLastCustomizedByName: null,
-                    customizationMigrationStatus: null,
-                    versionedTemplateDescription: 'Test Template',
-                    versionedTemplateAffiliationId: "https://ror.org/test",
-                    versionedTemplateAffiliationName: 'Test Funder',
-                    versionedTemplateId: 999,
-                    versionedTemplateName: 'Test Template',
-                    versionedTemplateBestPractice: false,
-                    customizationStatus: null,
-                    versionedTemplateLastModified: '2023-12-01T00:00:00Z',
-                  },
-                ],
-                nextCursor: null,
-                totalCount: 1,
-              },
-            },
-          },
-        },
-        {
-          request: {
-            query: AddTemplateCustomizationDocument,
-            variables: {
-              input: {
-                versionedTemplateId: 999,
-                status: TemplateCustomizationStatus.Draft,
-              }
-            }
-          },
-          delay: 100,
-          error: new Error('Network error'),
-        }
-      ];
-
-      renderPage(errorLoadingMocks);
-
-      await screen.findAllByTestId('template-list-item');
-
-      // Initially, loading should not be visible
+      expect(await screen.findByTestId('loading-component')).toBeInTheDocument();
+      expect(await screen.findByText('messaging.somethingWentWrong')).toBeInTheDocument();
       expect(screen.queryByTestId('loading-component')).not.toBeInTheDocument();
-
-      const customizeButton = screen.getAllByLabelText("links.update Test Template");
-
-      // Click the button to trigger mutation
-      await act(async () => {
-        fireEvent.click(customizeButton[1]);
-      });
-
-      // Loading component should appear
-      await waitFor(() => {
-        expect(screen.getByTestId('loading-component')).toBeInTheDocument();
-      });
-
-      // Loading should disappear
-      await waitFor(() => {
-        expect(screen.getByText('messaging.somethingWentWrong')).toBeInTheDocument();
-      });
-
-      await waitFor(() => {
-        expect(screen.queryByTestId('loading-component')).not.toBeInTheDocument();
-      });
+      expect(screen.getAllByTestId('template-list-item')).toHaveLength(1);
     });
   });
 });
-
