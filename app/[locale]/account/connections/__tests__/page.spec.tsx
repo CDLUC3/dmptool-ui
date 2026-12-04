@@ -1,6 +1,7 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ConnectionsPage from '../page';
+import { refreshAuthTokens } from '@/utils/authHelper';
 
 const mockToastAdd = jest.fn();
 const mockUseQuery = jest.fn();
@@ -9,7 +10,13 @@ const mockDisconnectFromSso = jest.fn();
 const mockRefetch = jest.fn();
 const mockLogECS = jest.fn();
 const mockRoutePath = jest.fn(() => '/account/connections');
+const mockFetch = jest.fn();
+const mockGetCsrfToken = jest.fn();
+const mockFormatDateTime = jest.fn((date: Date, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(date)
+);
 const OriginalUrlSearchParams = global.URLSearchParams;
+const originalFetch = global.fetch;
 let mockSearchParams = new URLSearchParams();
 
 jest.mock('@apollo/client/react', () => ({
@@ -19,6 +26,14 @@ jest.mock('@apollo/client/react', () => ({
 
 jest.mock('@/context/ToastContext', () => ({
   useToast: () => ({ add: mockToastAdd }),
+}));
+
+jest.mock('@/context/CsrfContext', () => ({
+  useCsrf: () => ({ getCsrfToken: mockGetCsrfToken }),
+}));
+
+jest.mock('@/utils/authHelper', () => ({
+  refreshAuthTokens: jest.fn(),
 }));
 
 jest.mock('@/i18n/routing', () => ({
@@ -60,7 +75,7 @@ jest.mock('@/components/Loading', () => ({
   default: ({ message }: { message: string }) => <div data-testid="loading">{message}</div>,
 }));
 
-jest.mock('@/utils/index', () => ({
+jest.mock('@/utils/routes', () => ({
   routePath: (...args: unknown[]) => mockRoutePath.apply(null, args),
 }));
 
@@ -72,22 +87,36 @@ jest.mock('../../../../../utils/clientLogger', () => ({
 jest.mock('next-intl', () => {
   const t = (key: string) => key;
   t.markup = (key: string, values: { link: (chunks: string) => string }) => values.link(key);
-  return { useTranslations: () => t };
+  return {
+    useTranslations: () => t,
+    useFormatter: () => ({ dateTime: mockFormatDateTime }),
+  };
 });
 
 jest.mock('next/navigation', () => ({
   useSearchParams: () => mockSearchParams,
 }));
 
-const renderPage = () => render(<ConnectionsPage />);
+const renderPage = async () => {
+  await act(async () => {
+    render(<ConnectionsPage />);
+  });
+};
 
 describe('ConnectionsPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(refreshAuthTokens).mockReset();
+    mockGetCsrfToken.mockReset().mockResolvedValue('csrf-token');
     global.URLSearchParams = OriginalUrlSearchParams;
+    mockFetch.mockReset().mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true, grants: [] }),
+    });
+    global.fetch = mockFetch;
     mockSearchParams = new URLSearchParams();
     mockUseQuery.mockReturnValue({
-      data: { me: { email: 'person@example.edu', ssoEntityId: 'entity-id', hasSSO: false } },
+      data: { me: { id: 'user-1', email: 'person@example.edu', ssoEntityId: 'entity-id', hasSSO: false } },
       loading: false,
       refetch: mockRefetch,
     });
@@ -96,25 +125,103 @@ describe('ConnectionsPage', () => {
 
   afterEach(() => {
     global.URLSearchParams = OriginalUrlSearchParams;
+    global.fetch = originalFetch;
   });
 
-  it('renders only the ORCID connection when SSO is not enabled', () => {
+  it('renders only the ORCID connection when SSO is not enabled', async () => {
     mockUseQuery.mockReturnValue({
       data: { me: { email: 'person@example.edu', ssoEntityId: null, hasSSO: false } },
       loading: false,
       refetch: mockRefetch,
     });
 
-    renderPage();
+    await renderPage();
 
     expect(screen.getByTestId('orcid-connection')).toBeInTheDocument();
     expect(screen.queryByTestId('sso-connection')).not.toBeInTheDocument();
   });
 
+  it('does not request OAuth grants until the user has an id', async () => {
+    mockUseQuery.mockReturnValue({
+      data: { me: { email: 'person@example.edu', ssoEntityId: null, hasSSO: false } },
+      loading: false,
+      refetch: mockRefetch,
+    });
+
+    await renderPage();
+
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('formats the creation date of an OAuth grant', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        success: true,
+        grants: [{ id: 'grant-1', clientName: 'Example', claims: ['read'], created: '2024-01-15T00:00:00Z' }],
+      }),
+    });
+
+    await renderPage();
+
+    expect(screen.getByTestId('oauth-connection')).toHaveTextContent('grant-1');
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/oauth-grants/user-1`,
+      expect.objectContaining({ method: 'GET', credentials: 'include' }),
+    );
+    expect(mockFormatDateTime).toHaveBeenCalledWith(new Date('2024-01-15T00:00:00Z'), {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  });
+
+  it('refreshes and retries an unauthorized grant lookup', async () => {
+    const refreshResponse: Response = Object.assign(Object.create(null), { ok: true });
+    jest.mocked(refreshAuthTokens).mockResolvedValue({ response: refreshResponse, message: {} });
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 401 }).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        success: true,
+        grants: [{ id: 'grant-1', clientName: 'Example', claims: [], created: '2024-01-15T00:00:00Z' }],
+      }),
+    });
+
+    await renderPage();
+
+    expect(screen.getByTestId('oauth-connection')).toHaveTextContent('grant-1');
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(refreshAuthTokens).toHaveBeenCalledTimes(1);
+  });
+
+  it('refreshes and retries an unauthorized grant disconnect', async () => {
+    const refreshResponse: Response = Object.assign(Object.create(null), { ok: true });
+    jest.mocked(refreshAuthTokens).mockResolvedValue({ response: refreshResponse, message: {} });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        success: true,
+        grants: [{ id: 'grant-1', clientName: 'Example', claims: [], created: '2024-01-15T00:00:00Z' }],
+      }),
+    });
+    await renderPage();
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 401 }).mockResolvedValueOnce({ ok: true, status: 204 });
+
+    fireEvent.click(screen.getByRole('button', { name: 'oauth-disconnect' }));
+
+    await waitFor(() => expect(mockToastAdd).toHaveBeenCalledWith(
+      'oauthGrants.grantDisconnectSuccess', { type: 'success', timeout: 3000 },
+    ));
+    expect(refreshAuthTokens).toHaveBeenCalledTimes(1);
+    expect(mockFetch.mock.calls[1][1].method).toBe('DELETE');
+    expect(mockFetch.mock.calls[2]).toEqual(mockFetch.mock.calls[1]);
+    expect(mockGetCsrfToken).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
     ['the user query is loading', { queryLoading: true, disconnectLoading: false }],
     ['the disconnect mutation is loading', { queryLoading: false, disconnectLoading: true }],
-  ])('renders loading while $s', (_description, { queryLoading, disconnectLoading }) => {
+  ])('renders loading while $s', async (_description, { queryLoading, disconnectLoading }) => {
     mockUseQuery.mockReturnValue({
       data: undefined,
       loading: queryLoading,
@@ -122,13 +229,13 @@ describe('ConnectionsPage', () => {
     });
     mockUseMutation.mockReturnValue([mockDisconnectFromSso, { loading: disconnectLoading }]);
 
-    renderPage();
+    await renderPage();
 
     expect(screen.getByTestId('loading')).toHaveTextContent('loading');
   });
 
   it('connects and disconnects ORCID with success notifications', async () => {
-    renderPage();
+    await renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: 'orcid-connect' }));
     expect(await screen.findByRole('button', { name: 'orcid-disconnect' })).toBeInTheDocument();
@@ -148,7 +255,7 @@ describe('ConnectionsPage', () => {
       refetch: mockRefetch,
     });
 
-    renderPage();
+    await renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'sso-connect' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('ssoConnectionConnected.ssoNotEnabled');
@@ -159,7 +266,7 @@ describe('ConnectionsPage', () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation();
     process.env.NEXT_PUBLIC_AUTH_ENDPOINT = 'https://auth.example.edu';
 
-    renderPage();
+    await renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'sso-connect' }));
 
     await waitFor(() => {
@@ -174,7 +281,7 @@ describe('ConnectionsPage', () => {
       throw new Error('URL construction failed');
     }) as unknown as typeof URLSearchParams;
 
-    renderPage();
+    await renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'sso-connect' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('ssoConnectionConnected.ssoConnectError');
@@ -198,7 +305,7 @@ describe('ConnectionsPage', () => {
     });
     mockDisconnectFromSso.mockResolvedValue(response);
 
-    renderPage();
+    await renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'sso-disconnect' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(errorMessage);
@@ -212,7 +319,7 @@ describe('ConnectionsPage', () => {
     });
     mockDisconnectFromSso.mockResolvedValue({ data: { disconnectSSO: { errors: null } } });
 
-    renderPage();
+    await renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'sso-disconnect' }));
 
     await waitFor(() => expect(mockRefetch).toHaveBeenCalled());
@@ -230,7 +337,7 @@ describe('ConnectionsPage', () => {
     });
     mockDisconnectFromSso.mockRejectedValue(new Error('Disconnect failed'));
 
-    renderPage();
+    await renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'sso-disconnect' }));
 
     await waitFor(() => {
@@ -242,11 +349,11 @@ describe('ConnectionsPage', () => {
     });
   });
 
-  it('notifies the user of a completed SSO connection and removes the callback parameter', () => {
+  it('notifies the user of a completed SSO connection and removes the callback parameter', async () => {
     mockSearchParams = new URLSearchParams('linked=true&source=sso');
     const replaceState = jest.spyOn(window.history, 'replaceState');
 
-    renderPage();
+    await renderPage();
 
     expect(mockToastAdd).toHaveBeenCalledWith('ssoConnection.connectSuccess', {
       type: 'success',

@@ -62,7 +62,7 @@
     "subMenuNotifications": "Notifications",
     "subMenuEditProfile": "Edit profile",
     "subMenu3rdParty": "3rd party apps",
-    "subMenuDevTools": "Developer tools",
+    "subMenuDevTools": "API keys",
     "subMenuEnglish": "English (US)",
     "subMenuPortuguese": "Português (Brasil)",
     "btnLogout": "Logout",
@@ -104,6 +104,14 @@
     "helpText": "Search for your institution",
     "otherLabel": "Other institution",
     "otherPlaceholder": "Enter other institution name"
+  },
+  "AccountLinks": {
+    "relatedLinks": "Related actions",
+    "updateProfile": "User profile",
+    "updatePassword": "Update password",
+    "updateConnections": "Manage connections",
+    "updateNotifications": "Manage notifications",
+    "updateDevTools": "Manage API keys"
   },
   "UserProfile": {
     "breadcrumbHome": "Home",
@@ -147,9 +155,6 @@
     "btnDelete": "Delete",
     "btnResendVerification": "Resend verification link",
     "btnResendingVerification": "Sending...",
-    "linkUpdatePassword": "Update password",
-    "linkUpdateConnections": "Update connections",
-    "linkManageNotifications": "Manage notifications",
     "messages": {
       "profileUpdateSuccess": "The profile form was successfully updated.",
       "emailAddressUpdateSuccess": "A verification link was sent to {email}. It will show as unconfirmed until you click the link.",
@@ -176,9 +181,6 @@
     "description": "Configure your notification preferences and email settings",
     "introText": "Choose the events that you'd like to be notified about from the list below",
     "headingRelatedActions": "Related actions",
-    "linkUpdateProfile": "Update profile",
-    "linkUpdatePassword": "Update password",
-    "linkUpdateConnections": "Update connections",
     "notificationTypes": {
       "commentAdded": "A new comment has been added to my DMP",
       "planShared": "A plan has been shared with me",
@@ -200,7 +202,7 @@
     }
   },
   "DeveloperTools": {
-    "title": "Developer tools",
+    "title": "API keys",
     "description": "Generate, manage, and rotate your API keys.",
     "helpTextResearcher": "You can use your API keys to create and manage your DMPs programmatically.",
     "helpTextAdmin": "You can use your API keys to create and manage your user's DMPs programmatically.",
@@ -255,8 +257,6 @@
     "btnChangePassword": "Change password",
     "btnChangingPassword": "Changing password...",
     "headingRelatedActions": "Related actions",
-    "linkUpdateConnections": "Update connections",
-    "linkManageNotifications": "Manage notifications",
     "messages": {
       "passwordUpdateSuccess": "Your password has been successfully updated.",
       "errors": {
@@ -285,7 +285,21 @@
       "title": "ORCID iD",
       "content": "ORCID provides a persistent identifier — an ORCID iD — that distinguishes you from other users. Learn more at <link>ORCID.org</link>.",
       "btnText": "Connect your ORCID iD",
-      "connectSuccess": "Your ORCID iD has been connected."
+      "connectSuccess": "Your ORCID iD has been connected.",
+      "connectError": "There was an error connecting your ORCID iD. Please try again later."
+    },
+    "oauthGrants": {
+      "content": "Has access to {claims} your DMPs. You can revoke access at any time.",
+      "btnText": "Revoke access",
+      "connectedBadge": "Connected",
+      "connectionText": "Connected on {connectedOn}",
+      "disconnect": "Revoke access",
+      "disconnectAria": "Revoke access to {clientName}",
+      "disconnectConfirmTitle": "Confirm revocation",
+      "disconnectConfirmMessage": "Are you sure you want to disconnect from {clientName}? This will revoke access to your DMPs for this application. You can reestablish the connection within their system at any time.",
+      "errorFetchingGrants": "There was an error fetching your connections to external partners. Please try again later.",
+      "grantDisconnectSuccess": "Successfully disconnected from {clientName}.",
+      "grantDisconnectError": "There was an error disconnecting from {clientName}. Please try again later."
     },
     "orcidConnectionConnected": {
       "connectedBadge": "Connected",
@@ -318,10 +332,7 @@
     "previewOrcidConnected": "ORCID — Connected",
     "previewSsoNotConnected": "Single Sign On — Not connected",
     "previewSsoConnected": "Single Sign On — Connected",
-    "headingRelatedActions": "Related actions",
-    "linkUpdatePassword": "Update password",
-    "linkUpdateConnections": "Update connections",
-    "linkManageNotifications": "Manage notifications"
+    "headingRelatedActions": "Related actions"
   },
   "FunderSearch": {
     "headerTitle": "Search for Funders",
@@ -850,7 +861,7 @@
             "description": "Configure your notification preferences and email settings"
           },
           "developerTools": {
-            "title": "Developer Tools",
+            "title": "API keys",
             "description": "Generate, manage, and rotate your API keys"
           }
         }

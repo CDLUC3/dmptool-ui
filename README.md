@@ -360,6 +360,8 @@ All forms submitted to the backend need to include the CSRF token in the header 
 
 The endpoint to refresh the csrf token is called when getting a 403 returned from the backend server.
 
+For authenticated requests made directly to the auth service, `authRequest` in `utils/authRequest.ts` refreshes the browser's auth cookies and retries once after a 401. Pass a callback that creates a fresh request each time; for writes, obtain a new CSRF token inside the callback and retry a rejected CSRF token once. A failed refresh returns the original 401 for the caller to handle, while other refresh errors propagate. `shouldRefresh` can exclude endpoint-specific 401 responses such as an incorrect current password. Concurrent browser refreshes share the same in-flight refresh, including those initiated by GraphQL.
+
 ## Testing
 When new components or functions are added, corresponding unit tests should ideally be added. We want to shoot for above 70% coverage. React components are tested using jest and React Testing Library.
 
@@ -480,7 +482,7 @@ When you add or update GraphQL files in the `graphql` directory (or when the bac
 - `gql.ts`: Exports the `gql` tag for defining GraphQL operations, which is used to write queries and mutations in a type-safe way.
 - `graphql.ts`: Contains all generated document nodes (typed GraphQL documents) for queries, mutations, and fragments. These are used with Apollo Client hooks and methods.
 - `fragment-masking.ts`: Provides utilities for fragment masking, which helps ensure that only the fields selected in a fragment are accessible in your code. This improves type safety when working with GraphQL fragments.
-- `index.ts`: Re-exports the main generated modules for convenience, so you can import from a single entry point.
+- `index.tsx`: Re-exports the main generated modules for convenience, so you can import from a single entry point.
 
 This app is currently using only the `graphql.ts` generated file by using the GraphQL Documents generated, wrapping them in `useQuery` and `useMutation` hooks from Apollo v4.
 
