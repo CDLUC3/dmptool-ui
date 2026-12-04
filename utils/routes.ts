@@ -49,6 +49,13 @@ const routes = {
   "app.contact": "/contact",
   "app.funderRequirements": "/funder-requirements",
   "app.publicPlans": "/public-plans",
+  "app.about": "/about",
+  "app.membership": "/membership",
+  "app.faq": "/faq",
+  "app.editorialBoard": "/editorial-board",
+  "app.logos": "/logos",
+  "app.help": "/help",
+  "app.terms": "/terms",
 
   // DMP Landing page route
   "dmp.landing": "/dmps/:slug",
