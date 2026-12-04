@@ -1,0 +1,93 @@
+.tabs {
+  :global(.react-aria-TabList) {
+    flex-wrap: wrap;
+  }
+
+  :global(.react-aria-Tab) {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-base);
+    color: var(--slate-800);
+    border-radius: var(--border-radius-sm) var(--border-radius-sm) 0 0;
+
+    &[data-selected] {
+      background-color: var(--bg-white);
+      color: var(--text-color);
+    }
+
+    &[data-hovered]:not([data-selected]) {
+      text-decoration: underline;
+    }
+  }
+
+  :global(.react-aria-TabPanel) {
+    border-top-left-radius: 0;
+  }
+}
+
+.intro {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-small);
+  color: var(--text-color-base);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.searchInput {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+  margin-bottom: 0;
+}
+
+.statusSelect {
+  // Wide enough for the longest status, "Alterações não publicadas" in pt-BR
+  flex: 0 0 18.5rem;
+  max-width: 100%;
+  margin-bottom: 0;
+
+  :global(.react-aria-SelectValue) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.resultsCount {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--text-color-base);
+}
+
+.emptyState {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--text-color-base);
+  border: 1px solid var(--gray-100);
+  border-radius: var(--border-radius-md);
+
+  p {
+    margin: 0;
+    font-weight: var(--fw-semibold);
+    color: var(--text-color);
+  }
+
+  button {
+    margin-top: var(--space-4);
+  }
+}
+
+.loadMore {
+  margin-top: var(--space-4);
+}
+
+.organizationTemplates {
+  margin-top: var(--space-6);
+  font-size: var(--fs-small);
+}

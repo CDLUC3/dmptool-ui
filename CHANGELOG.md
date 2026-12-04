@@ -87,6 +87,7 @@
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
 ## Updated
+- Updated the Template customizations page with "Your customizations" and "All templates" tabs, search, a status filter, status badges and state-based actions (Customize, Continue draft, Update). Drafts are no longer labelled "Published" [#605]
 - Updated the access level descriptions on the project collaboration page to say only Co-Owners can edit project details, and ordered the descriptions and radio buttons (collaboration and invite pages) from most to least permissions. Moved the radio buttons closer to the collaborator's name and formatted the pending invite date for the user's locale [#608]
 - Updated the `/email/email-confirmed` and `/email/verification-failed` pages to use translations. The confirmed page now links to the profile instead of the login page, and no longer says the alias can't be used to sign in. The failed page explains why the link didn't work (`?reason=invalid`, `wrongAccount` or `claimedByOther`) [#106]
 - Redesigned the related works pages with "Your research outputs", "Confirm matches" and "Dismissed" tabs, new cards, and empty and loading states [#216]
