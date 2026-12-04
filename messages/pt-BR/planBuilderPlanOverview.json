@@ -88,6 +88,12 @@
         "requested": "Feedback solicitado",
         "completed": "Feedback recebido",
         "disabledTooltip": "Somente o proprietário principal pode solicitar feedback."
+      },
+      "collaboration": {
+        "title": "Colaboração",
+        "description": "{count, plural, =0 {Ninguém tem acesso} one {1 pessoa tem acesso} other {# pessoas têm acesso}}",
+        "manageAccess": "Gerenciar acesso",
+        "viewAccess": "Ver acesso"
       }
     },
     "publishModal": {

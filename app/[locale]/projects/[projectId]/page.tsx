@@ -27,13 +27,16 @@ import {
 
 // Components
 import PageHeader from "@/components/PageHeader";
-import { ContentContainer, LayoutWithPanel, SidebarPanel } from "@/components/Container";
+import { ContentContainer, LayoutContainer } from "@/components/Container";
 import OverviewSection from "@/components/OverviewSection";
 import PlanCard from "@/components/PlanCard";
 import Loading from "@/components/Loading";
+import CollaboratorAvatars, { toCollaboratorAvatarItems } from "@/components/CollaboratorAvatars";
+import { TransitionLink } from "@/components/Form";
 
 // Utils and other
 import { routePath } from "@/utils/routes";
+import styles from "./ProjectOverviewPage.module.scss";
 
 interface FundingInterface {
   name: string;
@@ -149,6 +152,11 @@ const ProjectOverviewPage: React.FC = () => {
     );
   }, [me?.me?.id, data?.project?.collaborators]);
 
+  const collaboratorAvatars = useMemo(
+    () => toCollaboratorAvatarItems(data?.project?.collaborators),
+    [data?.project?.collaborators]
+  );
+
   useEffect(() => {
     // When data from backend changes, set project data in state
     if (data && data.project) {
@@ -217,10 +225,27 @@ const ProjectOverviewPage: React.FC = () => {
             <Breadcrumb>{Global("breadcrumbs.projectOverview")}</Breadcrumb>
           </Breadcrumbs>
         }
-        actions={null}
+        actions={
+          <div className={styles.collaboration}>
+            <CollaboratorAvatars
+              collaborators={collaboratorAvatars}
+              href={COLLABORATION_URL}
+              summaryId="project-collaborators-summary"
+            />
+            <TransitionLink
+              href={COLLABORATION_URL}
+              className="text-link"
+              aria-describedby={collaboratorAvatars.length > 0 ? "project-collaborators-summary" : undefined}
+            >
+              {isReadOnly
+                ? ProjectOverview("status.collaboration.viewAccess")
+                : ProjectOverview("status.collaboration.link_text")}
+            </TransitionLink>
+          </div>
+        }
         className="page-project-list"
       />
-      <LayoutWithPanel>
+      <LayoutContainer>
         <ContentContainer>
           <div className="project-overview">
             <OverviewSection
@@ -428,31 +453,7 @@ const ProjectOverviewPage: React.FC = () => {
             })}
           </section>
         </ContentContainer>
-
-        <SidebarPanel>
-          <div className="side-panel status-panel-content">
-            <div className={"side-panel-content"}>
-              <div className={`panelRow mb-5`}>
-                <div>
-                  <h3>{ProjectOverview("status.collaboration.title")}</h3>
-                  <p>
-                    {ProjectOverview("status.collaboration.description", {
-                      total: project.projectMembers.length ?? 0,
-                    })}
-                  </p>
-                </div>
-                <Link
-                  className="side-panel-link"
-                  href={COLLABORATION_URL}
-                  aria-label={Global("links.request")}
-                >
-                  {isReadOnly ? Global("buttons.view") : ProjectOverview("status.collaboration.link_text")}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </SidebarPanel>
-      </LayoutWithPanel>
+      </LayoutContainer>
     </>
   );
 };

@@ -69,7 +69,8 @@
       "collaboration": {
         "title": "Collaboration",
         "description": "{total, plural, =0 {0 collaborators} one {1 collaborator} other {{total} collaborators}}",
-        "link_text": "Manage access"
+        "link_text": "Manage access",
+        "viewAccess": "View access"
       },
       "feedback": {
         "title": "Feedback",

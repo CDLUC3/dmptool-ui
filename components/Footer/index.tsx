@@ -1,7 +1,12 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
+import { routePath } from "@/utils/routes";
 import styles from "./footer.module.scss";
 
 function Footer() {
+  const t = useTranslations("Footer");
+
   return (
     <>
       <footer className={styles.footerWrapper}>
@@ -14,44 +19,44 @@ function Footer() {
                   className={styles.icon}
                   width={230}
                   height={33}
-                  alt="DMP Tool"
+                  alt={t("logoAlt")}
                 />
                 <p>
-                  <a
-                    href="#"
+                  <Link
+                    href={routePath("app.login")}
                     className={`${styles["dmpui-frontend-btn"]} ${styles["dmpui-frontend-btn-secondary"]} ${styles["with-mark"]}`}
                   >
-                    Get Started
-                  </a>
+                    {t("getStarted")}
+                  </Link>
                 </p>
               </div>
 
               <div className={styles["footer-links-quicklinks"]}>
-                <h4>Quick links</h4>
+                <h4>{t("quickLinks")}</h4>
                 <ul>
                   <li>
-                    <a href="">Funder Requirements</a>
+                    <Link href={routePath("app.funderRequirements")}>{t("funderRequirements")}</Link>
                   </li>
                   <li>
-                    <a href="">Public Plans</a>
+                    <Link href={routePath("app.publicPlans")}>{t("publicPlans")}</Link>
                   </li>
                   <li>
-                    <a href="">Help</a>
+                    <Link href={routePath("app.help")}>{t("help")}</Link>
                   </li>
                   <li>
-                    <a href="">Terms & Privacy</a>
+                    <Link href={routePath("app.terms")}>{t("termsAndPrivacy")}</Link>
                   </li>
                   <li>
-                    <a href="/contact">Contact</a>
+                    <Link href={routePath("app.contact")}>{t("contact")}</Link>
                   </li>
                   <li>
-                    <a href="">Login</a>
+                    <Link href={routePath("app.login")}>{t("login")}</Link>
                   </li>
                 </ul>
               </div>
 
               <div className={styles["footer-links-external"]}>
-                <h4>External links</h4>
+                <h4>{t("externalLinks")}</h4>
                 <ul>
                   <li>
                     <a
@@ -59,7 +64,7 @@ function Footer() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      GitHub
+                      {t("github")}
                     </a>
                   </li>
                   <li>
@@ -68,7 +73,7 @@ function Footer() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Blog
+                      {t("blog")}
                     </a>
                   </li>
                   <li>
@@ -77,7 +82,7 @@ function Footer() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Accessibility
+                      {t("accessibility")}
                     </a>
                   </li>
                 </ul>
@@ -91,7 +96,7 @@ function Footer() {
             <div className={styles["footer-disclaimers-grid"]}>
               <div className={styles["footer-disclaimers-logo"]}>
                 <Image
-                  alt="University of California, Office of the President (UCOP) logo"
+                  alt={t("ucopLogoAlt")}
                   width="104"
                   height="39"
                   src="/images/logo-cdl.png"
@@ -100,10 +105,9 @@ function Footer() {
               </div>
               <div className={styles["footer-disclaimers-text"]}>
                 <p>
-                  DMP Tool is a service of the California Digital Library, a division of the University of California
-                  Office of the President.
+                  {t("serviceOf")}
                   <br />
-                  Copyright &copy; {new Date().getFullYear()} The Regents of the University of California
+                  {t("copyright", { year: new Date().getFullYear() })}
                 </p>
               </div>
             </div>

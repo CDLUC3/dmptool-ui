@@ -35,6 +35,8 @@ export interface PlanGuidanceSource {
   shortName: string;
   locked?: boolean;
   bodyHtml: string;
+  /** An org the user added that has no guidance for this question (bodyHtml is empty). */
+  noGuidance?: boolean;
 }
 
 export interface PlanGuidanceOrgOption {

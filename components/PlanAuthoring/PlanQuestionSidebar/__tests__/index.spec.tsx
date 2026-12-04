@@ -9,6 +9,7 @@ import { GuidanceSourceType } from "@/generated/graphql";
 import PlanQuestionSidebar from "../index";
 import type { PlanGuidanceSource } from "../../model";
 import { makeComment } from "../../mocks";
+import { toPreviewGuidanceSources } from "@/components/PlanPreview/previewGuidance";
 
 expect.extend(toHaveNoViolations);
 
@@ -38,15 +39,22 @@ function source(
 
 const bestPractice = source("dmptool", GuidanceSourceType.BestPractice, "DMP Tool");
 const templateOwner = source("nsf", GuidanceSourceType.TemplateOwner, "NSF");
-const userAffiliation = source("cdl", GuidanceSourceType.UserAffiliation, "CDL");
+const customizer = source("cdl", GuidanceSourceType.TemplateCustomizer, "CDL");
 const userSelected = source("ucb", GuidanceSourceType.UserSelected, "UCB");
+const selectedWithoutGuidance: PlanGuidanceSource = {
+  ...source("yale", GuidanceSourceType.UserSelected, "Yale"),
+  label: "Yale University",
+  bodyHtml: "",
+  noGuidance: true,
+};
 
 type SidebarProps = React.ComponentProps<typeof PlanQuestionSidebar>;
 
 function renderSidebar(overrides: Partial<SidebarProps> = {}) {
   const props: SidebarProps = {
     questionTitleId: "question-title",
-    sources: [bestPractice, templateOwner, userAffiliation],
+    // In the order toPlanAuthoringModel puts them
+    sources: [templateOwner, customizer, bestPractice],
     comments: [],
     canCustomize: false,
     canComment: true,
@@ -79,25 +87,54 @@ function guidancePill(name: string) {
 
 describe("PlanQuestionSidebar", () => {
   describe("default guidance tab", () => {
-    it("selects the user's organization first", () => {
-      renderSidebar({ sources: [bestPractice, templateOwner, userAffiliation] });
-
-      expect(guidancePill("CDL")).toBeChecked();
-      expect(screen.getByRole("heading", { level: 4, name: "CDL guidance label" })).toBeInTheDocument();
-      expect(screen.getByText("CDL says hello")).toBeInTheDocument();
-    });
-
-    it("falls back to the template owner", () => {
-      renderSidebar({ sources: [bestPractice, templateOwner] });
+    it("opens on the first tab", () => {
+      renderSidebar({ sources: [templateOwner, customizer, bestPractice] });
 
       expect(guidancePill("NSF")).toBeChecked();
       expect(screen.getByRole("heading", { level: 4, name: "NSF guidance label" })).toBeInTheDocument();
+      expect(screen.getByText("NSF says hello")).toBeInTheDocument();
     });
 
-    it("falls back to the first source", () => {
+    it.each([
+      ["a customization preview", { kind: "org" as const, org: { uri: "https://ror.org/uci", displayName: "UC Irvine", displayAbbreviation: "UCI" } }],
+      ["a template preview", {
+        kind: "example" as const,
+        example: { label: "Your org", shortName: "Your org", bodyHtml: "<p>Example</p>", noTemplateGuidanceNoteHtml: "" },
+      }],
+    ])("opens %s on the template owner, as on the plan page", (_preview, researcher) => {
+      const sources = toPreviewGuidanceSources({
+        tagIds: [1],
+        guidance: {
+          bestPractice: [{ tagId: 1, guidanceText: "<p>Best practice</p>" }],
+          owner: [{ tagId: 1, guidanceText: "<p>NIH tag</p>" }],
+          org: [{ tagId: 1, guidanceText: "<p>UCI tag</p>" }],
+        },
+        owner: { uri: "https://ror.org/nih", displayName: "National Institutes of Health", displayAbbreviation: "NIH" },
+        researcher,
+      });
+
+      renderSidebar({ sources });
+
+      expect(guidancePill("NIH")).toBeChecked();
+      expect(screen.getByText("NIH tag")).toBeInTheDocument();
+    });
+
+    it("doesn't prefer the user's own org, so every viewer opens on the same tab", () => {
+      renderSidebar({ sources: [bestPractice, customizer] });
+
+      expect(guidancePill("DMP Tool")).toBeChecked();
+    });
+
+    it("opens on the first tab whatever its type", () => {
       renderSidebar({ sources: [userSelected, bestPractice] });
 
       expect(guidancePill("UCB")).toBeChecked();
+    });
+
+    it("skips a tab that has no guidance for the question", () => {
+      renderSidebar({ sources: [selectedWithoutGuidance, bestPractice] });
+
+      expect(guidancePill("DMP Tool")).toBeChecked();
     });
 
     it("points to Customize when the question has none", () => {
@@ -118,13 +155,26 @@ describe("PlanQuestionSidebar", () => {
   it.each<[GuidanceSourceType, PlanGuidanceSource]>([
     [GuidanceSourceType.BestPractice, bestPractice],
     [GuidanceSourceType.TemplateOwner, templateOwner],
-    [GuidanceSourceType.UserAffiliation, userAffiliation],
+    [GuidanceSourceType.TemplateCustomizer, customizer],
     [GuidanceSourceType.UserSelected, userSelected],
   ])("uses the resolver label for %s guidance", (_type, guidance) => {
     renderSidebar({ sources: [guidance] });
 
     expect(
       screen.getByRole("heading", { level: 4, name: guidance.label })
+    ).toBeInTheDocument();
+  });
+
+  it("explains why an added org's tab has no guidance for the question", async () => {
+    const user = userEvent.setup();
+    renderSidebar({ sources: [bestPractice, selectedWithoutGuidance] });
+
+    await user.click(guidancePill("Yale"));
+
+    expect(
+      await screen.findByText(
+        "Yale University has no guidance for this question."
+      )
     ).toBeInTheDocument();
   });
 
@@ -152,7 +202,7 @@ describe("PlanQuestionSidebar", () => {
 
       rerenderWith({
         comments: [makeComment()],
-        sources: [{ ...bestPractice }, { ...templateOwner }, { ...userAffiliation }],
+        sources: [{ ...bestPractice }, { ...templateOwner }, { ...customizer }],
       });
 
       expect(screen.getByText("First comment")).toBeInTheDocument();
@@ -165,10 +215,10 @@ describe("PlanQuestionSidebar", () => {
       const { rerenderWith } = renderSidebar();
       await user.click(guidancePill("DMP Tool"));
 
-      rerenderWith({ sources: [templateOwner, userAffiliation] });
+      rerenderWith({ sources: [templateOwner, customizer] });
 
-      expect(guidancePill("CDL")).toBeChecked();
-      expect(screen.getByText("CDL says hello")).toBeInTheDocument();
+      expect(guidancePill("NSF")).toBeChecked();
+      expect(screen.getByText("NSF says hello")).toBeInTheDocument();
     });
   });
 
@@ -233,7 +283,7 @@ describe("PlanQuestionSidebar", () => {
 
       await user.click(hide);
       expect(screen.queryByText("First comment")).not.toBeInTheDocument();
-      expect(screen.getByText("CDL says hello")).toBeInTheDocument();
+      expect(screen.getByText("NSF says hello")).toBeInTheDocument();
     });
 
     it("adds a comment and shows the updated list", async () => {

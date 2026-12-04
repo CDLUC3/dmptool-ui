@@ -1,15 +1,23 @@
+import { Fragment } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "react-aria-components";
 
 import { DmpIcon } from "@/components/Icons";
 import styles from "./customizedTemplateListItem.module.scss";
-import { CustomizedTemplatesProps } from '@/app/types';
+import { CustomizationState, CustomizedTemplatesProps } from '@/app/types';
 
 interface CustomizedTemplateListItemProps {
   item: CustomizedTemplatesProps;
   handleAddCustomization: (item: CustomizedTemplatesProps) => Promise<void>;
 }
 
+const BADGE_CLASS: Record<CustomizationState, string> = {
+  notCustomized: styles.badgeNotCustomized,
+  draft: styles.badgeDraft,
+  published: styles.badgePublished,
+  unpublishedChanges: styles.badgeUnpublishedChanges,
+  hasChanged: styles.badgeHasChanged,
+};
 
 function CustomizedTemplateListItem({
   item,
@@ -21,6 +29,35 @@ function CustomizedTemplateListItem({
   const Customizable = useTranslations('CustomizableTemplates');
   // Create unique IDs for ARIA relationships
   const headingId = `${item?.title?.toLowerCase().replace(/\s+/g, "-")}-heading`;
+
+  const actionLabel = (() => {
+    switch (item.customizationState) {
+      case 'notCustomized':
+        return Global("buttons.customize");
+      case 'draft':
+        return Customizable("actions.continueDraft");
+      default:
+        return Global("links.update");
+    }
+  })();
+  const isNotCustomized = item.customizationState === 'notCustomized';
+  const hasUnpublishedChanges = item.customizationState === 'unpublishedChanges';
+
+  // A customization with unpublished changes still has a live published version, so it shows both
+  const badges: { label: string; className: string }[] = [];
+  if (hasUnpublishedChanges) {
+    badges.push({ label: Customizable("templateStatus.published"), className: BADGE_CLASS.published });
+  }
+  if (item.customizationStatus) {
+    badges.push({
+      label: item.customizationStatus,
+      className: item.customizationState ? BADGE_CLASS[item.customizationState] : '',
+    });
+  }
+
+  const lastEdited = item.lastCustomized
+    ? Customizable("templateStatus.lastEdited", { date: item.lastCustomized })
+    : null;
 
   return (
     <div
@@ -37,10 +74,10 @@ function CustomizedTemplateListItem({
               id={headingId}
             >
               {/* A template that hasn't been customized has no customization page yet, so its title creates the
-                  customization first, like the Update action */}
+                  customization first, like the action button */}
               <Link
                 {...(item.link ? { href: item.link } : { onPress: () => handleAddCustomization(item) })}
-                aria-label={`${Global("links.update")} ${item.title}`}
+                aria-label={`${actionLabel} ${item.title}`}
                 className={styles.titleLink}
               >
                 {item.title}
@@ -52,45 +89,46 @@ function CustomizedTemplateListItem({
               className={styles.metadata}
               data-testid="template-metadata"
             >
-              {item.lastCustomizedByName && (
-                <span>
-                  {Customizable("templateStatus.lastCustomizedBy")}:{' '}{item.lastCustomizedByName}
-                </span>
-              )}
-              {item.lastCustomized && (
-                <span className={item.lastCustomizedByName ? styles.separator : ''}>
-                  {Customizable("templateStatus.lastCustomized")}:{' '}{item.lastCustomized}
-                </span>
-              )}
-              {item.customizationStatus && item.customizationStatus.length > 0 && (
+              {lastEdited && <span>{lastEdited}</span>}
+              {badges.length > 0 && (
                 <div className={styles.publishStatus}>
-                  <span className={(item.lastCustomizedByName || item.lastCustomized) ? styles.separator : ''}>
-                    {Customizable("templateStatus.customizationStatus")}:{' '}{item.customizationStatus}
+                  <span className={`${styles.badges} ${lastEdited ? styles.separator : ''}`}>
+                    <span className="hidden-accessibly">{Customizable("templateStatus.customizationStatus")}:{' '}</span>
+                    {badges.map((badge, index) => (
+                      <Fragment key={badge.label}>
+                        {index > 0 && <span className="hidden-accessibly">, </span>}
+                        <span
+                          className={`${styles.badge} ${badge.className}`}
+                          data-testid="customization-status-badge"
+                        >
+                          {badge.label}
+                        </span>
+                      </Fragment>
+                    ))}
                   </span>
-                  <span className={`${styles.unpublishedChangesIcon} ${styles.warning} icon `}>
-                    {item.customizationStatus === Customizable('templateStatus.hasChanged') ? (
+                  {item.customizationState === 'hasChanged' && (
+                    <span className={`${styles.unpublishedChangesIcon} ${styles.warning} icon `}>
                       <DmpIcon icon="warning" />
-                    ) : item.customizationStatus === Customizable('templateStatus.unPublished') ? (
-                      <DmpIcon icon="edit-square" />
-                    ) : null}
-                  </span>
+                    </span>
+                  )}
                 </div>
               )}
-              {item.templateModified && (
-                <span className={item.templateModified ? styles.separator : ''}>
-                  {Customizable("templateStatus.templateLastUpdated")}:{' '}{item.templateModified}
-                </span>
-              )}
             </div>
+
+            {item.templateModified && (
+              <p className={styles.templateModified} data-testid="template-modified">
+                {Customizable("templateStatus.templateLastUpdated", { date: item.templateModified })}
+              </p>
+            )}
           </div>
 
           <div className={styles.TemplateItemActions}>
             <Link
-              aria-label={`${Global("links.update")} ${item.title}`}
-              className="button-link button--primary"
+              aria-label={`${actionLabel} ${item.title}`}
+              className={`button-link ${isNotCustomized ? 'secondary' : 'button--primary'}`}
               onPress={() => handleAddCustomization(item)}
             >
-              {Global("links.update")}
+              {actionLabel}
             </Link>
           </div>
 

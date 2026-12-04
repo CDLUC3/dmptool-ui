@@ -35,18 +35,20 @@ describe("mockPlan through the real GraphQL data source", () => {
     expect(questions.filter((question) => question.jsonError)).toEqual([]);
   });
 
-  it("keeps a selected org with no guidance selected, without showing it on questions", async () => {
+  it("keeps a selected org with no guidance selected, showing its tab as having no guidance", async () => {
     const model = await loadModel();
     const berkeley = "https://ror.org/01an7q238";
 
     expect(model.selectedGuidanceOrgIds).toEqual(
       expect.arrayContaining([berkeley, "https://ror.org/00f54p054"])
     );
-    expect(
-      model.sections
-        .flatMap((section) => section.questions)
-        .flatMap((question) => question.guidanceSources)
-        .filter((source) => source.shortName === "UCB")
-    ).toEqual([]);
+    const berkeleyTabs = model.sections
+      .flatMap((section) => section.questions)
+      .flatMap((question) => question.guidanceSources)
+      .filter((source) => source.shortName === "UCB");
+    expect(berkeleyTabs.length).toBeGreaterThan(0);
+    berkeleyTabs.forEach((source) => {
+      expect(source).toMatchObject({ noGuidance: true, bodyHtml: "", locked: false });
+    });
   });
 });
