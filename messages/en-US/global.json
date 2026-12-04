@@ -1344,6 +1344,10 @@
       }
     }
   },
+  "CollaboratorAvatars": {
+    "summary": "People with access: {names}",
+    "more": "and {count} more"
+  },
   "PublicPlans": {
     "title": "Public Plans",
     "description": "Public plans are plans created using the DMP Tool service and shared publicly by their owners. They are not vetted for quality, completeness, or adherence to funder guidelines.",

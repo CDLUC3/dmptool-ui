@@ -1357,6 +1357,10 @@
       }
     }
   },
+  "CollaboratorAvatars": {
+    "summary": "Pessoas com acesso: {names}",
+    "more": "e mais {count}"
+  },
   "PublicPlans": {
     "title": "Planos públicos",
     "description": "Planos públicos são planos criados com o serviço DMP Tool e compartilhados publicamente por seus proprietários. Eles não são avaliados quanto à qualidade, completude ou conformidade com as diretrizes dos financiadores.",

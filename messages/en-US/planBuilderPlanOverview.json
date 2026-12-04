@@ -88,6 +88,12 @@
         "requested": "Feedback requested",
         "completed": "Feedback received",
         "disabledTooltip": "Only the primary owner can request feedback."
+      },
+      "collaboration": {
+        "title": "Collaboration",
+        "description": "{count, plural, =0 {No one has access} one {1 person has access} other {# people have access}}",
+        "manageAccess": "Manage access",
+        "viewAccess": "View access"
       }
     },
     "publishModal": {
