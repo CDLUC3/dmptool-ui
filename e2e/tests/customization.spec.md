@@ -24,9 +24,9 @@ These tests follow one template customization from start to finish. An organizat
 
 ## The admin customizes the funder template
 
-### 1. The funder template is listed as customizable, and Update starts a customization
+### 1. The funder template is listed under All templates, and Customize starts a customization
 
-The admin opens **Template customizations** (`/template/customizations`) and searches for the funder template. Its list item shows the funder organization's name and "Not customized". Neither of its "Update" links goes to a customization page yet, because there isn't one. Clicking its **Update** action creates the customization (the `AddTemplateCustomization` mutation) and opens its page.
+The admin opens **Template customizations** (`/template/customizations`), switches to the **All templates** tab and types the funder template's name in **Search**. Its list item shows the funder organization's name and "Not customized". Neither of its "Customize" links goes to a customization page yet, because there isn't one. Clicking its **Customize** action creates the customization (the `AddTemplateCustomization` mutation) and opens its page.
 
 The page is titled with the funder template's name, and shows the funder's section and its three questions. Nothing has been customized yet, so there's no **Publish customization** button.
 
@@ -42,9 +42,13 @@ The admin clicks **Add section**, enters a section name and clicks **Create sect
 
 The admin clicks **Publish customization**. Once it's published, the only action shown is **Unpublish**.
 
+### 5. The published customization is listed under Your customizations
+
+Back on **Template customizations**, the page opens on the **Your customizations** tab, because the organization now has a customization. Searching for the funder template shows it with a "Published" badge, and its "Update" links go to the customization's page.
+
 ## A researcher in the admin's organization writes a plan with it
 
-### 5. The plan has the funder's questions and the published customization
+### 6. The plan has the funder's questions and the published customization
 
 On the project's **Plan: Select a DMP template** page, the researcher searches for the funder template and selects it. The new plan says it's based on the funder template, and has:
 
@@ -63,14 +67,10 @@ The customization is applied when the plan is created, using the organization of
 - **The funder publishing a new version** of the template, which changes the customization's migration status ("Funder template has changed").
 - **Previewing, unpublishing and deleting** the customization from its page. The tests remove it through Apollo instead.
 
-## Known issues the tests work around
-
-- **Each template on the customizations list is a list item inside another list item**, so a filter on the template's heading matches both. The tests take the inner one (`.last()`).
-
 ## Things to know when changing these tests
 
-- **Each list item on the customizations page has two "Update {template}" links**, one in its heading and one in its actions. Until the template is customized, neither has an `href`: both create the customization before opening it. The tests click the action (the last one).
-- **The tests search only once, with their own steps rather than the `search()` helper.** Searching again with the same term used to show "No items found"; that's fixed, and searching once keeps the test short.
-- **The customizations page's Search button is named "Clear search"**, because it's inside a React Aria `SearchField`.
+- **Each list item on the customizations page has two links**, one in its heading and one in its actions, named after the action: "Customize {template}" until it's customized, then "Continue draft {template}" for a draft or "Update {template}" once published. Until the template is customized, neither has an `href`: both create the customization before opening it. The tests click the action (the last one).
+- **The customizations page loads every template once, when it opens.** The tests wait for that `CustomizableTemplates` response. The search and status filter work on the loaded list, so typing in **Search** sends no request.
+- **The page opens on Your customizations when the organization has any**, and on All templates when it has none. Each tab has its own Search box, so the tests look for it inside the selected tab panel.
 - **There's no Publish button until something is customized.** A new customization with no changes has no publish actions.
 - **The researcher must create the plan after the customization is published.** A plan only picks up the customization that's published when the plan is created.

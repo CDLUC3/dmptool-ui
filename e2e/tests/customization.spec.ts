@@ -100,31 +100,31 @@ async function addCustomQuestion(page: Page, section: string, text: string) {
 test.describe('the admin customizes the funder template', () => {
   test.use(asRole('admin'));
 
-  test('the funder template is listed as customizable, and Update starts a customization', async ({ page }) => {
+  test('the funder template is listed under All templates, and Customize starts a customization', async ({ page }) => {
+    const loaded = graphqlResponse(page, 'CustomizableTemplates');
     await page.goto(`/${LOCALE}/template/customizations`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await loaded;
 
-    // Search for the funder template: the list also has every other public template.
-    // Each template is a listitem inside another listitem, so take the inner one
-    const item = page.getByRole('list', { name: 'List of templates' }).getByRole('listitem')
-      .filter({ has: page.getByRole('heading', { name: funderTemplateName }) }).last();
-    const searched = graphqlResponse(page, 'CustomizableTemplates');
-    await fillWhenHydrated(page.getByRole('searchbox', { name: 'Search by keyword' }), funderTemplateName);
-    // The Search button is inside the React Aria SearchField, which names it "Clear search"
-    await clickWhenHydrated(page.getByRole('search').getByRole('button', { name: 'Clear search' }));
-    await searched;
+    // The template isn't customized yet, so it's only on the All templates tab, with every other public template.
+    // The search filters the loaded list as you type, without another request
+    await clickWhenHydrated(page.getByRole('tab', { name: /^All templates/ }));
+    const panel = page.getByRole('tabpanel');
+    await fillWhenHydrated(panel.getByRole('searchbox', { name: 'Search' }), funderTemplateName);
+    const item = panel.getByRole('list', { name: 'All customizable templates' }).getByRole('listitem')
+      .filter({ has: page.getByRole('heading', { name: funderTemplateName }) });
     await expect(item).toBeVisible();
     await expect(item).toContainText('DMP Tool API Testing Funder');
     await expect(item).toContainText('Not customized');
-    // The item has two "Update" links, in its heading and its actions. Until the template is customized, neither goes
-    // to a customization page: both create the customization first. Use the action
-    const updateLinks = item.getByRole('link', { name: `Update ${funderTemplateName}` });
-    await expect(updateLinks).toHaveCount(2);
-    for (const link of await updateLinks.all()) {
+    // The item has two "Customize" links, in its heading and its actions. Until the template is customized, neither
+    // goes to a customization page: both create the customization first. Use the action
+    const customizeLinks = item.getByRole('link', { name: `Customize ${funderTemplateName}` });
+    await expect(customizeLinks).toHaveCount(2);
+    for (const link of await customizeLinks.all()) {
       await expect(link).not.toHaveAttribute('href');
     }
     const added = graphqlResponse(page, 'AddTemplateCustomization');
-    await clickWhenHydrated(updateLinks.last());
+    await clickWhenHydrated(customizeLinks.last());
     const body = await (await added).json();
     expect(body.errors).toBeUndefined();
     expect(body.data?.addTemplateCustomization?.errors?.general ?? null).toBeNull();
@@ -180,6 +180,23 @@ test.describe('the admin customizes the funder template', () => {
     // Once published, the only action is to unpublish it
     await expect(page.getByRole('button', { name: 'Unpublish' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Publish customization' })).toBeHidden();
+  });
+
+  test('the published customization is listed under Your customizations', async ({ page }) => {
+    const loaded = graphqlResponse(page, 'CustomizableTemplates');
+    await page.goto(`/${LOCALE}/template/customizations`);
+    await loaded;
+
+    // The organization now has a customization, so the page opens on its customizations
+    await expect(page.getByRole('tab', { name: /^Your customizations/ })).toHaveAttribute('aria-selected', 'true');
+    const panel = page.getByRole('tabpanel');
+    await fillWhenHydrated(panel.getByRole('searchbox', { name: 'Search' }), funderTemplateName);
+    const item = panel.getByRole('list', { name: 'Your customizations' }).getByRole('listitem')
+      .filter({ has: page.getByRole('heading', { name: funderTemplateName }) });
+    await expect(item.getByTestId('customization-status-badge')).toHaveText('Published');
+    const updateLinks = item.getByRole('link', { name: `Update ${funderTemplateName}` });
+    await expect(updateLinks).toHaveCount(2);
+    await expect(updateLinks.first()).toHaveAttribute('href', customizationUrl());
   });
 });
 

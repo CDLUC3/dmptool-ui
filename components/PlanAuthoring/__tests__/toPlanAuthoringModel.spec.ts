@@ -180,7 +180,7 @@ describe("toPlanAuthoringModel question fields", () => {
             makeRawGuidanceSource({
               id: `customization-${UCOP}`,
               orgURI: UCOP,
-              type: GuidanceSourceType.UserAffiliation,
+              type: GuidanceSourceType.TemplateCustomizer,
               label: "University of California",
               items: [{ guidanceText: "<p>custom</p>", sampleText: "<p>Org sample</p>" }],
             }),
@@ -221,7 +221,7 @@ describe("toPlanAuthoringModel question fields", () => {
           guidanceSources: [
             makeRawGuidanceSource({
               orgURI: UCOP,
-              type: GuidanceSourceType.UserAffiliation,
+              type: GuidanceSourceType.TemplateCustomizer,
               label: "University of California",
               items: [{ guidanceText: "<p>nih</p>", sampleText: "<p>NIH sample</p>" }],
             }),
@@ -247,7 +247,7 @@ describe("toPlanAuthoringModel question fields", () => {
           guidanceSources: [
             makeRawGuidanceSource({
               orgURI: UCOP,
-              type: GuidanceSourceType.UserAffiliation,
+              type: GuidanceSourceType.TemplateCustomizer,
               label: "University of California",
               items: [{ guidanceText: "", sampleText: "<p>UC sample</p>" }],
             }),
@@ -271,7 +271,7 @@ describe("toPlanAuthoringModel question fields", () => {
           guidanceSources: [
             makeRawGuidanceSource({
               orgURI: UCOP,
-              type: GuidanceSourceType.UserAffiliation,
+              type: GuidanceSourceType.TemplateCustomizer,
               label: "University of California",
               items: [{ guidanceText: "<p>custom</p>" }],
             }),
@@ -291,6 +291,43 @@ describe("toPlanAuthoringModel question fields", () => {
     expect(labelled.requirementOrgLabel).toBe("University of California");
     expect(unlabelled.requirementHtml).toBe("<p>Org requires this</p>");
     expect(unlabelled.requirementOrgLabel).toBeUndefined();
+  });
+
+  it("doesn't label a custom question's requirements with best practice or a selected org", () => {
+    const [question] = mapQuestions(
+      [
+        makeRawQuestion({
+          questionType: "CUSTOM",
+          customQuestionId: 7,
+          requirementText: "<p>Org requires this</p>",
+          guidanceSources: [
+            makeRawGuidanceSource({
+              id: "bestPractice",
+              orgURI: "https://ror.org/dmptool",
+              type: GuidanceSourceType.BestPractice,
+              label: "DMP Tool",
+              items: [{ title: "Data Sharing", guidanceText: "<p>best practice</p>" }],
+            }),
+            makeRawGuidanceSource({
+              orgURI: "https://ror.org/yale",
+              type: GuidanceSourceType.UserSelected,
+              label: "Yale University",
+              items: [{ title: "Data Sharing", guidanceText: "<p>yale</p>" }],
+            }),
+            makeRawGuidanceSource({
+              orgURI: UCOP,
+              type: GuidanceSourceType.TemplateCustomizer,
+              label: "University of California",
+              items: [{ title: "Data Sharing", guidanceText: "<p>ucop</p>" }],
+            }),
+          ],
+        }),
+      ],
+      EMPTY_PLAN_AUTHORING_VIEWER,
+      { versionedTemplate: { name: "NIH", version: "v1", owner: { name: "National Institutes of Health", uri: "https://ror.org/nih" } } }
+    );
+
+    expect(question.requirementOrgLabel).toBe("University of California");
   });
 
   it.each([
@@ -367,7 +404,7 @@ describe("toPlanAuthoringModel guidance", () => {
       }),
       makeRawGuidanceSource({
         orgURI: UCOP,
-        type: GuidanceSourceType.UserAffiliation,
+        type: GuidanceSourceType.TemplateCustomizer,
         label: "UCOP",
         shortName: "UCOP",
         items: [{ guidanceText: "<p>tagged</p>" }],
@@ -376,7 +413,7 @@ describe("toPlanAuthoringModel guidance", () => {
       makeRawGuidanceSource({
         id: `customization-${UCOP}`,
         orgURI: UCOP,
-        type: GuidanceSourceType.UserAffiliation,
+        type: GuidanceSourceType.TemplateCustomizer,
         label: "UCOP",
         shortName: "UCOP",
         items: [{ guidanceText: "<p>custom</p>" }],
@@ -385,10 +422,19 @@ describe("toPlanAuthoringModel guidance", () => {
   });
   const plan = { versionedTemplate: { name: "NSF", version: "v1", owner: { name: "NSF", uri: NSF } } };
 
-  it("keys sources by org URI, merges customization guidance first, drops empty sources and locks always-shown orgs", () => {
+  it("keys sources by org URI, merges customization guidance first, keeps empty selected orgs, locks always-shown orgs and puts the template's orgs first", () => {
     const [mapped] = mapQuestions([question], EMPTY_PLAN_AUTHORING_VIEWER, plan);
 
     expect(mapped.guidanceSources).toEqual([
+      { id: NSF, type: "TEMPLATE_OWNER", label: "NSF", shortName: "NSF", locked: true, bodyHtml: "<p>nsf</p>" },
+      {
+        id: UCOP,
+        type: "TEMPLATE_CUSTOMIZER",
+        label: "UCOP",
+        shortName: "UCOP",
+        locked: true,
+        bodyHtml: "<p>custom</p><p>tagged</p>",
+      },
       {
         id: "bestPractice",
         type: "BEST_PRACTICE",
@@ -397,14 +443,14 @@ describe("toPlanAuthoringModel guidance", () => {
         locked: false,
         bodyHtml: "<p>a</p><p>b</p>",
       },
-      { id: NSF, type: "TEMPLATE_OWNER", label: "NSF", shortName: "NSF", locked: true, bodyHtml: "<p>nsf</p>" },
       {
-        id: UCOP,
-        type: "USER_AFFILIATION",
-        label: "UCOP",
-        shortName: "UCOP",
-        locked: true,
-        bodyHtml: "<p>custom</p><p>tagged</p>",
+        id: "https://ror.org/empty",
+        type: "USER_SELECTED",
+        label: "https://ror.org/empty",
+        shortName: "https://ror.org/empty",
+        locked: false,
+        bodyHtml: "",
+        noGuidance: true,
       },
     ]);
   });
@@ -424,7 +470,7 @@ describe("toPlanAuthoringModel guidance", () => {
             }),
             makeRawGuidanceSource({
               orgURI: UCOP,
-              type: GuidanceSourceType.UserAffiliation,
+              type: GuidanceSourceType.TemplateCustomizer,
               label: "UCOP",
               shortName: "UCOP",
               items: [{ guidanceText: "<p>own</p>" }],
@@ -438,20 +484,20 @@ describe("toPlanAuthoringModel guidance", () => {
 
     expect(mapped.guidanceSources).toEqual([
       {
+        id: UCOP,
+        type: "TEMPLATE_CUSTOMIZER",
+        label: "UCOP",
+        shortName: "UCOP",
+        locked: true,
+        bodyHtml: "<p>own</p>",
+      },
+      {
         id: "bestPractice",
         type: "BEST_PRACTICE",
         label: "DMP Tool",
         shortName: "DMP Tool",
         locked: false,
         bodyHtml: "<p>best practice</p>",
-      },
-      {
-        id: UCOP,
-        type: "USER_AFFILIATION",
-        label: "UCOP",
-        shortName: "UCOP",
-        locked: true,
-        bodyHtml: "<p>own</p>",
       },
     ]);
   });
@@ -504,6 +550,137 @@ describe("toPlanAuthoringModel guidance", () => {
     expect(mapped.guidanceSources[0].bodyHtml).toBe(
       "<p>question</p><h5>Data Collection</h5><p>tagged</p>"
     );
+  });
+
+  it("locks the customizing org's tab, with its customization first, when another org customized the template", () => {
+    const [mapped] = mapQuestions(
+      [
+        makeRawQuestion({
+          guidanceSources: [
+            makeRawGuidanceSource({
+              orgURI: UCOP,
+              type: GuidanceSourceType.TemplateCustomizer,
+              label: "UCOP",
+              shortName: "UCOP",
+              items: [{ title: "Data Sharing", guidanceText: "<p>tagged</p>" }],
+            }),
+            makeRawGuidanceSource({
+              id: `customization-${UCOP}`,
+              orgURI: UCOP,
+              type: GuidanceSourceType.TemplateCustomizer,
+              label: "UCOP",
+              shortName: "UCOP",
+              items: [{ guidanceText: "<p>custom</p>" }],
+            }),
+          ],
+        }),
+      ],
+      EMPTY_PLAN_AUTHORING_VIEWER,
+      plan
+    );
+
+    expect(mapped.guidanceSources).toEqual([
+      {
+        id: UCOP,
+        type: "TEMPLATE_CUSTOMIZER",
+        label: "UCOP",
+        shortName: "UCOP",
+        locked: true,
+        bodyHtml: "<p>custom</p><h5>Data Sharing</h5><p>tagged</p>",
+      },
+    ]);
+  });
+
+  it("locks the plan's org's tab when it isn't the user's org", () => {
+    const [mapped] = mapQuestions(
+      [
+        makeRawQuestion({
+          guidanceSources: [
+            makeRawGuidanceSource({
+              orgURI: UCOP,
+              type: GuidanceSourceType.PlanAffiliation,
+              items: [{ guidanceText: "<p>plan org</p>" }],
+            }),
+          ],
+        }),
+      ],
+      EMPTY_PLAN_AUTHORING_VIEWER,
+      plan
+    );
+
+    expect(mapped.guidanceSources.map(({ id, type, locked }) => [id, type, locked])).toEqual([
+      [UCOP, "PLAN_AFFILIATION", true],
+    ]);
+  });
+
+  it("keeps a USER_SELECTED org's tab with no guidance for the question, marked as such", () => {
+    const [mapped] = mapQuestions(
+      [
+        makeRawQuestion({
+          guidanceSources: [
+            makeRawGuidanceSource({
+              orgURI: NSF,
+              type: GuidanceSourceType.TemplateOwner,
+              label: "NSF",
+              shortName: "NSF",
+              items: [{ guidanceText: "<p>nsf</p>" }],
+            }),
+            makeRawGuidanceSource({ orgURI: "https://ror.org/yale", label: "Yale University", shortName: "Yale", items: [] }),
+          ],
+        }),
+      ],
+      EMPTY_PLAN_AUTHORING_VIEWER,
+      plan
+    );
+
+    expect(mapped.guidanceSources).toEqual([
+      { id: NSF, type: "TEMPLATE_OWNER", label: "NSF", shortName: "NSF", locked: true, bodyHtml: "<p>nsf</p>" },
+      {
+        id: "https://ror.org/yale",
+        type: "USER_SELECTED",
+        label: "Yale University",
+        shortName: "Yale",
+        locked: false,
+        bodyHtml: "",
+        noGuidance: true,
+      },
+    ]);
+  });
+
+  it("puts the tabs in the same order on every question: template orgs, best practice, then added orgs by name", () => {
+    const sources = [
+      makeRawGuidanceSource({ orgURI: "https://ror.org/yale", label: "Yale University", items: [{ guidanceText: "<p>yale</p>" }] }),
+      makeRawGuidanceSource({
+        id: "bestPractice",
+        orgURI: "https://ror.org/dmptool",
+        type: GuidanceSourceType.BestPractice,
+        items: [{ guidanceText: "<p>best practice</p>" }],
+      }),
+      makeRawGuidanceSource({ orgURI: "https://ror.org/plan-org", type: GuidanceSourceType.PlanAffiliation, label: "Plan Org", items: [{ guidanceText: "<p>plan org</p>" }] }),
+      makeRawGuidanceSource({ orgURI: "https://ror.org/nsf-selected", label: "National Science Foundation", items: [{ guidanceText: "<p>nsf</p>" }] }),
+      makeRawGuidanceSource({ orgURI: UCOP, type: GuidanceSourceType.TemplateCustomizer, label: "UCOP", items: [{ guidanceText: "<p>ucop</p>" }] }),
+      makeRawGuidanceSource({ orgURI: NSF, type: GuidanceSourceType.TemplateOwner, label: "NIH", items: [{ guidanceText: "<p>owner</p>" }] }),
+    ];
+    // A template question and a custom question get the sources in different orders from the API
+    const [templateQuestion, customQuestion] = mapQuestions(
+      [
+        makeRawQuestion({ guidanceSources: sources }),
+        makeRawQuestion({ questionType: "CUSTOM", customQuestionId: 9, guidanceSources: [...sources].reverse() }),
+      ],
+      EMPTY_PLAN_AUTHORING_VIEWER,
+      plan
+    );
+
+    const expected = [
+      NSF,
+      UCOP,
+      "https://ror.org/plan-org",
+      "bestPractice",
+      "https://ror.org/nsf-selected",
+      "https://ror.org/yale",
+    ];
+    expect(templateQuestion.guidanceSources.map(({ id }) => id)).toEqual(expected);
+    expect(customQuestion.guidanceSources.map(({ id }) => id)).toEqual(expected);
   });
 
   it("does not lock USER_SELECTED orgs", () => {

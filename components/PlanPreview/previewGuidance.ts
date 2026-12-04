@@ -1,5 +1,6 @@
 import { GuidanceSourceType } from "@/generated/graphql";
 import { guidanceBlockHtml } from "@/components/PlanAuthoring/guidanceHtml";
+import { sortGuidanceSources } from "@/components/PlanAuthoring/guidanceSourceOrder";
 import {
   BEST_PRACTICE_GUIDANCE_LABEL,
   type PlanGuidanceSource,
@@ -35,7 +36,10 @@ export interface PreviewExampleGuidance {
 
 export type PreviewResearcherGuidance =
   | { kind: "example"; example: PreviewExampleGuidance }
-  /** guidanceHtml is the org's own customization guidance, shown before its tag guidance. */
+  /**
+   * org is the org that customized the template, whose tab every viewer of a plan sees.
+   * guidanceHtml is its customization guidance, shown before its tag guidance.
+   */
   | { kind: "org"; org: PreviewOrg; guidanceHtml?: (string | null | undefined)[] }
   | { kind: "none" };
 
@@ -109,7 +113,7 @@ function orgSource(
     : [];
 }
 
-/** The guidance tabs a researcher would see on a question, in the API's order. */
+/** The guidance tabs a researcher would see on a question, in the plan page's tab order. */
 export function toPreviewGuidanceSources({
   tagIds,
   tagNames = new Map(),
@@ -156,26 +160,29 @@ export function toPreviewGuidanceSources({
         ...nonBlank(ownerGuidanceHtml),
         ...tagGuidanceHtml(guidance.owner, tagIds, tagNames),
       ]);
-      return [...bestPractice, ...merged];
+      return sortGuidanceSources([...bestPractice, ...merged]);
     }
-    const orgSources = orgSource(researcher.org, GuidanceSourceType.UserAffiliation, orgHtml);
-    return [...bestPractice, ...orgSources, ...ownerSources];
+    // This org is the one that customized the template, not the viewer's org. On a
+    // plan, its tab is TEMPLATE_CUSTOMIZER for everyone who can see the plan,
+    // collaborators from other orgs included, so it's typed and ordered the same here.
+    const orgSources = orgSource(researcher.org, GuidanceSourceType.TemplateCustomizer, orgHtml);
+    return sortGuidanceSources([...bestPractice, ...orgSources, ...ownerSources]);
   }
   if (researcher.kind === "none") {
-    return [...bestPractice, ...ownerSources];
+    return sortGuidanceSources([...bestPractice, ...ownerSources]);
   }
 
   const { label, shortName, bodyHtml, noTemplateGuidanceNoteHtml } = researcher.example;
-  return [
+  return sortGuidanceSources([
     ...bestPractice,
     ...ownerSources,
     {
       id: EXAMPLE_ORG_GUIDANCE_ID,
-      // USER_AFFILIATION would be selected by default; this keeps the template's own guidance selected.
+      // Stands in for an org the researcher adds to the plan.
       type: GuidanceSourceType.UserSelected,
       label,
       shortName,
       bodyHtml: ownerSources.length > 0 ? bodyHtml : bodyHtml + noTemplateGuidanceNoteHtml,
     },
-  ];
+  ]);
 }
