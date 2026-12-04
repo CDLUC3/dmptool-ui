@@ -1,0 +1,49 @@
+@use '@/styles/responsive.scss' as r;
+
+.intro {
+  max-width: 48rem;
+}
+
+// Element-qualified selectors outrank the StaticPage text spacing rules
+ul.members {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include r.device(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include r.device(xl) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+li.member {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.photo {
+  flex-shrink: 0;
+  width: 6rem;
+  height: 6rem;
+  object-fit: cover;
+  border-radius: 50%;
+  background-color: var(--slate-100);
+}
+
+h2.name {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-lg);
+}
+
+p.title {
+  margin: 0;
+  color: var(--text-color-base);
+}

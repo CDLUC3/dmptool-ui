@@ -1,0 +1,158 @@
+{
+  "FaqPage": {
+    "title": "FAQ",
+    "contactPrompt": "Can't find the answer you’re looking for? <contact>Contact us</contact>",
+    "tocLabel": "On this page",
+    "groups": {
+      "about": {
+        "heading": "About the DMP Tool",
+        "questions": {
+          "whatIsDmsp": {
+            "question": "What is a data management and sharing plan (DMSP)?",
+            "p1": "A data management plan is a formal document that outlines what you will do with your data during and after a research project. Most researchers collect data with some form of plan in mind, but it's often inadequately documented and incompletely thought out. Many data management issues can be handled easily or avoided entirely by planning ahead. With the right process and framework, it doesn't take too long and can pay off enormously in the long run.",
+            "p2": "In 2023, <nih>NIH issued new requirements</nih> for generating data management and sharing plans (DMSP). DMSPs and DMPs both refer to the same planning document required by funders and describe how data will be managed and shared.",
+            "p3": "Read our <generalGuidance>Data Management General Guidance</generalGuidance> for more information about data management plans."
+          },
+          "whatCanIDo": {
+            "question": "What can I do with the DMP Tool?",
+            "p1": "The DMP Tool helps researchers create data management plans (DMPs). It provides guidance from specific funders who require DMPs, but the tool can be used by anyone interested in developing generic DMPs to help facilitate their research. The tool also offers resources and services available at <publicOrgs>participating institutions</publicOrgs> to help fulfill data management requirements."
+          },
+          "cost": {
+            "question": "How much does it cost to use the DMP Tool?",
+            "p1": "The DMP Tool is FREE. Anyone can create data management plans using the DMP Tool.",
+            "p2": "A login is required to access the DMP Tool. If you are a researcher from a <publicOrgs>participating institution</publicOrgs>, you can log in as a user from your institution. If your institution does not participate, you can create your account."
+          },
+          "whoCanUse": {
+            "question": "Who can use the DMP Tool?",
+            "p1": "Anyone can create data management plans. If you are a researcher from one of the <publicOrgs>participating institutions</publicOrgs>, you can log in as a user from your institution and you will be presented with local guidance to help you complete your plan.",
+            "p2": "If your institution does not participate, you can create your own account."
+          },
+          "howToParticipate": {
+            "question": "How can my institution participate in the DMP Tool?",
+            "p1": "First, check these <publicOrgs>participating institutions</publicOrgs> to make sure your institution is not already participating. Learn more about becoming a <about>participating institution</about>.",
+            "p2": "If you are a researcher or potential user, we suggest you talk to a librarian at your institution. If you are an administrator (librarian or otherwise) and interested in joining, please <contact>contact us</contact>."
+          },
+          "benefits": {
+            "question": "What are the benefits of participating in the DMP Tool?",
+            "p1": "Participating institutions can incorporate information about their resources and services to aid researchers with data management. Participating institutions can also provide customized help and suggest answers to the questions asked by funding agencies. Users from participating institutions that have configured the tool with Shibboleth can log in with their own institutional accounts.",
+            "p2": "For more information, see <about>About participating</about>."
+          },
+          "funders": {
+            "question": "Have funders endorsed the DMP Tool?",
+            "p1": "Some funders have recommended the use of the DMP Tool, although some provide links to the tool or resources within the tool in their public access plans (e.g., NEH, DOT). For example, the <nsf>NSF Dear Colleague Letter: Effective Practices for Data</nsf> specifically recommended that researchers generate machine-readable DMPs via tools such as the DMP Tool.",
+            "p2": "The DMP Tool templates incorporate specific data management planning requirements from a range of funders including foundations and government agencies. We are in close contact with some funders as we create templates and for all funders, we monitor public notices and websites for changes."
+          },
+          "ownership": {
+            "question": "Who owns the data management plans created with the DMP Tool?",
+            "p1": "Data management plans are the intellectual property of their creators. For more copyright information, please see the <terms>DMP Tool Terms & Conditions</terms>.",
+            "p2": "You can choose to share your plan publicly, and it will appear in our library of <publicPlans>public plans</publicPlans> on the DMP Tool website. Sharing plans benefits other DMP Tool users and promotes open research."
+          },
+          "notifications": {
+            "question": "Why am I getting email notifications from the DMP Tool?",
+            "p1": "There are multiple actions that generate automatic email notifications from the DMP Tool. Users can turn these notifications on/off on the profile page. Navigate to \"Edit profile\" by clicking your name in the upper right dropdown menu, then select the \"Notification preferences\" tab, check/uncheck the appropriate boxes, and click the button to save your changes."
+          }
+        }
+      },
+      "researchers": {
+        "heading": "For Researchers",
+        "questions": {
+          "funderRequirements": {
+            "question": "Where can I read more about funder requirements for data management plans?",
+            "p1": "The <funderRequirements>Funder Requirements page</funderRequirements> provides direct links to funder guidelines, as well as sample plans if provided. You do not have to be logged into the DMP Tool to access this page."
+          },
+          "examples": {
+            "question": "Are there examples of data management plans?",
+            "p1": "The DMP Tool hosts a collection of <publicPlans>public plans</publicPlans>. The collection contains actual plans created by DMP Tool users who have opted to share their plans publicly. Please note that these plans have not been vetted for quality. DMP Tool Administrators can flag a plan as “Featured.” Featured plans are automatically displayed at the top of the page and provide a simple way to highlight exemplars.",
+            "p2": "Some funders provide sample plans on their websites; links to these plans are available on the <funderRequirements>Funder Requirements page</funderRequirements>."
+          },
+          "sampleVsPublic": {
+            "question": "What's the difference between “sample” and “public” data management plans?",
+            "p1": "The sample plans on the <funderRequirements>Funder Requirements page</funderRequirements> are created by funders and offered as guidance on their websites. The <publicPlans>Public Plans</publicPlans> are actual plans created by users of the DMP Tool (please note that these have not been vetted for quality). Both provide helpful examples for researchers creating their own data management plans."
+          },
+          "visibility": {
+            "question": "What are the visibility options for my data management plan?",
+            "p1": "There are three visibility options for each plan you create:",
+            "list": {
+              "private": "Private. Your plan will only be visible to you and any specified plan collaborators. Basic plan details (from the project details page, but not the plan content) will be available to administrators at your institution.",
+              "organization": "Organization. If your institution/organization participates in the DMP Tool, this setting allows administrators and users from your institution to see your plan.",
+              "public": "Public. Your plan will be available on the <publicPlans>Public Plans</publicPlans> page of the DMP Tool website. Choose this option to allow others to see your plan without restrictions (under a CC-Zero license)."
+            }
+          },
+          "deleteTestPlan": {
+            "question": "I created a test plan. How can I delete it (or hide it)?",
+            "p1": "Follow these steps to remove your test plan:",
+            "list": {
+              "login": "Log into the DMP Tool.",
+              "markTest": "On \"My Dashboard\" tick the box in the \"Test\" column next to the title of the appropriate plan. This action will remove the plan from the public list if the visibility was set to public (it will become test/private).",
+              "remove": "To delete the plan: select \"Remove\" from the Actions menu next to the title of the appropriate plan. You will be asked to confirm this action."
+            }
+          },
+          "retention": {
+            "question": "How long will you save my plans?",
+            "p1": "We do not plan to delete any plans created with the DMP Tool. As a plan owner, however, you can delete plans by going to “My Dashboard” and selecting “Remove” from the Actions menu next to the plan name."
+          },
+          "moveInstitution": {
+            "question": "What if I move to a new institution?",
+            "p1": "Since the DMP Tool account is tied to an email address, the information will not automatically follow a user if they change institutions. However, we can connect users to their plans from previous institutions if they contact us. Users who change institutions and assume new institutional credentials must create a new DMP Tool account."
+          },
+          "localHelp": {
+            "question": "Who can help me at my institution?",
+            "p1": "If your institution <publicOrgs>participates in the DMP Tool</publicOrgs>, you can log into the tool and click on the “Contact” link in the top banner. Your email will be sent directly to an expert on your campus who can follow up with you. If your institution does not participate in the DMP Tool, check with a librarian to see if someone on campus can help."
+          },
+          "collaborator": {
+            "question": "I have a collaborator. How can we work on the same plan?",
+            "p1": "First you must create an account in the DMP Tool and begin creating a plan. Then you can add your collaborator(s) to your plan as co-owner(s), or grant editor or read only permissions. You can do this on the “Collaborators” tab for your plan. Enter an email address in the field to \"Invite collaborators,” select the desired level of permissions, and click \"Submit\" to send an email invitation.",
+            "p2": "For more information, see the <quickStartGuide>Quick Start Guide</quickStartGuide>."
+          },
+          "requestFeedback": {
+            "question": "What happens when I “request feedback” on a plan?",
+            "p1": "The request feedback functionality of the DMP Tool is an optional feature that institutions may configure to help researchers create data management plans. Submitting a plan for feedback is within-institution only. If this feature is enabled, a button to \"Request feedback\" will be displayed on the \"Share\" tab when writing a plan. If a user clicks the \"Request feedback\" button, the DMP Tool will send an email to the plan owner and the institutional administrator contact. The institutional administrator will be granted read only permissions and be able to provide comments on the plan within the tool.",
+            "p2": "Administrators: if you are interested in enabling this functionality for users at your institution, see the \"Request feedback\" section of the <adminWiki>help for administrators</adminWiki> wiki."
+          }
+        }
+      },
+      "administrators": {
+        "heading": "For Administrators",
+        "questions": {
+          "customizing": {
+            "question": "Where can I find help customizing the DMP Tool for my institution/organization?",
+            "p1": "An extensive <adminWiki>help guide for administrators</adminWiki> located on GitHub. You will find detailed instructions for:",
+            "list": {
+              "setup": "Setting up the DMP Tool",
+              "setupItems": {
+                "shibboleth": "Enabling Shibboleth",
+                "adminPrivileges": "Granting administrator privileges",
+                "orgProfile": "Customizing your organizational profile",
+                "feedback": "Providing feedback on plans",
+                "usage": "Usage information"
+              },
+              "guidance": "Creating guidance",
+              "customizeTemplates": "Creating and customizing funder templates",
+              "createTemplates": "Creating templates",
+              "dmpIds": "Utilizing DMP IDs and Networked Data Management Plans (maDMPs)"
+            }
+          },
+          "othersTemplates": {
+            "question": "Can I see customized templates and guidance created by administrators at other organizations?",
+            "p1": "Yes! To view guidance created by others, create a new plan in the tool. On the \"Project details\" tab you will see \"Plan guidance configuration\" on the right. Click to \"See the full list\" and you can select up to 6 different organizations at a time. You will see the selected guidance when you navigate to the \"Write plan\" tab.",
+            "p2": "To view templates created by others (if available), create a new plan in the tool and choose any organization for the second step: \"Select the primary research organization.\" For the third create plan step, if you tick the box \"No funder associated with this plan\" you will be presented with any available organizational templates. If the field remains gray and no templates with organizational names appear, then the selected organization has not created any of their own templates and you will be presented with the default DMP Tool template after clicking the button to \"Create plan.\""
+          },
+          "deleteTestTemplate": {
+            "question": "I created a test template. How can I delete it?",
+            "p1": "DMP Tool administrators can delete templates. This option is only available if no plans have been created using that template. If you cannot or do not want to delete a template, you can \"Unpublish\" the template so that it will not appear to users. See our <adminWiki>help documentation</adminWiki> on how to do this."
+          },
+          "guidanceThemes": {
+            "question": "How do I create guidance? And what are themes?",
+            "p1": "The <adminWiki>help guide for administrators</adminWiki> contains detailed instructions for creating themed guidance. The basic steps include:",
+            "list": {
+              "group": "Creating a guidance group (you will already have a default guidance group for your organization; it is optional to create additional groups or subgroups, for example, for a specific department)",
+              "create": "Creating guidance by entering text, assigning one or more themes, and attaching it to a guidance group",
+              "publish": "Publishing the guidance"
+            },
+            "p2": "There are 14 themes that represent the most common topics addressed in data management plans (e.g., Data format, Metadata). Themes work like tags to associate questions and guidance. Questions within a template can be tagged with one or more themes, and guidance can be written by theme to allow organizations to apply their advice over all templates at once. This also alleviates the need to update guidance each time a new template is released."
+          }
+        }
+      }
+    }
+  }
+}
