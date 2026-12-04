@@ -156,6 +156,10 @@ describe('proxy', () => {
     '/en-US/logos',
     '/en-US/help',
     '/en-US/terms',
+    '/en-US/privacy',
+    '/en-US/public-orgs',
+    '/en-US/quick-start-guide',
+    '/en-US/general-guidance',
   ])(
     'should not redirect to /login for the public %s page',
     async (pathname) => {

@@ -1,0 +1,17 @@
+{
+  "HelpPage": {
+    "title": "Ajuda",
+    "p1": "O DMP Tool é uma aplicação gratuita e de código aberto que ajuda pesquisadores a criar planos de gerenciamento de dados. A ferramenta oferece um assistente passo a passo para criar um plano que atenda aos requisitos dos financiadores. Ela também oferece links diretos para os sites dos financiadores, textos de ajuda para responder às perguntas e recursos sobre boas práticas de gerenciamento de dados.",
+    "sectionHeading": "Recursos de ajuda",
+    "links": {
+      "helpForResearchers": "Ajuda para pesquisadores",
+      "helpForAdmins": "Ajuda para administradores do DMP Tool",
+      "dataManagementGuidance": "Orientações sobre gerenciamento de dados"
+    },
+    "linkDescriptions": {
+      "helpForResearchers": "Comece a usar o DMP Tool: quem pode usá-lo, como navegar pelo seu painel, como criar um plano e como obter ajuda da sua instituição.",
+      "helpForAdmins": "Orientações para administradores sobre como gerenciar modelos, orientações, usuários e configurações da sua organização.",
+      "dataManagementGuidance": "Boas práticas para planejar, organizar, documentar, armazenar, compartilhar e citar dados de pesquisa."
+    }
+  }
+}

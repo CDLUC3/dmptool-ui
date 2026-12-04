@@ -19,6 +19,7 @@ import { AriaRouterProvider } from '@/components/AriaRouterProvider'
 import { ApolloWrapper } from "@/lib/graphql/apollo-wrapper";
 import { AuthProvider } from "@/context/AuthContext";
 import { CsrfProvider } from "@/context/CsrfContext";
+import { cdnAssetUrl } from "@/utils/cdn";
 
 //Styles
 import '@fortawesome/fontawesome-svg-core/styles.css'
@@ -32,26 +33,28 @@ const font_sans_serif = Poppins({
   preload: false, // ← stops Next.js injecting preload hints, since preloading is adding warnings in browser, and font should be cached anyways after first page
 });
 
-export const metadata: Metadata = {
-  icons: {
-    icon: [
-      {
-        url: `https://${process.env.CDN_ENDPOINT}/assets/dmptool-logo-light.svg`,
-        type: 'image/svg+xml',// Default icon for browsers that don't support media queries
-      },
-      {
-        url: `https://${process.env.CDN_ENDPOINT}/assets/dmptool-logo-light.svg`,
-        type: 'image/svg+xml',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: `https://${process.env.CDN_ENDPOINT}/assets/dmptool-logo-dark.svg`,
-        type: 'image/svg+xml',
-        media: '(prefers-color-scheme: dark)',
-      },
-    ],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    icons: {
+      icon: [
+        {
+          url: cdnAssetUrl('dmptool-logo-light.svg'),
+          type: 'image/svg+xml',// Default icon for browsers that don't support media queries
+        },
+        {
+          url: cdnAssetUrl('dmptool-logo-light.svg'),
+          type: 'image/svg+xml',
+          media: '(prefers-color-scheme: light)',
+        },
+        {
+          url: cdnAssetUrl('dmptool-logo-dark.svg'),
+          type: 'image/svg+xml',
+          media: '(prefers-color-scheme: dark)',
+        },
+      ],
+    },
+  };
+}
 
 async function getInitialIsAuthenticated(): Promise<boolean> {
   const token = (await cookies()).get(ACCESS_TOKEN_NAME)?.value;

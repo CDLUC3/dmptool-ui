@@ -48,6 +48,12 @@ export default function NavigationPage() {
         description: "Create and customize templates for consistent data collection",
         href: "/templates",
       },
+      {
+        title: "Administrator Wiki",
+        description: "External documentation, opened in a new tab",
+        href: "https://github.com/CDLUC3/dmptool/wiki/Help-for-Administrators",
+        isExternal: true,
+      },
     ],
   };
 
@@ -187,6 +193,12 @@ const sections = [
         title: "User Management", 
         description: "Manage users and permissions",
         href: "/user-management"
+      },
+      {
+        // Links outside the DMP Tool open in a new tab with an external link icon
+        title: "Administrator Wiki",
+        href: "https://github.com/CDLUC3/dmptool/wiki/Help-for-Administrators",
+        isExternal: true
       }
     ]
   }

@@ -1,0 +1,110 @@
+.toc {
+  margin-bottom: var(--space-6);
+}
+
+// Element-qualified selectors here and below outrank the StaticPage text spacing rules
+p.tocLabel {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--fw-semibold);
+}
+
+ul.tocList {
+  margin: 0;
+}
+
+.group {
+  margin-bottom: var(--space-6);
+
+  h2 {
+    margin-bottom: var(--space-3);
+    scroll-margin-top: var(--space-4);
+  }
+}
+
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.question {
+  border-radius: var(--card-border-radius);
+  background: var(--bg-white);
+  box-shadow: var(--card-shadow);
+}
+
+h3.questionHeading {
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-base);
+}
+
+// Scoped under .question so these beat the global button and .react-aria-Button rules in
+// styles/form/_button.scss, which would otherwise give the trigger a filled pill style on hover and focus
+.question .questionTrigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-color);
+  font-size: inherit;
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-normal);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: var(--card-border-radius);
+  transition: none;
+
+  &:hover:not(:disabled),
+  &[data-hovered],
+  &[data-pressed]:not(:disabled) {
+    color: var(--text-color);
+    background: none;
+  }
+
+  &[data-hovered] .questionText {
+    text-decoration: underline;
+  }
+
+  &[data-focus-visible],
+  &:focus-visible {
+    color: var(--text-color);
+    background: none;
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.questionIcon {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.question[data-expanded] .questionIcon {
+  transform: rotate(180deg);
+}
+
+.answer {
+  padding: 0 var(--space-4);
+
+  .question[data-expanded] & {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-top: 1px solid var(--gray-100);
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+p.contactPrompt {
+  margin-top: var(--space-6);
+}
