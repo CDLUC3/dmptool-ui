@@ -92,6 +92,10 @@
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
 ## Updated
+- Updated Dockerfile.dev to exclude the `.npmrc` file because we sometimes need to use new dependencies that would otherwise violate out "no younger than 7 days" rule
+- Updated `dompurify` to 3.5.1 to fix a security vulnerability
+- Updated `papaparse` to 5.5.5 to fix a security vulnerability
+- Added override for `cross-spawn` to 7.1.0 to fix a security vulnerability and removed old overrides that were no longer needed
 - Updated the account "Connections" page to wire up the ORCID connect/disconnect functionality
 - Updated the account "Connections" page to pull OAuth grants from the Auth service and allow users to revoke them.
 - Updated the header's Admin menu: it now starts with an Admin overview item (`/admin`), and lists the same pages, in the same order and with the same labels, as the admin overview page. Removed Themes, API Clients, API Logs and the duplicate Org Details item, which aren't on that page. Added a Templates link (`/template`) to the main navigation, and renamed "Plan Dashboard" in the menu to "Plans". Templates and Admin are only shown to ADMIN and SUPERADMIN users, matching the backend's `isAdmin` check [#611]
