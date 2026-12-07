@@ -87,8 +87,8 @@
 - Added a new `button-disabled` style to shared `_button.scss` [#244]
 - Added `readOnly` and `collaborators` fields to `Project` query schema [#244]
 - Added new shared styles `popoverContent`, `popover-inverse`, and `link-disabled` [#225]
-- Added a `SaveCollaboratorAccessModal` to display to user when saving a change to a collaborator's access level [#228]
 - Added use of `TransitionLink` to some of the buttons in the Plan builder flow, so that it shows a loading transition when the user clicks on links [#225]
+- Added a `SaveCollaboratorAccessModal` to display to user when saving a change to a collaborator's access level [#228]
 - Added new `Notification` component for displaying notifications at top of page. Added new `CompleteFeedback` mutation [#191]
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
