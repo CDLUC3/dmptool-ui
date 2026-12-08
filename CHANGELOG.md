@@ -1,4 +1,5 @@
 ## Added
+- Added `.nprc` back to `Dockerfile.dev`
 - Added an updateOrcidService to add DMPs to a user's ORCID record when a plan is published
 - Added a shared auth-service request helper that refreshes expired sessions and retries account requests.
 - Added `AccountSidebarNav` component and updated account pages to use it
