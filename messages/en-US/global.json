@@ -95,7 +95,7 @@
     "github": "GitHub",
     "blog": "Blog",
     "accessibility": "Accessibility",
-    "ucopLogoAlt": "University of California, Office of the President (UCOP) logo",
+    "cdlLogoLink": "California Digital Library website",
     "serviceOf": "DMP Tool is a service of the California Digital Library, a division of the University of California Office of the President.",
     "copyright": "Copyright © {year} The Regents of the University of California"
   },
@@ -1416,36 +1416,6 @@
     }
   },
   "ComingSoon": {
-    "message": "This page is coming soon.",
-    "pages": {
-      "about": {
-        "title": "About the DMP Tool",
-        "description": "Learn what the DMP Tool is and who builds it."
-      },
-      "membership": {
-        "title": "Institutional membership",
-        "description": "Find out how your institution can join the DMP Tool."
-      },
-      "faq": {
-        "title": "Frequently asked questions",
-        "description": "Answers to common questions about the DMP Tool."
-      },
-      "editorialBoard": {
-        "title": "Editorial board",
-        "description": "Meet the people who review the funder templates and guidance in the DMP Tool."
-      },
-      "logos": {
-        "title": "DMP Tool logos",
-        "description": "Download DMP Tool logos to promote the tool at your institution."
-      },
-      "help": {
-        "title": "Help",
-        "description": "Guidance on creating and managing data management plans with the DMP Tool."
-      },
-      "terms": {
-        "title": "Terms of use and privacy policy",
-        "description": "Read the terms of use and privacy policy for the DMP Tool."
-      }
-    }
+    "message": "This page is coming soon."
   }
 }

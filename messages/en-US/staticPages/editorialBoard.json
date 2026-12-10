@@ -1,0 +1,22 @@
+{
+  "EditorialBoardPage": {
+    "title": "Editorial Board",
+    "p1": "The DMP Tool Editorial Board ensures that the tool provides current information about grant requirements and corresponding guidance. Our Board includes representation across disciplines with varied areas of expertise from a wide range of institutions committed to supporting effective research data management.",
+    "photoAlt": "Photo of {name}",
+    "members": {
+      "barnes": "Digital Curation Librarian, Wake Forest University",
+      "bhardwaj": "Librarian, St Stephen's College, University of Delhi, India",
+      "curty": "Social Sciences Data Curator, University of California, Santa Barbara",
+      "doty": "Research Data Librarian, Emory University",
+      "exner": "Research Data Librarian, Virginia Commonwealth University",
+      "gunia": "Data Services, Johns Hopkins University",
+      "hermer": "Health Sciences Liaison Librarian, Arizona State University",
+      "odonnell": "Data Services Librarian, Iowa State University",
+      "otsuji": "Data Curation Specialist Librarian University of California, San Diego",
+      "ratajeski": "Assistant Director for Data and Publishing Services; IACUC Liaison, Health Sciences Library System, University of Pittsburgh",
+      "ruhs": "Research Data Management Librarian, STEM Data Fellowship Coordinator, Florida State University Libraries",
+      "sackmann": "Science Data & Engineering Librarian, University of California, Berkeley",
+      "wham": "Research Data Librarian, STEM, Penn State University"
+    }
+  }
+}

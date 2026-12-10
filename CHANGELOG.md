@@ -1,4 +1,6 @@
 ## Added
+- Replaced the "coming soon" stubs with the following static pages: `/about`, `/membership`, `/faq`, `/editorial-board`, `/logos`, `/help` and `/terms` [#612]
+- Added the following static pages: `/privacy`, `/public-orgs`, `/quick-start-guide` and `/general-guidance` [#612]
 - Added `.nprc` back to `Dockerfile.dev`
 - Added an updateOrcidService to add DMPs to a user's ORCID record when a plan is published
 - Added a shared auth-service request helper that refreshes expired sessions and retries account requests.
@@ -93,6 +95,7 @@
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
 ## Updated
+- `CDN_ENDPOINT` can be a domain or a full URL. The site layouts build their icon URLs with `cdnAssetUrl()` in `generateMetadata()`, and a missing or invalid `CDN_ENDPOINT` logs a warning and breaks only the CDN images instead of every page [#612]
 - Updated Dockerfile.dev to exclude the `.npmrc` file because we sometimes need to use new dependencies that would otherwise violate out "no younger than 7 days" rule
 - Updated `dompurify` to 3.5.1 to fix a security vulnerability
 - Updated `papaparse` to 5.5.5 to fix a security vulnerability
@@ -246,6 +249,8 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed the footer's Get Started button always going to `/login`. Signed-in users now go to their projects and plans dashboard (`/projects`). The CDL logo in the footer now links to https://cdlib.org/ in a new tab, and its alt text names the link destination instead of describing the logo as the UCOP logo [#612]
+- Fixed `PageHeader` showing HTML entities in titles, e.g. "Terms of use &amp; Privacy policy" in the heading and browser tab. `stripHtml` escapes characters such as `&`, so the header turns them back into the characters before showing the title [#612]
 - Fixed the header's desktop and mobile menus linking to different places. Both now render from one list in `components/Header/navItems.ts` and link with `routePath()`, the mobile language menu uses `LanguageSelector` instead of Rails-style `/locale/...` links, and Sign up uses `routePath("app.signup")` [#611]
 - Fixed the mobile menu staying open over the new page after one of its links, Login or Sign up was used [#611]
 - Fixed the mobile menu's open and close buttons turning into a dark oval that hid their icon on hover and focus. They're now 48px rounded squares with a light background on hover and an outline on focus [#611]

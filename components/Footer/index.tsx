@@ -1,11 +1,17 @@
+"use client";
+
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
+import { useAuthContext } from "@/context/AuthContext";
+import ExternalLink from "@/components/ExternalLink";
 import { routePath } from "@/utils/routes";
 import styles from "./footer.module.scss";
 
 function Footer() {
   const t = useTranslations("Footer");
+  const Global = useTranslations("Global");
+  const { isAuthenticated } = useAuthContext();
 
   return (
     <>
@@ -23,7 +29,7 @@ function Footer() {
                 />
                 <p>
                   <Link
-                    href={routePath("app.login")}
+                    href={routePath(isAuthenticated ? "projects.index" : "app.login")}
                     className={`${styles["dmpui-frontend-btn"]} ${styles["dmpui-frontend-btn-secondary"]} ${styles["with-mark"]}`}
                   >
                     {t("getStarted")}
@@ -59,31 +65,13 @@ function Footer() {
                 <h4>{t("externalLinks")}</h4>
                 <ul>
                   <li>
-                    <a
-                      href="https://github.com/cdluc3/dmptool/wiki"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {t("github")}
-                    </a>
+                    <ExternalLink href="https://github.com/cdluc3/dmptool/wiki">{t("github")}</ExternalLink>
                   </li>
                   <li>
-                    <a
-                      href="https://blog.dmptool.org"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {t("blog")}
-                    </a>
+                    <ExternalLink href="https://blog.dmptool.org">{t("blog")}</ExternalLink>
                   </li>
                   <li>
-                    <a
-                      href="https://www.cdlib.org/about/accessibility.html"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {t("accessibility")}
-                    </a>
+                    <ExternalLink href="https://www.cdlib.org/about/accessibility.html">{t("accessibility")}</ExternalLink>
                   </li>
                 </ul>
               </div>
@@ -95,13 +83,20 @@ function Footer() {
           <div className={`${styles["dmpui-frontend-container"]} ${styles["dmpui-frontend"]}`}>
             <div className={styles["footer-disclaimers-grid"]}>
               <div className={styles["footer-disclaimers-logo"]}>
-                <Image
-                  alt={t("ucopLogoAlt")}
-                  width="104"
-                  height="39"
-                  src="/images/logo-cdl.png"
-                  priority /*to preload large image */
-                />
+                <a
+                  href="https://cdlib.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Image
+                    alt={t("cdlLogoLink")}
+                    width="104"
+                    height="39"
+                    src="/images/logo-cdl.png"
+                    priority /*to preload large image */
+                  />
+                  <span className="hidden-accessibly"> ({Global("opensInNewTab")})</span>
+                </a>
               </div>
               <div className={styles["footer-disclaimers-text"]}>
                 <p>

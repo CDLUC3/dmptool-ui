@@ -1,0 +1,408 @@
+{
+  "GeneralGuidancePage": {
+    "title": "Orientações gerais sobre gerenciamento de dados",
+    "contentsHeading": "Sumário",
+    "contents": {
+      "introduction": "Introdução",
+      "typesOfData": "Tipos de dados",
+      "fileFormats": "Formatos de arquivo",
+      "organizingFiles": "Organização de arquivos",
+      "metadataDataDocumentation": "Metadados: documentação dos dados",
+      "persistentIdentifiers": "Identificadores persistentes",
+      "securityAndStorage": "Segurança e armazenamento",
+      "sharingAndArchiving": "Compartilhamento e arquivamento",
+      "citingData": "Citação de dados",
+      "copyrightAndPrivacy": "Direitos autorais e privacidade"
+    },
+    "sections": {
+      "introduction": {
+        "heading": "Introdução",
+        "subheading1": "O que é um plano de gerenciamento de dados?",
+        "p1": "Um plano de gerenciamento de dados é um documento formal que descreve o que você fará com seus dados durante e após um projeto de pesquisa. A maioria dos pesquisadores coleta dados com algum tipo de plano em mente, mas ele costuma ser pouco documentado e pouco pensado. Muitos problemas de gerenciamento de dados podem ser resolvidos com facilidade ou totalmente evitados com planejamento prévio. Com o processo e a estrutura certos, isso não leva muito tempo e pode trazer grandes benefícios a longo prazo.",
+        "subheading2": "Quem exige um plano?",
+        "p2": "Em fevereiro de 2013, o Escritório de Política Científica e Tecnológica da Casa Branca (OSTP) publicou um <link1>memorando</link1> orientando as agências federais que oferecem financiamento significativo à pesquisa a desenvolver um plano para ampliar o acesso público à pesquisa. Entre outros requisitos, os planos devem:<br></br>\"Garantir que todos os pesquisadores externos que recebam subsídios e contratos federais para pesquisa científica, assim como os pesquisadores internos, desenvolvam planos de gerenciamento de dados, conforme apropriado, descrevendo como garantirão a preservação a longo prazo e o acesso aos dados científicos em formato digital resultantes de pesquisas com financiamento federal, ou explicando por que a preservação e o acesso a longo prazo não se justificam\"",
+        "p3": "A maioria dos financiamentos federais dos EUA e muitas fundações privadas exigem algum tipo de plano de gerenciamento de dados. Nos Estados Unidos, a maioria dos planos de gerenciamento de dados são documentos de 2 páginas enviados como parte do processo de proposta de financiamento.",
+        "subheading3": "Podemos ajudar",
+        "p4": "Temos trabalhado com parceiros internos e externos para tornar a elaboração de planos de gerenciamento de dados menos complicada. Ao conhecer sua pesquisa e seus dados, podemos relacionar suas necessidades específicas às boas práticas de gerenciamento de dados da sua área para elaborar um plano de gerenciamento de dados que funcione para você. Se você fizer esse trabalho no início do processo de pesquisa, será muito mais fácil seguir o plano e cumprir os requisitos das agências de financiamento e das editoras.",
+        "p5": "Recomendamos que quem solicita financiamento a agências federais dos EUA, como a NSF ou o NIH, use o DMP Tool. O DMP Tool oferece orientações para os requisitos de muitas agências federais, além de links para recursos, serviços e ajuda adicionais."
+      },
+      "typesOfData": {
+        "heading": "Tipos de dados",
+        "p1": "Projetos de pesquisa geram e coletam inúmeros tipos de dados. Para elaborar um plano de gerenciamento de dados, é útil classificar seus dados de quatro formas: por origem, formato, estabilidade e volume.",
+        "subheading1": "Qual é a origem dos dados?",
+        "p2": "Embora os dados venham de muitas origens diferentes, eles podem ser agrupados em quatro categorias principais. A(s) categoria(s) de origem dos seus dados influenciarão as escolhas que você fizer ao longo do seu plano de gerenciamento de dados.",
+        "p3": "<strong>Observacionais</strong>",
+        "list1": {
+          "i1": "Capturados em tempo real, normalmente fora do laboratório",
+          "i2": "Geralmente insubstituíveis e, portanto, os mais importantes de proteger",
+          "i3": "Exemplos: leituras de sensores, telemetria, resultados de questionários, imagens"
+        },
+        "p4": "<strong>Experimentais</strong>",
+        "list2": {
+          "i1": "Normalmente gerados em laboratório ou em condições controladas",
+          "i2": "Muitas vezes reproduzíveis, mas podem ser caros ou demorados",
+          "i3": "Exemplos: sequências genéticas, cromatogramas, leituras de campo magnético"
+        },
+        "p5": "<strong>Simulação</strong>",
+        "list3": {
+          "i1": "Gerados por máquina a partir de modelos de teste",
+          "i2": "Provavelmente reproduzíveis se o modelo e os dados de entrada forem preservados",
+          "i3": "Exemplos: modelos climáticos, modelos econômicos"
+        },
+        "p6": "<strong>Derivados / compilados</strong>",
+        "list4": {
+          "i1": "Gerados a partir de conjuntos de dados existentes",
+          "i2": "Reproduzíveis, mas podem ser muito caros e demorados",
+          "i3": "Exemplos: mineração de textos e dados, base de dados compilada, modelos 3D"
+        },
+        "subheading2": "Qual é a forma dos dados?",
+        "p7": "Os dados podem ter muitas formas, entre elas:",
+        "list5": {
+          "i1": "<strong>Texto</strong>: anotações de campo ou de laboratório, respostas de questionários",
+          "i2": "<strong>Numéricos</strong>: tabelas, contagens, medições",
+          "i3": "<strong>Audiovisuais</strong>: imagens, gravações de som, vídeo",
+          "i4": "<strong>Modelos, código de computador</strong>",
+          "i5": "<strong>Específicos da disciplina</strong>: FITS em astronomia, CIF em química",
+          "i6": "<strong>Específicos do instrumento</strong>: saídas de equipamentos"
+        },
+        "subheading3": "Quão estáveis são os dados?",
+        "p8": "Os dados também podem ser fixos ou mudar ao longo do projeto (e talvez depois do fim do projeto). Os dados mudam? Eles crescem? Os dados registrados anteriormente estão sujeitos a correção? Você precisará acompanhar versões dos dados? Em relação ao tempo, as categorias comuns de conjuntos de dados são:",
+        "list6": {
+          "i1": "<strong>Conjuntos de dados fixos</strong>: nunca mudam depois de coletados ou gerados",
+          "i2": "<strong>Conjuntos de dados crescentes</strong>: novos dados podem ser adicionados, mas os dados antigos nunca são alterados ou excluídos",
+          "i3": "<strong>Conjuntos de dados revisáveis</strong>: novos dados podem ser adicionados, e dados antigos podem ser alterados ou excluídos"
+        },
+        "p9": "A resposta a essa pergunta influencia como você organiza os dados e o nível de controle de versões que precisará adotar. Acompanhar conjuntos de dados que mudam rapidamente pode ser um desafio, por isso é essencial começar com um plano que acompanhe todo o processo de gerenciamento de dados.",
+        "subheading4": "Quantos dados o projeto vai produzir?",
+        "p10": "Por exemplo, dados de imagem normalmente exigem muito espaço de armazenamento, então você vai querer decidir se manterá todas as suas imagens (e, se não, como decidirá quais descartar) e onde dados tão volumosos podem ser guardados. Conheça a capacidade de armazenamento e de backup da organização que vai arquivar seus dados.",
+        "p11": "Para não ser pego desprevenido, estime a taxa de crescimento dos seus dados. Algumas perguntas a considerar:",
+        "list7": {
+          "i1": "Você está coletando e registrando dados manualmente?",
+          "i2": "Você está usando instrumentos de observação e computadores para coletar dados?",
+          "i3": "Sua coleta de dados é altamente iterativa?",
+          "i4": "Quantos dados você vai acumular por mês ou a cada 90 dias?",
+          "i5": "Quantos dados você prevê coletar e gerar até o fim do projeto?"
+        }
+      },
+      "fileFormats": {
+        "heading": "Formatos de arquivo",
+        "p1": "O formato de arquivo que você escolhe para seus dados é um fator importante para que outras pessoas consigam acessá-los no futuro. Pense com cuidado em qual formato de arquivo será melhor para gerenciar, compartilhar e preservar seus dados. A tecnologia muda constantemente, e é de esperar que todo hardware e software atuais fiquem obsoletos. Considere como seus dados serão lidos se o software usado para produzi-los deixar de estar disponível. Embora qualquer formato de arquivo escolhido hoje possa se tornar ilegível no futuro, alguns formatos têm mais chances de continuar legíveis do que outros.",
+        "subheading1": "Formatos com mais chances de continuar acessíveis no futuro são:",
+        "list1": {
+          "i1": "Não proprietários",
+          "i2": "Abertos, com padrões documentados",
+          "i3": "De uso comum pela comunidade científica",
+          "i4": "Com codificações de caracteres padrão (ou seja, ASCII, UTF-8)",
+          "i5": "Sem compactação (se houver espaço)"
+        },
+        "subheading2": "Exemplos de formatos preferenciais:",
+        "list2": {
+          "i1": "Imagem: JPEG, JPG-2000, PNG, TIFF",
+          "i2": "Texto: texto simples (TXT), HTML, XML, PDF/A",
+          "i3": "Áudio: AIFF, WAVE",
+          "i4": "Contêineres: TAR, GZIP, ZIP",
+          "i5": "Bases de dados: prefira XML ou CSV a formatos binários nativos"
+        },
+        "p2": "Se for necessário ou conveniente trabalhar com dados em um formato de arquivo proprietário ou não recomendado, faça isso, mas considere salvar seu trabalho em um formato mais adequado para arquivamento quando terminar.",
+        "p3": "Para mais informações sobre formatos recomendados, consulte as <link1>orientações do UK Data Service sobre formatos recomendados</link1>.",
+        "subheading3": "Dados tabulares",
+        "p4": "Os dados tabulares merecem atenção especial porque são muito comuns em todas as disciplinas, principalmente em planilhas do Excel. Se você fizer sua análise no Excel, use o comando \"Salvar como...\" para exportar seu trabalho para o formato .csv quando terminar. Suas planilhas serão mais fáceis de entender e de exportar se você seguir boas práticas ao montá-las, como:",
+        "list3": {
+          "i1": "Não coloque mais de uma tabela em uma planilha",
+          "i2": "Inclua uma linha de cabeçalho com um título compreensível para cada coluna",
+          "i3": "Crie gráficos em planilhas novas; não os insira na planilha com os dados"
+        },
+        "subheading4": "Outros riscos à acessibilidade",
+        "list4": {
+          "i1": "Dados criptografados podem ficar efetivamente perdidos se forem criptografados com uma chave que se perdeu (por exemplo, uma senha esquecida). Por isso, representações criptografadas dos dados são fortemente desaconselhadas.",
+          "i2": "Dados com impedimentos legais também podem ser considerados perdidos. O mesmo vale para dados sujeitos a direitos de acesso e arquivamento ambíguos ou desconhecidos, porque o custo de esclarecer a situação dos direitos costuma ser proibitivo. Consulte direitos e licenciamento de dados para obter orientações."
+        }
+      },
+      "organizingFiles": {
+        "heading": "Organização de arquivos",
+        "subheading1": "Convenções básicas de nomes de diretórios e arquivos",
+        "p1": "Estas são orientações gerais para ajudar a gerenciar seus arquivos de dados caso você ainda não tenha suas próprias convenções internas. Ao organizar arquivos, o diretório/pasta de nível superior deve incluir:",
+        "list1": {
+          "i1": "Título do projeto",
+          "i2": "Identificador único (há orientações sobre identificadores externos persistentes mais abaixo)",
+          "i3": "Data (aaaa ou aaaa.mm.dd)"
+        },
+        "p2": "A estrutura de subdiretórios deve ter convenções de nomes claras e documentadas. Arquivos ou diretórios separados podem ser usados, por exemplo, para cada execução de um experimento, cada versão de um conjunto de dados e/ou cada pessoa do grupo.",
+        "list2": {
+          "i1": "Reserve a extensão de 3 letras para o formato do arquivo, como .txt, .pdf ou .csv.",
+          "i2": "Identifique a atividade ou o projeto no nome do arquivo.",
+          "i3": "Identifique versões diferentes de arquivos e conjuntos de dados usando convenções de nomes de arquivos ou diretórios. Pode se tornar difícil rapidamente identificar a versão \"correta\" de um arquivo.",
+          "i4": "Registre todas as alterações em um arquivo, por menores que sejam. Descarte versões obsoletas depois de fazer backups."
+        },
+        "subheading2": "Renomeação de arquivos",
+        "p3": "Ferramentas para ajudar:",
+        "list3": {
+          "i1": "<link1>Bulk Rename Utility</link1> (Windows; gratuito)",
+          "i2": "<link1>Renamer</link1> (Mac; avaliação gratuita)",
+          "i3": "<link1>PSRenamer</link1> (Linux, Mac, Windows; gratuito)"
+        }
+      },
+      "metadataDataDocumentation": {
+        "heading": "Metadados: documentação dos dados",
+        "subheading1": "Por que documentar os dados?",
+        "p1": "Uma documentação clara e detalhada é essencial para que os dados sejam compreendidos, interpretados e usados. A documentação dos dados descreve em detalhes o conteúdo, os formatos e as relações internas dos seus dados e permitirá que outros pesquisadores encontrem, usem e citem corretamente seus dados.",
+        "p2": "Comece a documentar seus dados logo no início do projeto de pesquisa e continue durante todo o projeto. Isso tornará o processo muito mais fácil. Se você tiver que montar a documentação no fim do projeto, o processo será trabalhoso e detalhes importantes terão se perdido ou sido esquecidos. Não deixe para documentar seus dados depois!",
+        "subheading2": "O que documentar?",
+        "p3": "<strong>Documentação do projeto de pesquisa</strong>",
+        "list1": {
+          "i1": "Justificativa e contexto da coleta de dados",
+          "i2": "Métodos de coleta de dados",
+          "i3": "Estrutura e organização dos arquivos de dados",
+          "i4": "Fontes de dados usadas (consulte citação de dados)",
+          "i5": "Validação dos dados e garantia de qualidade",
+          "i6": "Transformações dos dados, dos dados tratados até a análise",
+          "i7": "Informações sobre confidencialidade e condições de acesso e uso"
+        },
+        "p4": "<strong>Documentação do conjunto de dados</strong>",
+        "list2": {
+          "i1": "Nomes e descrições das variáveis",
+          "i2": "Explicação dos códigos e esquemas de classificação usados",
+          "i3": "Algoritmos usados para transformar os dados (pode incluir código de computador)",
+          "i4": "Formato de arquivo e software (incluindo a versão) usados"
+        },
+        "subheading3": "Como você vai documentar seus dados?",
+        "p5": "A documentação dos dados costuma ser chamada de metadados – \"dados sobre dados\". Os pesquisadores podem documentar seus dados de acordo com vários padrões de metadados. Alguns padrões de metadados são feitos para documentar o conteúdo dos arquivos, outros para documentar as características técnicas dos arquivos e outros ainda para expressar relações entre arquivos dentro de um conjunto de dados. Se você quiser poder compartilhar ou publicar seus dados, o <link1>padrão de metadados DataCite</link1> é especialmente importante.",
+        "p6": "Abaixo estão alguns aspectos gerais dos seus dados que você deve documentar, seja qual for a sua disciplina. No mínimo, guarde essa documentação em um arquivo \"readme.txt\", ou equivalente, junto com os próprios dados.",
+        "p7": "Visão geral",
+        "list3": {
+          "i1": "<strong>Título</strong>: nome do conjunto de dados ou do projeto de pesquisa que o produziu",
+          "i2": "<strong>Criador</strong>: nomes e endereços das organizações ou pessoas que criaram os dados; o formato preferido para nomes de pessoas é o sobrenome primeiro (por exemplo, Smith, Jane)",
+          "i3": "<strong>Identificador</strong>: número único usado para identificar os dados, mesmo que seja apenas um número de referência interno do projeto",
+          "i4": "<strong>Data</strong>: datas importantes associadas aos dados, incluindo: datas de início e fim do projeto; data de lançamento; período coberto pelos dados; e outras datas ligadas ao ciclo de vida dos dados, como ciclo de manutenção e cronograma de atualização; o formato preferido é aaaa-mm-dd, ou aaaa.mm.dd-aaaa.mm.dd para um intervalo",
+          "i5": "<strong>Método</strong>: como os dados foram gerados, listando equipamentos e software usados (incluindo números de modelo e versão), fórmulas, algoritmos, protocolos experimentais e outras informações que se registrariam em um caderno de laboratório",
+          "i6": "<strong>Processamento</strong>: como os dados foram alterados ou processados (por exemplo, normalizados)",
+          "i7": "<strong>Fonte</strong>: citações de dados derivados de outras fontes, incluindo detalhes sobre onde os dados de origem estão guardados e como foram acessados",
+          "i8": "<strong>Financiador</strong>: organizações ou agências que financiaram a pesquisa"
+        },
+        "p8": "Descrição do conteúdo",
+        "list4": {
+          "i1": "<strong>Assunto</strong>: palavras-chave ou frases que descrevem o assunto ou o conteúdo dos dados",
+          "i2": "<strong>Local</strong>: todos os locais físicos aplicáveis",
+          "i3": "<strong>Idioma</strong>: todos os idiomas usados no conjunto de dados",
+          "i4": "<strong>Lista de variáveis</strong>: todas as variáveis nos arquivos de dados, quando aplicável",
+          "i5": "<strong>Lista de códigos</strong>: explicação dos códigos ou abreviações usados nos nomes dos arquivos ou nas variáveis dos arquivos de dados (por exemplo, \"999 indica um valor ausente nos dados\")"
+        },
+        "p9": "Descrição técnica",
+        "list5": {
+          "i1": "<strong>Inventário de arquivos</strong>: todos os arquivos associados ao projeto, incluindo extensões (por exemplo, \"NWPalaceTR.WRL\", \"stone.mov\")",
+          "i2": "<strong>Formatos de arquivo</strong>: formatos dos dados, por exemplo, FITS, SPSS, HTML, JPEG etc.",
+          "i3": "<strong>Estrutura do arquivo</strong>: organização do(s) arquivo(s) de dados e disposição das variáveis, quando aplicável",
+          "i4": "<strong>Versão</strong>: carimbo de data/hora e identificador únicos para cada versão",
+          "i5": "<strong>Checksum</strong>: valor de resumo calculado para cada arquivo que pode ser usado para detectar alterações; se um resumo recalculado for diferente do resumo armazenado, o arquivo foi alterado",
+          "i6": "<strong>Software necessário</strong>: nomes de quaisquer pacotes de software especializados necessários para criar, visualizar, analisar ou usar os dados de outra forma"
+        },
+        "p10": "Acesso",
+        "list6": {
+          "i1": "<strong>Direitos</strong>: quaisquer direitos de propriedade intelectual, direitos legais, licenças ou restrições conhecidos sobre o uso dos dados",
+          "i2": "<strong>Informações de acesso</strong>: onde e como seus dados podem ser acessados por outros pesquisadores"
+        }
+      },
+      "persistentIdentifiers": {
+        "heading": "Identificadores persistentes",
+        "p1": "Se você quiser poder compartilhar ou citar seu conjunto de dados, vai querer atribuir a ele um identificador único, público e persistente. Existem vários esquemas de identificadores públicos, mas as propriedades comuns dos bons esquemas são que eles são:",
+        "list1": {
+          "i1": "Acionáveis (é possível \"clicar\" neles em um navegador)",
+          "i2": "Únicos em toda a internet",
+          "i3": "Persistentes pelo menos durante a vida útil dos seus dados"
+        },
+        "p2": "Estes são alguns esquemas de identificadores:",
+        "list2": {
+          "i1": "<link1>ARK (Archival Resource Key)</link1> – um URL com recursos extras que permitem solicitar metadados descritivos e de arquivamento e reconhecer certos tipos de relação entre identificadores. Os ARKs são usados por instituições de memória, como bibliotecas, arquivos e museus. Eles são resolvidos em \"http://www.nt2.net\". A resolução depende de redirecionamento HTTP e pode ser gerenciada por meio de uma API ou de uma interface de usuário.",
+          "i2": "<link1>DOI (Digital Object Identifier)</link1> – um identificador que se torna acionável quando incorporado a um URL. Os DOIs são muito usados na publicação de periódicos acadêmicos. Eles são resolvidos em \"http://dx.doi.org\". A resolução depende de redirecionamento HTTP e do protocolo de identificadores Handle, e pode ser gerenciada por meio de uma API ou de uma interface de usuário.",
+          "i3": "<link1>Handle</link1> – um identificador que se torna acionável quando incorporado a um URL. Os Handles são resolvidos em \"http://www.handle.net/\". A resolução depende de redirecionamento HTTP e do protocolo Handle, e pode ser gerenciada por meio de uma API ou de uma interface de usuário.",
+          "i4": "<link1>InChI (IUPAC International Chemical Identifier)</link1> – um identificador não acionável para substâncias químicas que pode ser usado em fontes de dados impressas e eletrônicas, facilitando a ligação entre diferentes compilações de dados.",
+          "i5": "<link1>LSID (Life Sciences Identifier)</link1> – um tipo de URN que identifica recursos biologicamente significativos, incluindo nomes de espécies, conceitos, ocorrências e genes ou proteínas, ou objetos de dados que codificam informações sobre eles. Como outros URNs, ele se torna acionável quando incorporado a um URL.",
+          "i6": "<link1>NCBI (National Center for Biotechnology Information) ACCESSION</link1>",
+          "i7": "um número não acionável usado pelo NCBI.",
+          "i8": "<link1>PURL (Persistent Uniform Resource Locator)</link1> – um URL que é sempre redirecionado por um nome de host (geralmente purl.org). A resolução depende de redirecionamento HTTP e pode ser gerenciada por meio de uma API ou de uma interface de usuário.",
+          "i9": "<strong>URL (Uniform Resource Locator)</strong> – o \"endereço\" típico de um conteúdo na web. É um tipo de URI (Uniform Resource Identifier) que começa com \"http://\" e consiste em uma sequência de caracteres usada para identificar ou nomear um recurso na internet. Essa identificação permite interagir com representações do recurso por meio de uma rede, normalmente a World Wide Web, usando o protocolo HTTP. Um redirecionamento de URL bem gerenciado pode tornar os URLs tão persistentes quanto qualquer identificador. A resolução depende de redirecionamento HTTP e pode ser gerenciada por meio de uma API ou de uma interface de usuário.",
+          "i10": "<strong>URN (Uniform Resource Name)</strong> – um identificador que se torna acionável quando incorporado a um URL. A resolução depende de redirecionamento HTTP e do protocolo DDDS, e pode ser gerenciada por meio de uma API ou de uma interface de usuário. Um plug-in de navegador pode evitar que você precise digitar um nome de host antes dele."
+        }
+      },
+      "securityAndStorage": {
+        "heading": "Segurança e armazenamento",
+        "subheading1": "Segurança dos dados",
+        "p1": "Segurança dos dados é a proteção dos dados contra acesso, uso, alteração, divulgação e destruição não autorizados. Garanta que seus dados estejam seguros em relação a:",
+        "list1": {
+          "i1": "Segurança de rede",
+          "i1Items": {
+            "i1": "Mantenha dados confidenciais fora da internet",
+            "i2": "Em casos extremos, coloque materiais sensíveis em computadores que não estejam conectados à internet"
+          },
+          "i2": "Segurança física",
+          "i2Items": {
+            "i1": "Restrinja o acesso a prédios e salas onde ficam computadores ou mídias",
+            "i2": "Só permita que pessoas de confiança resolvam problemas nos computadores"
+          },
+          "i3": "Sistemas e arquivos de computador",
+          "i3Items": {
+            "i1": "Mantenha a proteção antivírus atualizada",
+            "i2": "Não envie dados confidenciais por e-mail ou FTP (ou, se for necessário, use criptografia)",
+            "i3": "Defina senhas em arquivos e computadores",
+            "i4": "Desconfie de telefonemas e e-mails que afirmam ser do departamento de TI da sua instituição"
+          }
+        },
+        "subheading2": "Criptografia e compactação",
+        "p2": "Dados não criptografados serão lidos com mais facilidade por você e por outras pessoas no futuro, mas talvez seja necessário criptografar dados sensíveis.",
+        "list2": {
+          "i1": "Use ferramentas de criptografia amplamente adotadas (por exemplo, PGP)",
+          "i2": "Não dependa apenas da criptografia de terceiros",
+          "i3": "Guarde senhas e chaves em papel (2 cópias)"
+        },
+        "p3": "Dados sem compactação também serão mais fáceis de ler no futuro, mas talvez seja necessário compactar arquivos para economizar espaço em disco.",
+        "list3": {
+          "i1": "Use uma ferramenta de compactação amplamente adotada (por exemplo, ZIP, GZIP, TAR)",
+          "i2": "Limite a compactação à 3ª cópia de backup"
+        },
+        "subheading3": "Backups e armazenamento",
+        "p4": "Fazer backups regulares é parte essencial do gerenciamento de dados. Você pode fazer backup dos dados no seu computador pessoal, em discos rígidos externos ou em servidores do departamento ou da universidade. Um software que faça backups automaticamente pode simplificar bastante esse processo. O UK Data Archive oferece <link1>orientações adicionais sobre armazenamento, backup e segurança de dados</link1>.",
+        "p5": "Faça backup dos seus dados",
+        "list4": {
+          "i1": "Uma boa prática é ter três cópias em pelo menos dois locais (por exemplo, original + backup externo/local + backup externo/remoto)",
+          "i2": "Distribua geograficamente suas cópias locais e remotas para reduzir o risco de um desastre no mesmo local (falta de energia, inundação, incêndio etc.)"
+        },
+        "p6": "Teste seu sistema de backup",
+        "list5": {
+          "i1": "Para ter certeza de que seu sistema de backup está funcionando, recupere periodicamente seus arquivos de dados e confirme que consegue lê-los. Faça isso ao configurar o sistema pela primeira vez e, depois, em intervalos regulares."
+        },
+        "subheading4": "Outras considerações sobre preservação de dados",
+        "p7": "Quem é responsável por gerenciar e controlar os dados?",
+        "list6": {
+          "i1": "Quem controla os dados (por exemplo, o pesquisador principal, um estudante, seu laboratório, sua universidade, seu financiador)? Antes de gastar muito tempo decidindo como armazenar os dados, compartilhá-los, nomeá-los etc., verifique se você tem autorização para fazer isso."
+        },
+        "p8": "Para quê ou para quem os dados se destinam?",
+        "list7": {
+          "i1": "Quem é o público-alvo dos dados? Como você espera que eles usem os dados? As respostas a essas perguntas ajudarão a orientar a estruturação e a distribuição dos dados."
+        },
+        "p9": "Por quanto tempo os dados devem ser mantidos?",
+        "list8": {
+          "i1": "Existe algum requisito para que os dados sejam mantidos? Se sim, por quanto tempo? 3 a 5 anos, 10 a 20 anos, permanentemente? Nem todos os dados precisam ser mantidos, e alguns dados que precisam ser mantidos não precisam ser guardados indefinidamente. Entenda bem suas obrigações quanto à retenção dos dados."
+        },
+        "p10": "Além de quaisquer requisitos impostos externamente, pense na utilidade dos dados a longo prazo. Se os dados vêm de um experimento que você prevê que poderá ser repetido de forma mais rápida, barata e precisa à medida que a tecnologia avança, talvez seja melhor armazená-los por um período relativamente curto. Se os dados forem observações feitas fora do laboratório que nunca poderão ser repetidas, talvez seja melhor armazená-los indefinidamente."
+      },
+      "sharingAndArchiving": {
+        "heading": "Compartilhamento e arquivamento",
+        "subheading1": "Por que compartilhar seus dados?",
+        "list1": {
+          "i1": "Exigido por editoras (por exemplo, Cell, Nature, Science)",
+          "i2": "Exigido por agências governamentais de financiamento (por exemplo, NIH, NSF)",
+          "i3": "Permite que os dados sejam usados para responder a novas perguntas",
+          "i4": "Torna a pesquisa mais aberta",
+          "i5": "Torna seus artigos mais úteis e citáveis por outros pesquisadores"
+        },
+        "subheading2": "Considerações ao se preparar para compartilhar dados",
+        "list2": {
+          "i1": "<strong>Formatos de arquivo para acesso a longo prazo</strong>: o formato de arquivo em que você guarda seus dados é um fator importante para que alguém consiga usá-los no futuro. Planeje-se para a obsolescência tanto do hardware quanto do software. Consulte formatos e organização de arquivos para obter detalhes sobre formatos de armazenamento a longo prazo.",
+          "i2": "<strong>Não se esqueça da documentação</strong>: documente sua pesquisa e seus dados para que outras pessoas possam interpretá-los. Comece a documentar seus dados logo no início do projeto de pesquisa e continue durante todo o projeto. Consulte documentação de dados e metadados para obter detalhes.",
+          "i3": "<strong>Propriedade e privacidade</strong>: verifique se você considerou as implicações de compartilhar dados em termos de direitos autorais, propriedade intelectual e confidencialidade dos participantes. Consulte direitos autorais e confidencialidade para obter detalhes."
+        },
+        "subheading3": "O que significa compartilhar dados? (<link1>adaptado do projeto Support Your Data</link1>)",
+        "p1": "Compartilhar dados significa disponibilizá-los para que possam ser acessados e usados — por você ou por outras pessoas — no futuro. Estes são três fatores a considerar ao compartilhar dados.",
+        "subheading4": "Formato",
+        "p2": "Os dados devem ser compartilhados em um formato utilizável. Isso pode significar compartilhar dados brutos em vez de dados preparados (ou vice-versa) ou garantir que os dados sejam salvos em formatos de arquivo comuns ou abertos.",
+        "subheading5": "Completude",
+        "p3": "Lembre-se de que anotações, documentação e outras informações sobre seus dados fazem parte dos seus dados. Para garantir que os dados compartilhados sejam úteis, verifique se esses elementos estão incluídos.",
+        "subheading6": "Local",
+        "p4": "Ao escolher um método para compartilhar seus dados, considere como outros pesquisadores vão encontrá-los e usá-los. As opções de armazenamento que você usa para salvar seus dados enquanto trabalha neles provavelmente serão diferentes das que você usará para compartilhá-los, principalmente a longo prazo.",
+        "subheading7": "Requisitos e como cumpri-los",
+        "p5": "Muitos financiadores de pesquisa, editoras, instituições e comunidades científicas têm expectativas formais sobre como os dados devem ser compartilhados.",
+        "subheading8": "Pontos a considerar",
+        "list3": {
+          "i1": "Embora seja muito provável que você só compartilhe seus dados ao fim de um projeto de pesquisa, o compartilhamento de dados deve fazer parte das suas práticas de gerenciamento de dados desde o início.",
+          "i2": "Compartilhar dados é mostrar o seu trabalho. Embora muitos requisitos atuais de compartilhamento se concentrem nos dados que embasam artigos de periódicos e outras obras acadêmicas, você deve estar preparado para compartilhar todos os seus dados. Todos eles têm valor potencial.",
+          "i3": "Há limites para o compartilhamento de dados que contêm informações sensíveis ou que permitam identificar pessoas, mas você deve estar preparado para compartilhar informações suficientes sobre seu trabalho para que outras pessoas possam avaliá-lo, possivelmente replicá-lo e aproveitar o que você fez."
+        },
+        "subheading9": "Como encontrar um repositório de dados",
+        "p6": "Escolha um repositório ou arquivo para seus dados com base na segurança a longo prazo oferecida e na facilidade de descoberta e acesso por colegas da sua área. Há dois tipos comuns de repositório a procurar:",
+        "list4": {
+          "i1": "<strong>Específico da disciplina:</strong> aceita dados de uma área específica ou de um tipo específico (por exemplo, o GenBank aceita dados de sequências de nucleotídeos)",
+          "i2": "<strong>Generalista:</strong> aceita dados de qualquer tipo produzidos dentro da instituição que o mantém (por exemplo, <link1>Dryad</link1>)"
+        },
+        "p7": "Uma lista de repositórios que pode ser pesquisada e navegada está disponível nestes sites:",
+        "list5": {
+          "i1": "<strong><link1>https://www.re3data.org/</link1>:</strong> um registro de repositórios de dados de pesquisa (REgistry of REsearch data REpositories)",
+          "i2": "<strong><link1>Data Repositories in the Open Access Directory</link1>:</strong> uma lista de repositórios mantida pelo Simmons College",
+          "i3": "<strong><link1>FAIRSharing</link1>:</strong> um diretório de bases de dados e padrões de relato das ciências da vida, agora ampliado para incluir todas as disciplinas"
+        }
+      },
+      "citingData": {
+        "heading": "Citação de dados",
+        "p1": "Citar dados é importante para:",
+        "list1": {
+          "i1": "Dar o devido crédito a quem produziu os dados",
+          "i2": "Facilitar o acesso aos dados para novos usos ou reutilização",
+          "i3": "Permitir que os leitores verifiquem seus resultados"
+        },
+        "subheading1": "Elementos da citação",
+        "p2": "Um conjunto de dados deve ser citado formalmente na lista de referências de um artigo, e não apenas informalmente no texto. Muitos repositórios de dados e editoras dão instruções explícitas sobre como citar seu conteúdo. Se não houver informações de citação, você ainda pode montar uma citação seguindo diretrizes geralmente aceitas de fontes como a <link1>Declaração Conjunta de Princípios de Citação de Dados da Force 11</link1> e a versão atual do <link2>esquema de metadados DataCite</link2>.",
+        "p3": "Elementos principais",
+        "list2": {
+          "i1": "Há 5 elementos principais geralmente incluídos em uma citação de conjunto de dados, com elementos adicionais acrescentados conforme apropriado.",
+          "i1Items": {
+            "i1": "<strong>Criador(es)</strong> – podem ser pessoas ou organizações",
+            "i2": "<strong>Título</strong>",
+            "i3": "<strong>Ano de publicação</strong> em que o conjunto de dados foi lançado (pode ser diferente da data de acesso)",
+            "i4": "<strong>Editora</strong> – o centro de dados, arquivo ou repositório",
+            "i5": "<strong>Identificador</strong> – um identificador público único (por exemplo, um ARK ou DOI)"
+          },
+          "i2": "Nomes de criadores em alfabetos não romanos devem ser transliterados usando as <link1>tabelas de romanização ALA-LC</link1>."
+        },
+        "p4": "Elementos adicionais comuns",
+        "list3": {
+          "i1": "Embora os elementos principais sejam suficientes no caso mais simples – a citação de um conjunto de dados estático inteiro –, elementos adicionais podem ser necessários se você quiser citar um conjunto de dados dinâmico ou um subconjunto de um conjunto de dados maior.",
+          "i1Items": {
+            "i1": "<strong>Versão</strong> do conjunto de dados analisada no artigo que o cita",
+            "i2": "<strong>Data de acesso</strong> em que os dados foram acessados para a análise no artigo que os cita",
+            "i3": "<strong>Subconjunto</strong> do conjunto de dados analisado (por exemplo, um intervalo de datas ou de números de registro, uma lista de variáveis)",
+            "i4": "<strong>Verificador</strong> de que o conjunto ou subconjunto de dados acessado por um leitor é idêntico ao analisado pelo autor (por exemplo, um checksum)",
+            "i5": "<strong>Localização</strong> do conjunto de dados na internet, necessária se o identificador não for \"acionável\" (conversível em um endereço da web)"
+          }
+        },
+        "p5": "Exemplos de citações",
+        "list4": {
+          "i1": "Kumar, Sujai (2012): 20 Nematode Proteomes. figshare. https://doi.org/10.6084/m9.figshare.96035.v2 (Accessed 2016-09-06).",
+          "i2": "Morran LT, Parrish II RC, Gelarden IA, Lively CM (2012) Data from: Temporal dynamics of outcrossing and host mortality rates in host-pathogen experimental coevolution. Dryad Digital Repository. https://doi.org/10.5061/dryad.c3gh6",
+          "i3": "Donna Strahan. \"08-B-1 from Jordan/Petra Great Temple/Upper Temenos/Trench 94/Locus 41\". (2009) In Petra Great Temple Excavations. Martha Sharp Joukowsky (Ed.) Releases: 2009-10-26. Open Context. https://opencontext.org/subjects/30C3F340-5D14-497A-B9D0-7A0DA2C019F1 ARK (Archive): http://n2t.net/ark:/28722/k2125xk7p",
+          "i4": "OECD (2008), Social Expenditures aggregates, OECD Social Expenditure Statistics (database). https://doi.org/10.1787/000530172303 (Accessed on 2008-12-02).",
+          "i5": "Denhard, Michael (2009): dphase_mpeps: MicroPEPS LAF-Ensemble run by DWD for the MAP D-PHASE project. World Data Center for Climate. https://doi.org/10.1594/WDCC/dphase_mpeps",
+          "i6": "Manoug, J L (1882): Useful data on the rise of the Nile. Alexandria : Printing-Office V Penasson. http://n2t.net/ark:/13960/t44q88124"
+        }
+      },
+      "copyrightAndPrivacy": {
+        "heading": "Direitos autorais e privacidade",
+        "subheading1": "Compartilhar dados que você mesmo produziu/coletou",
+        "list1": {
+          "i1": "<strong>Muitos dados não são protegidos por direitos autorais nos Estados Unidos</strong> porque fatos não são protegidos por direitos autorais. No entanto, uma apresentação dos dados (como um gráfico ou uma tabela) pode ser.",
+          "i2": "<strong>Os dados podem ser licenciados.</strong> Alguns fornecedores de dados aplicam licenças que limitam como os dados podem ser usados para proteger a privacidade dos participantes do estudo ou orientar usos posteriores dos dados (por exemplo, exigindo atribuição ou proibindo o uso com fins lucrativos).",
+          "i3": "Se você quiser incentivar o compartilhamento e o uso irrestrito dos seus dados, pode disponibilizá-los sob uma <link1>Declaração Creative Commons CC0</link1> para deixar sua intenção explícita."
+        },
+        "subheading2": "Compartilhar dados que você coletou de outras fontes",
+        "list2": {
+          "i1": "Você pode ou não ter o direito de fazer isso, dependendo de os dados terem sido acessados sob uma licença com termos de uso.",
+          "i2": "A maioria das bases de dados assinadas pelas bibliotecas da UC é licenciada e proíbe a redistribuição de dados fora da UC."
+        },
+        "p1": "Se você não tiver certeza sobre seus direitos de divulgar dados, os pesquisadores da UC podem consultar a assessoria jurídica (Office of General Council) do seu campus. Observação: as leis sobre dados variam fora dos EUA.",
+        "p2": "Para uma discussão geral sobre a publicação de dados, aplicável a muitas disciplinas, consulte o <link1>ICPSR Guide to Social Science Data Preparation and Archiving</link1>.",
+        "subheading3": "Confidencialidade e questões éticas",
+        "p3": "É fundamental manter a confidencialidade dos participantes da pesquisa, tanto por uma questão ética quanto para garantir a participação contínua em pesquisas. Os pesquisadores precisam entender e administrar as tensões entre os requisitos de confidencialidade e os possíveis benefícios de arquivar e publicar os dados.",
+        "list3": {
+          "i1": "<strong>Avalie o anonimato dos seus dados.</strong> Considere até que ponto seus dados contêm identificadores diretos ou indiretos que poderiam ser combinados com outras informações públicas para identificar os participantes da pesquisa.",
+          "i2": "<strong>Solicite uma revisão de confidencialidade.</strong> Uma vantagem de depositar seus dados no <link1>ICPSR</link1> é que sua equipe oferece um serviço de revisão de divulgação para verificar se há informações confidenciais nos seus dados.",
+          "i3": "<strong>Cumpra as normas da UC.</strong> Pesquisadores preocupados com questões de confidencialidade dos seus dados devem consultar a <link1>política da UC para a proteção de seres humanos em pesquisas</link1>.",
+          "i4": "<strong>Cumpra as normas para pesquisa em saúde</strong> estabelecidas na <link1>Health Insurance Portability and Accountability Act (HIPPA)</link1>."
+        },
+        "p4": "Para compartilhar dados confidenciais de forma ética, você pode:",
+        "list4": {
+          "i1": "<strong>Obter consentimento informado</strong> para o compartilhamento de dados (por exemplo, depósito em um repositório ou arquivo)",
+          "i2": "<strong>Anonimizar</strong> os dados removendo informações de identificação. Saiba, no entanto, que qualquer conjunto de dados com informações suficientes para ser útil sempre apresentará algum risco.",
+          "i3": "<strong>Restringir o uso dos seus dados.</strong> O ICPSR oferece um modelo de <link1>contrato de uso de dados restritos</link1> e <link2>orientações sobre gerenciamento de dados de uso restrito</link2>."
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 import React from 'react';
-import { TransitionLink } from "@/components/Form";
+import { useTranslations } from 'next-intl';
+import TransitionLink from "@/components/TransitionLink";
+import { DmpIcon } from "@/components/Icons";
 import styles from './PageLinkCard.module.scss';
 
 export interface PageLinkItem {
@@ -8,6 +10,8 @@ export interface PageLinkItem {
   href: string;
   hasNotification?: boolean;
   notificationCount?: number;
+  /** Opens the link in a new tab, for pages outside the DMP Tool */
+  isExternal?: boolean;
 }
 
 export interface PageLinkSection {
@@ -20,6 +24,22 @@ interface PageLinkCardProps {
   sections: PageLinkSection[];
 }
 
+interface ExternalCardLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+  href: string;
+  children: React.ReactNode;
+}
+
+const ExternalCardLink: React.FC<ExternalCardLinkProps> = ({ href, children, ...rest }) => {
+  const Global = useTranslations("Global");
+
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" {...rest}>
+      {children}
+      <span className="hidden-accessibly"> ({Global("opensInNewTab")})</span>
+    </a>
+  );
+};
+
 const PageLinkCard: React.FC<PageLinkCardProps> = ({ sections }) => {
   return (
     <div aria-label="Page link sections">
@@ -28,24 +48,31 @@ const PageLinkCard: React.FC<PageLinkCardProps> = ({ sections }) => {
           <h2 id={`section-${sectionIndex}`}>{section.title}</h2>
           {section.description && <p className={styles.sectionDescription}>{section.description}</p>}
           <div className={styles.sectionGrid}>
-            {section.items.map((item, itemIndex) => (
-              <TransitionLink
-                key={itemIndex}
-                href={item.href}
-                className={styles.adminCard}
-                aria-describedby={item.description ? `item-${sectionIndex}-${itemIndex}` : undefined}
-              >
-                <div className={styles.cardHeader}>
-                  <h3>{item.title}</h3>
-                  {item.hasNotification && (
-                    <span className={styles.notificationBadge}>
-                      {item.notificationCount} new notifications
-                    </span>
-                  )}
-                </div>
-                {item.description && <p id={`item-${sectionIndex}-${itemIndex}`}>{item.description}</p>}
-              </TransitionLink>
-            ))}
+            {section.items.map((item, itemIndex) => {
+              const CardLink = item.isExternal ? ExternalCardLink : TransitionLink;
+
+              return (
+                <CardLink
+                  key={itemIndex}
+                  href={item.href}
+                  className={styles.adminCard}
+                  aria-describedby={item.description ? `item-${sectionIndex}-${itemIndex}` : undefined}
+                >
+                  <div className={styles.cardHeader}>
+                    <h3>{item.title}</h3>
+                    {item.isExternal && (
+                      <DmpIcon icon="external_link" fill="currentColor" classes={styles.externalIcon} />
+                    )}
+                    {item.hasNotification && (
+                      <span className={styles.notificationBadge}>
+                        {item.notificationCount} new notifications
+                      </span>
+                    )}
+                  </div>
+                  {item.description && <p id={`item-${sectionIndex}-${itemIndex}`}>{item.description}</p>}
+                </CardLink>
+              );
+            })}
           </div>
         </section>
       ))}
