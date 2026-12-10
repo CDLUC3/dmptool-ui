@@ -525,8 +525,9 @@ describe('Admin - User Accounts Dashboard', () => {
 
       await waitFor(() => expect(screen.getByTestId('mock-table')).toBeInTheDocument());
 
-      const results = await axe(container);
-      expect(results).toHaveNoViolations();
+      await act(async () => {
+        expect(await axe(container)).toHaveNoViolations();
+      });
     });
   });
 });
