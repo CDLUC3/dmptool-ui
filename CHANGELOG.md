@@ -1,6 +1,10 @@
 ## Added
 - Replaced the "coming soon" stubs with the following static pages: `/about`, `/membership`, `/faq`, `/editorial-board`, `/logos`, `/help` and `/terms` [#612]
 - Added the following static pages: `/privacy`, `/public-orgs`, `/quick-start-guide` and `/general-guidance` [#612]
+- Added `.nprc` back to `Dockerfile.dev`
+- Added an updateOrcidService to add DMPs to a user's ORCID record when a plan is published
+- Added a shared auth-service request helper that refreshes expired sessions and retries account requests.
+- Added `AccountSidebarNav` component and updated account pages to use it
 - Made the Manage access link easier to find. The Project Overview header and a new Collaboration row in the Plan Overview sidebar show the initials of the people with access (up to 3, then "+N") next to the link. Project Overview lost its sidebar and its sections sit in two columns, and `OverviewSection` uses a thin divider instead of a tinted box. Added the `CollaboratorAvatars` component and its styleguide demo [#85]
 - Added "coming soon" stub pages for every header and footer link that had no page: About (`/about`), Institutional membership (`/membership`), FAQs (`/faq`), Editorial board (`/editorial-board`), DMP Tool logos (`/logos`), Help (`/help`), Terms & Privacy (`/terms`) and Admin usage statistics (`/admin/statistics`). They share a new `ComingSoonPage` component, and the "(404)" label on header links is removed. All but the admin page are public (added to `excludedPaths` in `proxy.ts`). The footer's Get Started and quick links now use `routePath()` instead of empty hrefs [#611]
 - Added "Developer Tools" section to the account page that links to the new `/account/dev-tools` page
@@ -92,6 +96,12 @@
 
 ## Updated
 - `CDN_ENDPOINT` can be a domain or a full URL. The site layouts build their icon URLs with `cdnAssetUrl()` in `generateMetadata()`, and a missing or invalid `CDN_ENDPOINT` logs a warning and breaks only the CDN images instead of every page [#612]
+- Updated Dockerfile.dev to exclude the `.npmrc` file because we sometimes need to use new dependencies that would otherwise violate out "no younger than 7 days" rule
+- Updated `dompurify` to 3.5.1 to fix a security vulnerability
+- Updated `papaparse` to 5.5.5 to fix a security vulnerability
+- Added override for `cross-spawn` to 7.1.0 to fix a security vulnerability and removed old overrides that were no longer needed
+- Updated the account "Connections" page to wire up the ORCID connect/disconnect functionality
+- Updated the account "Connections" page to pull OAuth grants from the Auth service and allow users to revoke them.
 - Updated the header's Admin menu: it now starts with an Admin overview item (`/admin`), and lists the same pages, in the same order and with the same labels, as the admin overview page. Removed Themes, API Clients, API Logs and the duplicate Org Details item, which aren't on that page. Added a Templates link (`/template`) to the main navigation, and renamed "Plan Dashboard" in the menu to "Plans". Templates and Admin are only shown to ADMIN and SUPERADMIN users, matching the backend's `isAdmin` check [#611]
 - Updated the logged-in header: Logout moved into a new Account menu with Account overview, Profile, Update Password, Connections and Notifications, the same pages as the account overview page. On mobile the same pages and Logout are listed under Account. Create Plan replaces Logout as the primary button at the end of the navigation [#611]
 - Updated the header's desktop About, Admin and Account dropdowns to one shared React Aria menu (`MenuTrigger`), replacing the hover-only CSS dropdowns. Each opens on click, Enter or Space, supports arrow keys and Escape, and returns focus to its button when closed [#611]

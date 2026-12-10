@@ -20,7 +20,7 @@ import UpdateEmailAddress from "@/components/UpdateEmailAddress";
 import { TypeAheadWithOther, useAffiliationSearch } from "@/components/Form/TypeAheadWithOther";
 import { FormSelect } from "@/components/Form/FormSelect";
 import FormInput from "@/components/Form/FormInput";
-import { ContentContainer, LayoutWithPanel, SidebarPanel } from "@/components/Container";
+import { ContentContainer, LayoutWithPanel } from "@/components/Container";
 import ErrorMessages from "@/components/ErrorMessages";
 import Loading from "@/components/Loading";
 
@@ -36,6 +36,7 @@ import { routePath } from "@/utils/routes";
 
 // Apollo Client
 import { useQuery, useMutation } from '@apollo/client/react';
+import AccountSidebarNav, { AccountSidebarNavPagesEnum } from "@/components/AccountSidebarNav";
 
 
 const ProfilePage: React.FC = () => {
@@ -462,8 +463,8 @@ const ProfilePage: React.FC = () => {
                             fieldName="institution"
                             setOtherField={setOtherField}
                             isRequired={true}
-                            error={errors['affiliationId'] ?? searchError ?? ''}
-                            helpText={t('helpTextSearchForInstitution')}
+                            error={errors["affiliationId"] ?? searchError ?? ""}
+                            helpText={t("helpTextSearchForInstitution")}
                             updateFormData={updateAffiliationFormData}
                             value={formData.affiliationName}
                             suggestions={suggestions}
@@ -555,20 +556,9 @@ const ProfilePage: React.FC = () => {
 
               <UpdateEmailAddress emailAddresses={emailAddresses} />
             </ContentContainer>
-            <SidebarPanel className={styles.layoutSidebarPanel}>
-              <h2 className={styles.relatedItemsHeaading}>{t("headingRelatedActions")}</h2>
-              <ul className={styles.relatedItems}>
-                <li>
-                  <Link href={routePath("account.password")}>{t("linkUpdatePassword")}</Link>
-                </li>
-                <li>
-                  <Link href={routePath("account.connections")}>{t("linkUpdateConnections")}</Link>
-                </li>
-                <li>
-                  <Link href={routePath("account.notifications")}>{t("linkManageNotifications")}</Link>
-                </li>
-              </ul>
-            </SidebarPanel>
+
+            <AccountSidebarNav currentPage={AccountSidebarNavPagesEnum.PROFILE} />
+
           </LayoutWithPanel>
         </div>
       </div>
