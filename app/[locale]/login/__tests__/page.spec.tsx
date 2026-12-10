@@ -64,6 +64,7 @@ describe('LoginPage', () => {
 
   beforeEach(() => {
     (getTranslations as jest.Mock).mockResolvedValue((key: string) => key);
+    (routePath as jest.Mock).mockImplementation(jest.requireActual('@/utils/index').routePath);
     (getInitialPendingSignup as jest.Mock).mockResolvedValue(undefined);
     (useCsrf as jest.Mock).mockReturnValue({ getCsrfToken });
     (useAuthContext as jest.Mock).mockReturnValue({ clearCache, setIsAuthenticated });
@@ -126,6 +127,8 @@ describe('LoginPage', () => {
     (global.fetch as jest.Mock)
       .mockResolvedValueOnce({ ok: false, status: 404 })
       .mockResolvedValueOnce({ ok: true, status: 200 });
+    // A hash keeps jsdom from trying to load a new page
+    (routePath as jest.Mock).mockImplementation((name: string) => `#/${name}`);
     await renderPage();
 
     await enterEmail();
@@ -148,7 +151,7 @@ describe('LoginPage', () => {
       });
       expect(clearCache).toHaveBeenCalled();
       expect(setIsAuthenticated).toHaveBeenCalledWith(true);
-      expect(routePath).toHaveBeenCalledWith('app.home');
+      expect(window.location.hash).toBe('#/projects.index');
     });
   });
 });

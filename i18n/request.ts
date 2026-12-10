@@ -41,6 +41,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     const publicOrgsMsgs = (await import(`@/messages/${localeToLoad}/staticPages/publicOrgs.json`)).default;
     const quickStartGuideMsgs = (await import(`@/messages/${localeToLoad}/staticPages/quickStartGuide.json`)).default;
     const generalGuidanceMsgs = (await import(`@/messages/${localeToLoad}/staticPages/generalGuidance.json`)).default;
+    const homeMsgs = (await import(`@/messages/${localeToLoad}/staticPages/home.json`)).default;
 
     // Merge all message objects
     return {
@@ -64,6 +65,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
       ...publicOrgsMsgs,
       ...quickStartGuideMsgs,
       ...generalGuidanceMsgs,
+      ...homeMsgs,
       errors: errorMessages,
     };
   };

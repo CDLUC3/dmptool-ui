@@ -200,6 +200,38 @@ describe('proxy', () => {
     expect(NextResponse.redirect).toHaveBeenCalledWith(expectedUrl);
   });
 
+  describe('homepage', () => {
+    it('should only add the locale prefix, not redirect to /login, for a signed-out visitor at /', async () => {
+      request.nextUrl.pathname = '/';
+      request.cookies.get = jest.fn().mockReturnValue(undefined); // No tokens
+
+      await proxy(request);
+
+      expect(NextResponse.redirect).toHaveBeenCalledTimes(1);
+      expect(NextResponse.redirect).toHaveBeenCalledWith(new URL('/en-US', request.url));
+    });
+
+    it('should show the homepage to a signed-out visitor at /en-US', async () => {
+      request.nextUrl.pathname = '/en-US';
+      request.cookies.get = jest.fn().mockReturnValue(undefined); // No tokens
+
+      await proxy(request);
+
+      expect(NextResponse.redirect).not.toHaveBeenCalled();
+      expect(mockHandleI18nRouting).toHaveBeenCalledWith(request);
+    });
+
+    it('should show the homepage to a signed-in user at /en-US', async () => {
+      request.nextUrl.pathname = '/en-US';
+      (verifyJwtToken as jest.Mock).mockResolvedValue({ languageId: 'en-US' });
+
+      await proxy(request);
+
+      expect(NextResponse.redirect).not.toHaveBeenCalled();
+      expect(mockHandleI18nRouting).toHaveBeenCalledWith(request);
+    });
+  });
+
   it('should keep the URL locale when redirecting to login', async () => {
     request.nextUrl.pathname = '/pt-BR/projects/5';
     request.cookies.get = jest.fn().mockReturnValue(undefined); // logged out, no NEXT_LOCALE

@@ -1,0 +1,67 @@
+{
+  "HomePage": {
+    "hero": {
+      "heading": "Boas práticas com mais facilidade",
+      "description": "Com um serviço gratuito e mantido pela comunidade, que facilita a criação de planos de gerenciamento e compartilhamento de dados (DMSPs) acionáveis por máquina, que atendem aos requisitos dos financiadores e seguem as boas práticas da ciência aberta."
+    },
+    "getStarted": "Comece agora",
+    "howItWorks": {
+      "heading": "Como o DMP Tool funciona?",
+      "description": "Simplificando os planos de gerenciamento e compartilhamento de dados para pesquisadores e instituições com a abordagem eficiente do DMP Tool, orientada às boas práticas e pensada para o cumprimento dos requisitos",
+      "items": {
+        "customization": "Ferramentas de personalização para pesquisadores e instituições",
+        "dmpId": "Um mecanismo para registrar um DMP ID",
+        "guidance": "Orientações de boas práticas para garantir que os planos sejam bem estruturados e otimizados",
+        "feedback": "As organizações participantes podem dar feedback sobre os planos",
+        "wizard": "Um assistente passo a passo para criar um DMP que cumpra os requisitos dos financiadores",
+        "resources": "Links diretos para os sites dos financiadores, textos de ajuda para responder às perguntas e recursos de boas práticas em Gerenciamento de Dados de Pesquisa (RDM)"
+      }
+    },
+    "gettingStarted": {
+      "heading": "Primeiros passos com o DMP Tool",
+      "description": "Crie planos de gerenciamento e compartilhamento de dados que atendam aos requisitos e promovam a pesquisa."
+    },
+    "benefits": {
+      "heading": "Quais são os benefícios?",
+      "description": "Planos de qualidade promovem a integridade da pesquisa, apoiam a reprodutibilidade e ajudam a garantir a segurança dos dados.",
+      "funders": {
+        "heading": "Financiadores",
+        "p1": "Promova as boas práticas de gerenciamento e compartilhamento de dados de pesquisa",
+        "p2": "Garanta que seus requisitos sejam atendidos com modelos específicos para cada financiador",
+        "p3": "Enriqueça o grafo de pesquisa da sua organização para acompanhar os resultados das pesquisas"
+      },
+      "researchers": {
+        "heading": "Pesquisadores",
+        "p1": "Cumpra os requisitos dos financiadores para o gerenciamento e compartilhamento de dados",
+        "p2": "Crie um plano de forma rápida e fácil, sozinho ou em colaboração com um colega",
+        "p3": "Receba crédito e amplie o alcance da sua pesquisa"
+      },
+      "institutions": {
+        "heading": "Instituições",
+        "p1": "Ofereça orientação em grande escala",
+        "p2": "Acompanhe o impacto dos programas de pesquisa da sua organização",
+        "p3": "Apoie a ciência aberta e a gestão de dados FAIR em todo o ecossistema de pesquisa."
+      }
+    },
+    "join": {
+      "heading": "Tem interesse em participar como organização participante?",
+      "description": "Junte-se à nossa comunidade de instituições de pesquisa e divulgue seus requisitos e recursos.",
+      "button": "Seja um parceiro"
+    },
+    "stats": {
+      "heading": "Saiba mais sobre o DMP Tool",
+      "description": "Conheça os recursos e as funcionalidades do DMP Tool para aprimorar seus processos de gerenciamento e compartilhamento de dados.",
+      "users": "Usuários",
+      "institutions": "Instituições participantes",
+      "plans": "Planos"
+    },
+    "news": {
+      "heading": "Notícias e novidades",
+      "visitBlog": "Visite o blog",
+      "newRelease": "Novidade",
+      "postedOn": "Publicado em <time>{date}</time>",
+      "byAuthor": "Por {author}",
+      "readMore": "Leia mais<hidden> sobre {title}</hidden>"
+    }
+  }
+}
