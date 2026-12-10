@@ -1,35 +1,4 @@
 {
-  "HomePage": {
-    "title": "Home page",
-    "createAndManage": {
-      "title": "Create & Manage",
-      "description": "Create new templates and projects"
-    },
-    "accountAndAdmin": {
-      "title": "Account & Administration",
-      "description": "Manage your account and access admin features"
-    },
-    "sections": {
-      "templateManagement": {
-        "title": "Template Management",
-        "description": "Create and manage templates (Must be Admin to access)"
-      },
-      "planDashboard": {
-        "title": "Plan Dashboard",
-        "description": "Create and manage projects and plans"
-      },
-      "accountSettings": {
-        "title": "Account Settings",
-        "description": "View and manage your account"
-      },
-      "adminOverview": {
-        "title": "Admin Overview",
-        "description": "Access administrative functions"
-      }
-    },
-    "linkText": "Go to the Connections page",
-    "content": "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout."
-  },
   "About": {
     "title": "Welcome to the DMP Tool"
   },

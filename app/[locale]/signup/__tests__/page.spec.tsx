@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import SignUpPage from '../page';
 import { useCsrf } from '@/context/CsrfContext';
 import { useAuthContext } from '@/context/AuthContext';
+import { routePath } from '@/utils/index';
 import { getTranslations } from 'next-intl/server';
 import { getInitialPendingSignup } from '@/lib/server/auth';
 
@@ -28,6 +29,11 @@ jest.mock('@/i18n/routing', () => ({
   ),
   useRouter: jest.fn(() => ({ push: jest.fn() })),
 }));
+
+jest.mock('@/utils/index', () => {
+  const actual = jest.requireActual('@/utils/index');
+  return { ...actual, routePath: jest.fn(actual.routePath) };
+});
 
 jest.mock('@/context/AuthContext', () => ({
   useAuthContext: jest.fn(),
@@ -75,6 +81,7 @@ describe('SignUpPage', () => {
 
   beforeEach(() => {
     (getTranslations as jest.Mock).mockResolvedValue((key: string) => key);
+    (routePath as jest.Mock).mockImplementation(jest.requireActual('@/utils/index').routePath);
     (getInitialPendingSignup as jest.Mock).mockResolvedValue(undefined);
     (useCsrf as jest.Mock).mockReturnValue({ getCsrfToken });
     (useAuthContext as jest.Mock).mockReturnValue({
@@ -127,6 +134,8 @@ describe('SignUpPage', () => {
     (global.fetch as jest.Mock)
       .mockResolvedValueOnce({ ok: false, status: 404 })
       .mockResolvedValueOnce({ ok: true, status: 200 });
+    // A hash keeps jsdom from trying to load a new page
+    (routePath as jest.Mock).mockImplementation((name: string) => `#/${name}`);
     await renderPage();
 
     await completeForm();
@@ -151,6 +160,7 @@ describe('SignUpPage', () => {
         otherAffiliationName: '',
         acceptedTerms: true,
       });
+      expect(window.location.hash).toBe('#/projects.index');
     });
   });
 

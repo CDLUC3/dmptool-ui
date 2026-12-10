@@ -1,7 +1,16 @@
+"use client";
+
 import Image from "next/image";
+import { useAuthContext } from "@/context/AuthContext";
 import styles from "./subHeader.module.scss";
 
 function SubHeader() {
+  const { isAuthenticated } = useAuthContext();
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
   return (
     <div className={styles.cSubheader}>
       <div className={styles.cSubheaderInner}>

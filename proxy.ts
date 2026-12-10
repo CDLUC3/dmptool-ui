@@ -22,6 +22,7 @@ interface JWTAccessToken extends JwtPayload {
 
 // TODO: These routes will need to be updated.
 const excludedPaths = [
+  "/",
   "/email",
   "/favicon.ico",
   "/_next",

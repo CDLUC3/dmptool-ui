@@ -1,35 +1,4 @@
 {
-  "HomePage": {
-    "title": "Página inicial",
-    "createAndManage": {
-      "title": "Criar & Gerenciar",
-      "description": "Criar novos modelos e projetos"
-    },
-    "accountAndAdmin": {
-      "title": "Conta e Administração",
-      "description": "Gerencie sua conta e acesse as funções de administrador"
-    },
-    "sections": {
-      "templateManagement": {
-        "title": "Gerenciamento de modelos",
-        "description": "Criar e gerenciar modelos (Deve ser Administrador para acessar)"
-      },
-      "planDashboard": {
-        "title": "Painel de planos",
-        "description": "Crie e gerencie projetos e planos"
-      },
-      "accountSettings": {
-        "title": "Configurações de Conta",
-        "description": "Visualizar e gerenciar sua conta"
-      },
-      "adminOverview": {
-        "title": "Visão Geral do Administrador",
-        "description": "Acessar funções administrativas"
-      }
-    },
-    "linkText": "Ir para a página de conexões",
-    "content": "É um fato estabelecido há muito tempo que um leitor se distrairá com o conteúdo legível de uma página ao observar sua disposição."
-  },
   "About": {
     "title": "Bem-vindo à Ferramenta DMP"
   },

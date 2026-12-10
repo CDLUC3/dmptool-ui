@@ -26,7 +26,7 @@ export const renderServerPage = async (
 ) => {
   const page = await Page();
   return render(
-    <NextIntlClientProvider locale="en-US" messages={messages}>
+    <NextIntlClientProvider locale="en-US" timeZone="UTC" messages={messages}>
       {page}
     </NextIntlClientProvider>
   );

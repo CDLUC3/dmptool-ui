@@ -1,4 +1,6 @@
 ## Added
+- Rebuilt the public homepage (`/`) to match dmptool.org. Users go to `/projects` after signing in, and the stats and news use placeholder data until the API is ready [#669]
+- The CDL subheader is only shown to signed-in users [#669]
 - Replaced the "coming soon" stubs with the following static pages: `/about`, `/membership`, `/faq`, `/editorial-board`, `/logos`, `/help` and `/terms` [#612]
 - Added the following static pages: `/privacy`, `/public-orgs`, `/quick-start-guide` and `/general-guidance` [#612]
 - Added `.nprc` back to `Dockerfile.dev`
@@ -249,6 +251,7 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed headings showing at body text size on small screens [#669]
 - Fixed the footer's Get Started button always going to `/login`. Signed-in users now go to their projects and plans dashboard (`/projects`). The CDL logo in the footer now links to https://cdlib.org/ in a new tab, and its alt text names the link destination instead of describing the logo as the UCOP logo [#612]
 - Fixed `PageHeader` showing HTML entities in titles, e.g. "Terms of use &amp; Privacy policy" in the heading and browser tab. `stripHtml` escapes characters such as `&`, so the header turns them back into the characters before showing the title [#612]
 - Fixed the header's desktop and mobile menus linking to different places. Both now render from one list in `components/Header/navItems.ts` and link with `routePath()`, the mobile language menu uses `LanguageSelector` instead of Rails-style `/locale/...` links, and Sign up uses `routePath("app.signup")` [#611]
