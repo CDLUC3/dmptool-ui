@@ -1,4 +1,5 @@
 ## Added
+- Added an "Include questions added by my organization" checkbox (unchecked by default) to the plan download page, which sends the new `includeCustomizations` option to the narrative generator [#633]
 - Rebuilt the public homepage (`/`) to match dmptool.org. Users go to `/projects` after signing in, and the stats and news use placeholder data until the API is ready [#669]
 - The CDL subheader is only shown to signed-in users [#669]
 - Replaced the "coming soon" stubs with the following static pages: `/about`, `/membership`, `/faq`, `/editorial-board`, `/logos`, `/help` and `/terms` [#612]

@@ -329,6 +329,7 @@
       "includeSectionHeadings": "Include the section headings",
       "includeQuestionText": "Include the question text",
       "includeUnansweredQuestions": "Include any unanswered questions",
+      "includeCustomizations": "Include questions added by my organization",
       "top": "Top",
       "bottom": "Bottom",
       "left": "Left",

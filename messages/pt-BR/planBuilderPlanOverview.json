@@ -329,6 +329,7 @@
       "includeSectionHeadings": "Incluir os títulos da seção",
       "includeQuestionText": "Incluir o texto da questão",
       "includeUnansweredQuestions": "Incluir perguntas sem resposta",
+      "includeCustomizations": "Incluir perguntas adicionadas pela minha organização",
       "top": "Mais votados",
       "bottom": "Inferior",
       "left": "Esquerda",
