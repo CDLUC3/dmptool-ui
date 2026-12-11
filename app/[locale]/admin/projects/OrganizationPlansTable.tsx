@@ -162,6 +162,7 @@ const OrganizationPlansTable: React.FC<OrganizationPlansTableProps> = ({ plans, 
     setCurrentPage(1);
   };
 
+  // TODO(api): built in the browser from the loaded plans until there's an export API call (#657 Gap 11)
   const handleDownload = () => {
     const csvRows = filteredPlans.map((row) => {
       const status = planDisplayStatus(row);
