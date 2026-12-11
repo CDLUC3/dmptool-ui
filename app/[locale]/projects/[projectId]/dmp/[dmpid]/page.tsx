@@ -100,19 +100,6 @@ function extractDOI(value: string): string {
   return match ? match[1] : "";
 }
 
-// Construct the narrative URL based on environment - moved outside component to prevent recreation
-// When running narrative generator locally, it uses port 3030, so we need a separate domain for that
-const getNarrativeUrl = (dmpId: string): string => {
-  let narrativeUrl = "";
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-  const localBaseUrl = process.env.NEXT_PUBLIC_NARRATIVE_ENDPOINT || "http://localhost:3030";
-  const isLocalhost = baseUrl?.includes("localhost");
-
-  narrativeUrl = isLocalhost ? localBaseUrl || "" : baseUrl || "";
-
-  return `${narrativeUrl}/dmps/${dmpId}/narrative.html?includeCoverSheet=false&includeResearchOutputs=false&includeRelatedWorks=false`;
-};
-
 // Format date utility - moved outside component to prevent recreation
 const formatPublishDate = (date: string | null, formatter: ReturnType<typeof useFormatter>): string | null => {
   if (!date) return null;
@@ -847,17 +834,7 @@ const PlanOverviewPage: React.FC = () => {
 
               <SidebarPanel>
                 <div className="status-panel-content side-panel">
-                  <div className={`buttonContainer withBorder  mb-5`}>
-                    {planData.dmpId && (
-                      <NextLink
-                        href={getNarrativeUrl(planData.dmpId)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="button-secondary"
-                      >
-                        {Global("buttons.preview")}
-                      </NextLink>
-                    )}
+                  <div className="buttonContainer withBorder mb-5 centered">
                     {!isReadOnly ? (
                       <Button
                         onPress={openPublishModal}
