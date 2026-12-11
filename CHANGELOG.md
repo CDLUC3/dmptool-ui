@@ -252,6 +252,8 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed console.error coming from the `admin/users` unit test [#742]
+- Saving only an Additional Comment on an unanswered checkbox, multiselect or radio button question no longer fails with "answer - Invalid input: expected array, received null". The default selected options are saved as the answer, or an empty value when none are selected [#742]
 - Fixed headings showing at body text size on small screens [#669]
 - Fixed the footer's Get Started button always going to `/login`. Signed-in users now go to their projects and plans dashboard (`/projects`). The CDL logo in the footer now links to https://cdlib.org/ in a new tab, and its alt text names the link destination instead of describing the logo as the UCOP logo [#612]
 - Fixed `PageHeader` showing HTML entities in titles, e.g. "Terms of use &amp; Privacy policy" in the heading and browser tab. `stripHtml` escapes characters such as `&`, so the header turns them back into the characters before showing the title [#612]
