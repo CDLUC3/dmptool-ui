@@ -1,5 +1,5 @@
 /**
- * TEMPORARY FAKE DATA (#657). Delete this file once dmptool-apollo-server closes Gaps 1, 3 and 4 in the #657 PR.
+ * TEMPORARY FAKE DATA (#657). Delete this file once Gaps 1, 3 and 4 of the #657 backend gaps ticket are fixed.
  *
  * The API doesn't yet send `featured`, `feedbackStatus` or a filled-in `templateTitle` for the plans in
  * `allProjects`, so they are faked here, and saving Featured is faked so no real plan changes. When no plan
