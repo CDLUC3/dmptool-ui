@@ -1,3 +1,5 @@
+## v0.0.1
+
 ## Added
 - Rebuilt the public homepage (`/`) to match dmptool.org. Users go to `/projects` after signing in, and the stats and news use placeholder data until the API is ready [#669]
 - The CDL subheader is only shown to signed-in users [#669]
@@ -1150,8 +1152,6 @@
 
 - Fixed Logout button/link not working in header [#103]
 - Fixed an issue with docker-compose not starting the app [#93]
-
-## v0.0.1
 
 ### Added
 
