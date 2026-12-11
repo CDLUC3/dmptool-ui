@@ -3,6 +3,8 @@ name: PR title
 # Release Please reads commit messages. With squash merges, the PR title becomes
 # the commit message, so every PR title must be a conventional commit
 # (feat:, fix:, chore:, ...). This check fails the PR if it isn't.
+# Merges can still happen even though this check fails. If we want it to prevent a merge, we need
+# to add "Require status checks to pass before merging" in the branch protection rules for release-test.
 #
 # TEST SETUP: limited to PRs into release-test.
 on:
