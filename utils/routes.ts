@@ -56,6 +56,10 @@ const routes = {
   "app.logos": "/logos",
   "app.help": "/help",
   "app.terms": "/terms",
+  "app.privacy": "/privacy",
+  "app.publicOrgs": "/public-orgs",
+  "app.quickStartGuide": "/quick-start-guide",
+  "app.generalGuidance": "/general-guidance",
 
   // DMP Landing page route
   "dmp.landing": "/dmps/:slug",

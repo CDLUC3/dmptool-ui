@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import Footer from '../index';
 import '@testing-library/jest-dom';
 import { axe, toHaveNoViolations } from 'jest-axe';
+import { useAuthContext } from '@/context/AuthContext';
 
 expect.extend(toHaveNoViolations);
 
@@ -17,12 +18,17 @@ jest.mock('next-intl', () => ({
   useTranslations: jest.fn(),
 }));
 
+jest.mock('@/context/AuthContext', () => ({
+  useAuthContext: jest.fn(),
+}));
+
 // Footer component will be updated, so put in minimal tests for now
 describe('Footer', () => {
   beforeEach(() => {
     (useTranslations as jest.Mock).mockReturnValue(
       (key: string, values?: Record<string, string | number>) => (values ? `${key} ${values.year}` : key)
     );
+    (useAuthContext as jest.Mock).mockReturnValue({ isAuthenticated: false });
   });
 
   it('should render the footer with the correct structure', () => {
@@ -47,12 +53,12 @@ describe('Footer', () => {
 
     // Check for External Links section
     expect(screen.getByText('externalLinks')).toBeInTheDocument();
-    expect(screen.getByText('github')).toBeInTheDocument();
-    expect(screen.getByText('blog')).toBeInTheDocument();
-    expect(screen.getByText('accessibility')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'github (opensInNewTab)' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'blog (opensInNewTab)' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'accessibility (opensInNewTab)' })).toBeInTheDocument();
 
     // Check for disclaimers
-    expect(screen.getByAltText('ucopLogoAlt')).toBeInTheDocument();
+    expect(screen.getByAltText('cdlLogoLink')).toBeInTheDocument();
     expect(screen.getByText(/serviceOf/)).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`copyright ${new Date().getFullYear()}`))).toBeInTheDocument();
   });
@@ -74,28 +80,50 @@ describe('Footer', () => {
     });
   });
 
+  it('should link the Get Started button to the projects dashboard when the user is logged in', () => {
+    (useAuthContext as jest.Mock).mockReturnValue({ isAuthenticated: true });
+    render(<Footer />);
+
+    expect(screen.getByRole('link', { name: 'getStarted' })).toHaveAttribute('href', '/projects');
+  });
+
+  it('should link the Get Started button to login while the auth state is unknown', () => {
+    (useAuthContext as jest.Mock).mockReturnValue({ isAuthenticated: null });
+    render(<Footer />);
+
+    expect(screen.getByRole('link', { name: 'getStarted' })).toHaveAttribute('href', '/login');
+  });
+
+  it('should link the CDL logo to the California Digital Library website in a new tab', () => {
+    render(<Footer />);
+
+    const cdlLink = screen.getByRole('link', { name: 'cdlLogoLink (opensInNewTab)' });
+    expect(cdlLink).toHaveAttribute('href', 'https://cdlib.org/');
+    expect(cdlLink).toHaveAttribute('target', '_blank');
+    expect(cdlLink).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
   it('should not render any links with an empty or placeholder href', () => {
     const { container } = render(<Footer />);
 
     expect(container.querySelectorAll('a[href=""], a[href="#"]')).toHaveLength(0);
   });
 
-  it('should render external links with target="_blank"', () => {
+  it('should open the external links in a new tab and tell screen reader users', () => {
     render(<Footer />);
 
-    // Check for external links
-    const githubLink = screen.getByText('github');
-    const blogLink = screen.getByText('blog');
-    const accessibilityLink = screen.getByText('accessibility');
-
-    expect(githubLink).toHaveAttribute('href', 'https://github.com/cdluc3/dmptool/wiki');
-    expect(githubLink).toHaveAttribute('target', '_blank');
-
-    expect(blogLink).toHaveAttribute('href', 'https://blog.dmptool.org');
-    expect(blogLink).toHaveAttribute('target', '_blank');
-
-    expect(accessibilityLink).toHaveAttribute('href', 'https://www.cdlib.org/about/accessibility.html');
-    expect(accessibilityLink).toHaveAttribute('target', '_blank');
+    const expectedHrefs: Record<string, string> = {
+      github: 'https://github.com/cdluc3/dmptool/wiki',
+      blog: 'https://blog.dmptool.org',
+      accessibility: 'https://www.cdlib.org/about/accessibility.html',
+    };
+    Object.entries(expectedHrefs).forEach(([name, href]) => {
+      const link = screen.getByRole('link', { name: `${name} (opensInNewTab)` });
+      expect(link).toHaveAttribute('href', href);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(link.querySelector('svg')).toBeInTheDocument();
+    });
   });
 
   it('should pass axe accessibility test', async () => {

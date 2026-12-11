@@ -22,6 +22,7 @@ interface JWTAccessToken extends JwtPayload {
 
 // TODO: These routes will need to be updated.
 const excludedPaths = [
+  "/",
   "/email",
   "/favicon.ico",
   "/_next",
@@ -41,6 +42,10 @@ const excludedPaths = [
   "/logos",
   "/help",
   "/terms",
+  "/privacy",
+  "/public-orgs",
+  "/quick-start-guide",
+  "/general-guidance",
 ];
 
 // Check if the first path segment (after any locale prefix) is an excluded path. Matching whole

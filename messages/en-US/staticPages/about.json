@@ -1,0 +1,40 @@
+{
+  "AboutPage": {
+    "title": "About",
+    "sections": {
+      "whatIs": {
+        "heading": "What is the DMP Tool?",
+        "p1": "The DMP Tool is a free, open-source, application that helps researchers create data management plans (DMPs). These plans are required by many funding agencies as part of the grant proposal submission process. The DMP Tool provides a click-through wizard for creating a DMP that complies with funder requirements. It also has direct links to funder websites, help text for answering questions, and data management best practices resources."
+      },
+      "background": {
+        "heading": "DMP Tool Background",
+        "p1": "The original DMP Tool was a grassroots effort, beginning in 2011 with eight institutions partnering to provide in-kind contributions of personnel and development. The effort was in direct response to demands from funding agencies, such as the National Science Foundation and the National Institutes of Health, that researchers plan for managing their research data. As a result, the contributing institutions consolidated expertise and reduced costs in addressing data management needs by joining forces.",
+        "p2": "The original contributing institutions were: <uc3>University of California Curation Center (UC3)</uc3> at the <cdl>California Digital Library</cdl>, <dataone>DataONE</dataone>, <dcc>Digital Curation Centre (DCC-UK)</dcc>, <smithsonian>Smithsonian Institution</smithsonian>, <ucla>University of California, Los Angeles Library</ucla>, <ucsd>University of California, San Diego Libraries</ucsd>, <illinois>University of Illinois, Urbana-Champaign Library</illinois>, and the <uva>University of Virginia Library</uva>. Given the success of the first version of the DMP Tool, the founding partners obtained funding from the <sloan>Alfred P. Sloan Foundation</sloan> to create a second version of the tool, released in 2014.",
+        "p3": "The proliferation of open data policies across the globe led to an explosion of interest in the DMP Tool and the UK-based version, DMPonline. So in 2016, UC3 and DCC decided to formalize our partnership to codevelop and maintain a single open-source platform. By providing a core infrastructure for DMPs, we could extend our reach and move best practices forward, allowing us to participate in a truly global open science ecosystem.",
+        "p4": "The DMP Tool continues to be a community support tool. The tool's <editorialBoard>Editorial Board</editorialBoard> provides leadership and expertise to ensure that grant requirements and corresponding best practices remain current. Our Board includes representation across disciplines with varied areas of expertise from a wide range of institutions committed to supporting effective research data management."
+      },
+      "machineActionable": {
+        "heading": "Machine-actionable Data Management Plans",
+        "p1": "Recent feature developments have focused on transforming the DMP from a static text file into an interoperable, networked hub of information wherein details about a research project can be updated and queried over the project’s lifetime. This new machine-actionable DMP allows information within a DMP to be fed across stakeholders, linking metadata, repositories, and institutions, and allowing for notifications and verification, reporting in real-time. A key goal of this new system is to reduce the burden on researchers by generating automated updates to a plan and facilitating seamless integration with systems and groups that support research.",
+        "p2": "In 2017, CDL was awarded a National Science Foundation EAGER innovation grant to explore ways of mapping research project outputs as described in a data management plan to the broader ecosystem (NSF 1745675). This initial work led CDL to explore how to best capture information about associated outputs (preprints, datasets, protocols, instruments, samples, etc.) and map these resources to other related research outputs.",
+        "p3": "After several years of consultation with the broader scholarly infrastructure community and within the Research Data Alliance (RDA), a standardized, structured metadata application profile was developed for communicating information about these research project outputs in a machine-actionable form. Thanks to an additional NSF EAGER innovation grant CDL partnered with DataCite to support the creation of a unique identifier for DMPs, the <dmpId>DMP-ID</dmpId>. Building on the release of DMP-IDs, <version1>version 1</version1> of the DMP Tool maDMP feature set was released in April of 2021, including the generation of DMP-IDs for DMPs.",
+        "p4": "The DMP Tool team continues to develop new machine-actionable features within the application. In 2023 CDL began a collaboration with the Association of Research Libraries (ARL) to pilot the integration or creation of prototypes and possible workflows for machine-actionable data management and sharing plans at ten academic institutions across the US. The pilot project will run from January–December 2024. This project is funded by an Institute of Museum and Library Services (IMLS) <imlsGrant>National Leadership Grant</imlsGrant>. Additional information about the project is on our <arlProject>project website</arlProject>.",
+        "p5": "An <nsfGrant>NSF EAGER grant</nsfGrant> is currently supporting the enhancement of this work and emphasizes integrating structured metadata, persistent identifiers, digital object identifiers, and research output tracking for efficient data management and compliance. The initiative consists of two main parts: the first focuses on advancing maDMSPs through tool enhancements and stakeholder dashboards, and the second explores machine learning applications for automating DMSP creation and handling sensitive information.We welcome integrations that utilize this new system. The <api>DMP Tool API</api> complies with the <rdaSchema>RDA Common Standard Metadata schema v1.0</rdaSchema>, which is recommended to transfer DMP metadata between systems. If you have an integration project, please <contact>contact us</contact>."
+      },
+      "participate": {
+        "heading": "How to Participate in the DMP Tool",
+        "p1": "<publicOrgs>DMP Tool participants</publicOrgs> are institutions, nonprofit organizations, individuals, or other groups that leverage the DMP Tool as an effective and efficient way to create data management plans. Our community of participating organizations helps to sustain and support the DMP Tool in the following ways:",
+        "list": {
+          "customize": "Customize the tool with resources, help text, suggested answers, or other information",
+          "notify": "Help ensure that the DMP Tool maintains its relevance and utility by notifying the DMP Tool Helpdesk when:",
+          "notifyItems": {
+            "requirements": "Funders release new requirements that are not reflected in the tool",
+            "errors": "Errors, mistakes, or misinformation are discovered in the tool",
+            "performance": "The tool's functionality is compromised (i.e., slow response times, poor performance, or software bugs)"
+          }
+        },
+        "signUp": "Sign Up"
+      }
+    }
+  }
+}

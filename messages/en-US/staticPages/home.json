@@ -1,0 +1,67 @@
+{
+  "HomePage": {
+    "hero": {
+      "heading": "Best practice made easier",
+      "description": "With a free, community-supported service that makes it easier to create machine-actionable data management and sharing plans (DMSPs) that meet funder requirements and follow open science best practice."
+    },
+    "getStarted": "Get Started",
+    "howItWorks": {
+      "heading": "How does the DMP Tool work?",
+      "description": "Simplifying data management and sharing plans for researchers and institutions with the DMP Tool’s efficient, best practice-oriented, and compliance-designed approach",
+      "items": {
+        "customization": "Customization tools for researchers and institutions",
+        "dmpId": "A mechanism for registering a DMP ID",
+        "guidance": "Best practice guidance to ensure plans are structured and optimized",
+        "feedback": "Participating organizations can provide feedback on plans",
+        "wizard": "A click-through wizard for creating a DMP that complies with funder requirements",
+        "resources": "Direct links to funder websites, help text for answering questions, and Research Data Management (RDM) best practice resources"
+      }
+    },
+    "gettingStarted": {
+      "heading": "Getting started with the DMP Tool",
+      "description": "Create data management and sharing plans that meet requirements and promote research."
+    },
+    "benefits": {
+      "heading": "What are the benefits?",
+      "description": "Quality plans promote research integrity, support reproducibility and help to ensure data security.",
+      "funders": {
+        "heading": "Funders",
+        "p1": "Promote best practices in research data management and sharing",
+        "p2": "Ensure your requirements are met with funder-specific templates",
+        "p3": "Enrich your organization’s research graph to track research outcomes"
+      },
+      "researchers": {
+        "heading": "Researchers",
+        "p1": "Comply with funder requirements for data management and sharing",
+        "p2": "Create a plan quickly and easily, on your own or in collaboration with a colleague",
+        "p3": "Get credit and extend the reach of your research"
+      },
+      "institutions": {
+        "heading": "Institutions",
+        "p1": "Provide guidance at scale",
+        "p2": "Track the impact of your organization’s research programs",
+        "p3": "Support open science and FAIR data stewardship throughout the research enterprise."
+      }
+    },
+    "join": {
+      "heading": "Interested in joining as a participating organization?",
+      "description": "Join our community of research institutions and promote your requirements and resources.",
+      "button": "Join as a Partner"
+    },
+    "stats": {
+      "heading": "Learn more about the DMP Tool",
+      "description": "Explore the DMP Tool's features and functionalities to enhance your data management and sharing processes.",
+      "users": "Users",
+      "institutions": "Participating Institutions",
+      "plans": "Plans"
+    },
+    "news": {
+      "heading": "News and updates",
+      "visitBlog": "Visit the blog",
+      "newRelease": "New release",
+      "postedOn": "Posted on <time>{date}</time>",
+      "byAuthor": "By {author}",
+      "readMore": "Read more<hidden> about {title}</hidden>"
+    }
+  }
+}

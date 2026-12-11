@@ -1,0 +1,17 @@
+{
+  "HelpPage": {
+    "title": "Help",
+    "p1": "The DMP Tool is a free, open-source, application that helps researchers create data management plans. The tool provides a click-through wizard for creating a plan that complies with funder requirements. It also has direct links to funder websites, help text for answering questions, and data management best practices resources.",
+    "sectionHeading": "Help resources",
+    "links": {
+      "helpForResearchers": "Help for Researchers",
+      "helpForAdmins": "Help for DMP Tool Administrators",
+      "dataManagementGuidance": "Data management guidance"
+    },
+    "linkDescriptions": {
+      "helpForResearchers": "Get started with the DMP Tool: who can use it, finding your way around your dashboard, creating a plan, and getting help from your institution.",
+      "helpForAdmins": "Guidance for administrators on managing templates, guidance, users, and settings for their organization.",
+      "dataManagementGuidance": "Best practices for planning, organizing, documenting, storing, sharing, and citing research data."
+    }
+  }
+}
