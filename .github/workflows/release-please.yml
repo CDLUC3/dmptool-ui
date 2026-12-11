@@ -10,6 +10,7 @@ name: Release Please
 # For the real setup on main, drop package-name / include-component-in-tag /
 # prerelease, set "include-v-in-tag": false, and replace bootstrap-sha with
 # "last-release-sha": "<commit of the last v0.x.y release tag>".
+# Using Github app dmptool-release-automation token to create the Release PR, so that it can be merged by a human with write access to the repo.
 on:
   push:
     branches: [release-test]
