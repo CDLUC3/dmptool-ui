@@ -35,6 +35,7 @@ function ProjectListItem({ item, isReadOnly, ...rest }: ProjectListItemProps) {
   const funders = hasFunding ? item.funding!.split(",").map((f) => f.trim()).filter(Boolean) : [];
   const plans = item.plans ?? [];
   const relatedWorksCount = item.relatedWorksCount;
+  const relatedWorksPendingCount = item.relatedWorksPendingCount;
 
   const createPlanLink =
     item.createPlanLink ??
@@ -215,7 +216,11 @@ function ProjectListItem({ item, isReadOnly, ...rest }: ProjectListItemProps) {
           )}
           <span className={styles.statusItem}>{t("planCount", { count: plans.length })}</span>
           <span className={styles.statusItem}>{collaboratorLabel}</span>
-          {typeof relatedWorksCount === "number" && (
+          {typeof relatedWorksPendingCount === "number" ? (
+            <span className={`${styles.statusItem} ${relatedWorksPendingCount > 0 ? styles.statusItemAlert : ""}`}>
+              {t("relatedWorksStatus", { pending: relatedWorksPendingCount, accepted: relatedWorksCount ?? 0 })}
+            </span>
+          ) : typeof relatedWorksCount === "number" && (
             <span className={`${styles.statusItem} ${relatedWorksCount > 0 ? styles.statusItemAlert : ""}`}>
               {t("relatedWorksFound", { count: relatedWorksCount })}
             </span>

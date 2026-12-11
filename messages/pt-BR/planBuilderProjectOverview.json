@@ -104,6 +104,7 @@
     "collaboratorsNamed": "Colaboradores: {name}{count, plural, =0 {} one { e 1 outro} other { e # outros}}",
     "collaboratorsNone": "Colaboradores: Nenhum",
     "relatedWorksFound": "{count, plural, =0 {0 trabalhos relacionados encontrados} one {1 trabalho relacionado encontrado} other {# trabalhos relacionados encontrados}}",
+    "relatedWorksStatus": "Trabalhos relacionados: {pending, number} aguardando revisão, {accepted, plural, one {# aceito} other {# aceitos}}",
     "planStatus": {
       "DRAFT": "Rascunho",
       "COMPLETE": "Concluído",

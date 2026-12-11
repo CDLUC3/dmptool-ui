@@ -1,4 +1,6 @@
 ## Added
+- Reworked the Admin page (`/admin`) as a dashboard: a Needs your attention table of the 5 newest open feedback requests and funder template updates, and the section links as a grid via a new `layout` prop on `PageLinkCard` [#657]
+- Split the Organization Projects page (`/admin/projects`) into Plans and Projects tabs. The Plans tab lists every plan in the organization with filters, sorting, CSV export and a Featured checkbox (Featured, template names and Feedback requested are faked in `orgPlansTempStub.ts` until the API provides them), and the Projects tab shows pending and accepted related works per project [#657]
 - Rebuilt the public homepage (`/`) to match dmptool.org. Users go to `/projects` after signing in, and the stats and news use placeholder data until the API is ready [#669]
 - The CDL subheader is only shown to signed-in users [#669]
 - Replaced the "coming soon" stubs with the following static pages: `/about`, `/membership`, `/faq`, `/editorial-board`, `/logos`, `/help` and `/terms` [#612]
@@ -251,6 +253,7 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed template customization notifications on `/admin/notifications` all linking to customization 7 instead of their own customization [#657]
 - Fixed headings showing at body text size on small screens [#669]
 - Fixed the footer's Get Started button always going to `/login`. Signed-in users now go to their projects and plans dashboard (`/projects`). The CDL logo in the footer now links to https://cdlib.org/ in a new tab, and its alt text names the link destination instead of describing the logo as the UCOP logo [#612]
 - Fixed `PageHeader` showing HTML entities in titles, e.g. "Terms of use &amp; Privacy policy" in the heading and browser tab. `stripHtml` escapes characters such as `&`, so the header turns them back into the characters before showing the title [#612]

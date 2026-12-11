@@ -57,6 +57,7 @@ jest.mock('@/components/Admin/NotificationCard', () => ({
       {sections.map((s: any) => (
         <div key={s.id} data-testid={`notification-item-${s.id}`}>
           <span>{s.planTitle}</span>
+          {s.viewLink && <a href={s.viewLink}>view-{s.id}</a>}
           <button onClick={onToggleRead}>toggle-read-{s.id}</button>
         </div>
       ))}
@@ -96,7 +97,7 @@ const mockReadItem = {
   feedback: null,
 };
 
-const createUnreadMock = (items = [mockUnreadItem], nextCursor: string | null = null, totalCount = 1) => ({
+const createUnreadMock = (items: any[] = [mockUnreadItem], nextCursor: string | null = null, totalCount = 1) => ({
   request: {
     query: AdminNotificationsUnreadDocument,
     variables: { paginationOptions: { type: 'CURSOR', limit: 5 } },
@@ -186,6 +187,26 @@ describe('AdminNotificationsPage', () => {
         expect(screen.getByTestId('notification-item-4')).toBeInTheDocument();
         expect(screen.getByText('New Funder Template')).toBeInTheDocument();
       });
+    });
+
+    it('should link each notification to its own plan, template or customization', async () => {
+      const customizationChanged = {
+        ...mockUnreadItem,
+        id: 7,
+        notificationType: AdminNotificationType.TemplateCustomizationChanged,
+        plan: null,
+        feedback: null,
+        templateCustomization: { id: 42, templateName: 'NSF-GEN: Generic' },
+      };
+      const noCustomizationId = { ...customizationChanged, id: 8, templateCustomization: { id: null, templateName: 'Gone' } };
+      renderComponent([createUnreadMock([mockUnreadItem, customizationChanged, noCustomizationId], null, 3), createReadMock()]);
+
+      await waitFor(() => {
+        expect(screen.getByText('view-7')).toHaveAttribute('href', '/template.customize/{"templateCustomizationId":42}');
+      });
+      expect(screen.getByText('view-1')).toHaveAttribute('href', '/projects.dmp.show/{"projectId":5,"dmpId":2}');
+      expect(screen.getByText('view-4')).toHaveAttribute('href', '/template.show/{"templateId":6}');
+      expect(screen.queryByText('view-8')).not.toBeInTheDocument();
     });
 
     it('should show empty unread message when no unread notifications', async () => {

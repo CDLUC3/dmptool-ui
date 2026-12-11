@@ -1,0 +1,92 @@
+.section {
+  margin-bottom: var(--space-8);
+
+  h2 {
+    margin: 0 0 var(--space-4);
+    padding-bottom: var(--space-2);
+  }
+}
+
+.panel {
+  background: var(--bg-white);
+  border-radius: var(--card-border-radius);
+  box-shadow: var(--card-shadow);
+  padding: var(--card-padding);
+}
+
+.intro {
+  margin: 0 0 var(--space-4);
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-color-base);
+}
+
+.tableScroll {
+  overflow-x: auto;
+
+  // Nested to outrank the global table margins
+  .table {
+    width: 100%;
+    min-width: 36rem;
+    margin: 0;
+    font-size: var(--fs-small);
+  }
+
+  th {
+    white-space: nowrap;
+  }
+
+  td {
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.titleCell {
+  overflow-wrap: anywhere;
+
+  a {
+    font-weight: var(--fw-semibold);
+  }
+}
+
+.type {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--fs-xsmall);
+  font-weight: var(--fw-semibold);
+  color: var(--text-color-base);
+}
+
+.dateCell {
+  white-space: nowrap;
+}
+
+.actionColumn {
+  text-align: right !important;
+}
+
+.review {
+  white-space: nowrap;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+  font-size: var(--fs-small);
+  color: var(--text-color-base);
+}
+
+.allLink {
+  margin-left: auto;
+  font-weight: var(--fw-semibold);
+}
