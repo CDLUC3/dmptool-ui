@@ -1,3 +1,5 @@
+# CHANGELOG
+
 ## v0.0.1
 
 ## Added
@@ -839,8 +841,6 @@
 - Prevent the project date from displaying if either `startDate` or `endDate` are not available [#588]
 - Fixed broken links on the `Project overview` page that go to the individual plans [#575]
 - Removed the `Sample text` field from the Question Add/Edit forms for all question types except for `textArea` [#564]
-
-## v0.0.1
 
 - Plan Manage Access [#299]
 - Plan Publish [#299]

@@ -513,6 +513,9 @@ When opening a PR from `development` to `stage`, you can apply one of the follow
 | version:minor | New backwards-compatible functionality (e.g., 1.0.0 -> 1.1.0)           |
 | version:patch | Bug fixes and minor backwards-compatible changes (e.g., 1.0.0 -> 1.0.1) |
 
+### Release Please (testing on `release-test`)
+We are trialling [Release Please](https://github.com/googleapis/release-please) as a replacement for the workflows above. It is set up only on the `release-test` branch (`.github/workflows/release-please.yml`, `release-please-config.json` and `.release-please-manifest.json`), so `development`, `stage` and `main` are not affected. Release Please uses PR titles instead of labels: open PRs into `release-test` with a [conventional commit](https://www.conventionalcommits.org/) title (`fix:` for a patch, `feat:` for a minor, `feat!:` for a major), and squash-merge them. The `pr-title.yml` check flags titles that don't follow this format. After each merge, Release Please opens or updates a Release PR that bumps `package.json` and adds the changes to `CHANGELOG.md`. Merging that Release PR creates a `release-test-vX.Y.Z` tag and a pre-release GitHub Release. Test tags and releases are named `release-test-…` so they can't be mistaken for real ones. Do not merge `release-test` into other branches.
+
 ## Contributing
 1. Clone the repo from github (`git clone git@github.com:CDLUC3/dmsp_frontend_prototype.git`)
 2. Create a new branch prefixing branch with `bug` or `feature` based on type of update (`git checkout -b feature/your-feature`)
