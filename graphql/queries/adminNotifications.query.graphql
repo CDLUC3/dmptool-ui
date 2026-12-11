@@ -117,3 +117,31 @@ query AdminNotifications {
     }
   }
 }
+
+# TODO(api): stands in for an organization-level open feedback requests query (#657 Gap 9)
+query AdminFeedbackRequestNotifications($paginationOptions: PaginationOptions) {
+  adminNotifications(paginationOptions: $paginationOptions) {
+    items {
+      id
+      notificationType
+      created
+      createdBy {
+        id
+        givenName
+        surName
+      }
+      plan {
+        id
+        title
+        project {
+          id
+        }
+      }
+      feedback {
+        id
+        requested
+        completed
+      }
+    }
+  }
+}

@@ -96,6 +96,7 @@ export default function ListsDataCardsPage() {
       modified: "12 Aug 2026",
       collaboratorCount: 3,
       relatedWorksCount: 3,
+      relatedWorksPendingCount: 95,
       createPlanLink: "/projects/coastal-ocean-greenland/dmp/start",
       members: [
         { name: "Dr. Erik Lindström", roles: "Principal Investigator" },
@@ -499,6 +500,7 @@ const perfectProject = {
   modified: "12 Aug 2026",        // shown in the summary strip
   collaboratorCount: 3,           // "Collaborators: You and 2 others"
   relatedWorksCount: 3,           // "3 related works found" (omit to hide)
+  relatedWorksPendingCount: 95,   // optional: "Related works: 95 pending review, 3 accepted"
   createPlanLink: "/projects/coastal-ocean-greenland/dmp/start",
   members: [
     { name: "Dr. Erik Lindström", roles: "Principal Investigator" },

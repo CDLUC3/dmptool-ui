@@ -70,6 +70,10 @@ query AllProjects($term: String, $paginationOptions: PaginationOptions, $filterO
         title
         dmpId
         status
+        visibility
+        registered
+        templateTitle
+        createdBy
         modified
       }
       relatedWorksCount

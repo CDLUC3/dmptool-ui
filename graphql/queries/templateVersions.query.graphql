@@ -98,3 +98,16 @@ query CustomizableTemplates($term: String, $paginationOptions: PaginationOptions
     limit
   }
 }
+# TODO(api): the ORPHANED filter also returns STALE customizations, and STALE on its own returns none.
+# Ask for STALE once that's fixed (#657 Gap 10)
+query TemplateCustomizationsNeedingReview {
+  customizableTemplates(migrationStatus: "ORPHANED") {
+    items {
+      customizationId
+      customizationMigrationStatus
+      customizationLastCustomized
+      versionedTemplateName
+      versionedTemplateAffiliationName
+    }
+  }
+}

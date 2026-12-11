@@ -144,8 +144,8 @@ const AdminNotificationsPage: React.FC = () => {
             ? routePath("template.show", { templateId: Number(item.template.id) })
             : "";
         case AdminNotificationType.TemplateCustomizationChanged:
-          return item.templateCustomization
-            ? routePath("template.customize", { templateCustomizationId: 7 })
+          return item.templateCustomization?.id != null
+            ? routePath("template.customize", { templateCustomizationId: item.templateCustomization.id })
             : "";
         default:
           return "";
