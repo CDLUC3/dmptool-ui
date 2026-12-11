@@ -42,6 +42,7 @@ interface SettingsState {
   includeUnansweredQuestions: boolean;
   includeResearchOutputs: boolean;
   includeRelatedWorks: boolean;
+  includeCustomizations: boolean;
   fontFamily: string;
   fontSize: string;
   lineHeight: string;
@@ -64,6 +65,7 @@ const ProjectsProjectPlanDownloadPage: React.FC = () => {
     includeUnansweredQuestions: false,
     includeResearchOutputs: false,
     includeRelatedWorks: false,
+    includeCustomizations: false,
     fontFamily: 'Tinos, serif',
     fontSize: '11pt',
     lineHeight: '120',
@@ -122,6 +124,7 @@ const ProjectsProjectPlanDownloadPage: React.FC = () => {
         includeUnansweredQuestions: String(settings.includeUnansweredQuestions),
         includeResearchOutputs: String(settings.includeResearchOutputs),
         includeRelatedWorks: String(settings.includeRelatedWorks),
+        includeCustomizations: String(settings.includeCustomizations),
         fontFamily: settings.fontFamily,
         fontSize: settings.fontSize.replace('pt', ''),
         lineHeight: settings.lineHeight,
@@ -325,6 +328,22 @@ const ProjectsProjectPlanDownloadPage: React.FC = () => {
                   </svg>
                 </div>
                 {t('labels.includeUnansweredQuestions')}
+              </Checkbox>
+
+              <Checkbox
+                isSelected={settings.includeCustomizations}
+                onChange={(isSelected: boolean) => setSettings(prev => ({
+                  ...prev,
+                  includeCustomizations: isSelected
+                }))}
+                className={styles.checkboxItem}
+              >
+                <div className={"checkbox"}>
+                  <svg viewBox="0 0 18 18" aria-hidden="true">
+                    <polyline points="1 9 7 14 15 4" />
+                  </svg>
+                </div>
+                {t('labels.includeCustomizations')}
               </Checkbox>
             </div>
           </section>

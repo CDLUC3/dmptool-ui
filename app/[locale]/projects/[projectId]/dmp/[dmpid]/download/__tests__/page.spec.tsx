@@ -251,6 +251,7 @@ describe('ProjectsProjectPlanDownloadPage', () => {
     const includeCoverSheet = screen.getByLabelText('labels.includeCoverSheet');
     const includeSectionHeadings = screen.getByLabelText('labels.includeSectionHeadings');
     const includeQuestionText = screen.getByLabelText('labels.includeQuestionText');
+    const includeCustomizations = screen.getByLabelText('labels.includeCustomizations');
     const includeUnansweredQuestions = screen.getByLabelText('labels.includeUnansweredQuestions');
 
     expect(includeCoverSheet).toBeInTheDocument();
@@ -258,6 +259,10 @@ describe('ProjectsProjectPlanDownloadPage', () => {
     expect(includeQuestionText).toBeInTheDocument();
     expect(includeUnansweredQuestions).toBeInTheDocument();
     // Simulate user selecting options
+    expect(includeCustomizations).not.toBeChecked();
+    fireEvent.click(includeCustomizations);
+    expect(includeCustomizations).toBeChecked();
+
     fireEvent.click(includeCoverSheet);
     expect(includeCoverSheet).toBeChecked();
 
@@ -395,6 +400,7 @@ describe('handleDownload', () => {
     expect(fetchUrl).toContain('includeCoverPage=false');
     expect(fetchUrl).toContain('includeSectionHeadings=true');
     expect(fetchUrl).toContain('includeQuestionText=true');
+    expect(fetchUrl).toContain('includeCustomizations=false');
   });
 
   it('should download DOC format when DOC is selected', async () => {
@@ -441,6 +447,8 @@ describe('handleDownload', () => {
     const coverPageCheckbox = screen.getByLabelText('labels.includeCoverSheet');
     fireEvent.click(coverPageCheckbox);
 
+    fireEvent.click(screen.getByLabelText('labels.includeCustomizations'));
+
     const fontSelect = screen.getByLabelText('Font');
     fireEvent.change(fontSelect, { target: { value: 'roboto' } });
 
@@ -454,6 +462,7 @@ describe('handleDownload', () => {
     const fetchUrl = mockFetch.mock.calls[0][0];
     expect(fetchUrl).toContain('includeCoverPage=true');
     expect(fetchUrl).toContain('fontFamily=roboto');
+    expect(fetchUrl).toContain('includeCustomizations=true');
   });
 
   it('should handle download errors gracefully', async () => {
