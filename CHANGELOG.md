@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## [1.0.0](https://github.com/CDLUC3/dmptool-ui/compare/release-test-v0.1.0...release-test-v1.0.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* Update to README.md that should trigger major update
+
+### Added
+
+* added Release Please documentation in README.md ([ea31473](https://github.com/CDLUC3/dmptool-ui/commit/ea314738afa44e1c79701bfb9a664a863652c46a))
+* Added Release please info in README.md ([5fc4e31](https://github.com/CDLUC3/dmptool-ui/commit/5fc4e3120bf6f7464637b217e551dcb6a00dbc16))
+* Update to README.md that should trigger major update ([1a30dd7](https://github.com/CDLUC3/dmptool-ui/commit/1a30dd76f4b75eb9177d39e322857c14fbb4d6b5))
+
+
+### Fixed
+
+* added comment in release-please.yml ([#1556](https://github.com/CDLUC3/dmptool-ui/issues/1556)) ([7122301](https://github.com/CDLUC3/dmptool-ui/commit/712230180d7195e5f962fd9a96cb34589352b187))
+* Fixed CHANGELOG to have version heading ([1d5ef00](https://github.com/CDLUC3/dmptool-ui/commit/1d5ef0035b480ed8eda307eebe681c1613aec3df))
+* second release please test ([add57dd](https://github.com/CDLUC3/dmptool-ui/commit/add57ddd3fe6d5f26b1f480dfe1b641e510f5eb4))
+* third release please test ([34a7d71](https://github.com/CDLUC3/dmptool-ui/commit/34a7d71b0816397540696829173a5d8ef86506a0))
+
 ## v0.0.1
 
 ## Added
