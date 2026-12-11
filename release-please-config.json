@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "c1ccd562f65062e74414ed1bfc3ef7a2b71a9976",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "release-test",
+      "include-component-in-tag": true,
+      "prerelease": true,
+      "changelog-sections": [
+        { "type": "feat", "section": "Added" },
+        { "type": "perf", "section": "Updated" },
+        { "type": "refactor", "section": "Updated" },
+        { "type": "deps", "section": "Updated" },
+        { "type": "fix", "section": "Fixed" },
+        { "type": "revert", "section": "Removed" },
+        { "type": "chore", "section": "Chore" },
+        { "type": "docs", "section": "Chore", "hidden": true },
+        { "type": "ci", "section": "Chore", "hidden": true },
+        { "type": "test", "section": "Chore", "hidden": true }
+      ]
+    }
+  }
+}

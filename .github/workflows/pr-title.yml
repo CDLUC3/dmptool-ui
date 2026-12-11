@@ -1,0 +1,34 @@
+name: PR title
+
+# Release Please reads commit messages. With squash merges, the PR title becomes
+# the commit message, so every PR title must be a conventional commit
+# (feat:, fix:, chore:, ...). This check fails the PR if it isn't.
+#
+# TEST SETUP: limited to PRs into release-test.
+on:
+  pull_request_target:
+    branches: [release-test]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  conventional-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            deps
+            revert
+            chore
+            docs
+            ci
+            test

@@ -1,0 +1,44 @@
+name: Release Please
+
+# TEST SETUP: runs only on pushes to the release-test branch.
+# It opens/updates a Release PR into release-test. Nothing is tagged or
+# released until a person merges that Release PR.
+#
+# Test-only settings in release-please-config.json keep this apart from real
+# releases: tags are named release-test-vX.Y.Z and GitHub Releases are marked
+# pre-release. bootstrap-sha is the tip of release-test when the test started.
+# For the real setup on main, drop package-name / include-component-in-tag /
+# prerelease, set "include-v-in-tag": false, and replace bootstrap-sha with
+# "last-release-sha": "<commit of the last v0.x.y release tag>".
+on:
+  push:
+    branches: [release-test]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate GitHub App Token
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          target-branch: release-test
+
+      # Shows what Release Please did on this run (visible in the Actions log).
+      - name: Summary
+        run: |
+          echo "release_created=${{ steps.release.outputs.release_created }}"
+          echo "tag_name=${{ steps.release.outputs.tag_name }}"
