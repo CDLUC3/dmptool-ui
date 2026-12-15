@@ -1782,6 +1782,8 @@ export type Mutation = {
   createTemplateVersion?: Maybe<Template>;
   /** Deactivate the specified user Account (Admin only) */
   deactivateUser?: Maybe<User>;
+  /** Disconnect the current user from their ORCID */
+  disconnectOrcid?: Maybe<User>;
   /** Disconnect the current user from their affiliation's SSO */
   disconnectSSO?: Maybe<User>;
   /** Finalizes the upload of an affiliation logo to the CloudFront CDN S3 bucket. The logoName should equal the 'key' from the fields returned by the generateLogoUploadURL mutation. */
@@ -3862,7 +3864,7 @@ export type PublicPlanSearchOptions = {
   offset?: InputMaybe<Scalars['Int']['input']>;
   /** The search term to use for the public plans search */
   query?: InputMaybe<Scalars['String']['input']>;
-  /** The sort field and direction. Options are 'featured', 'created,desc', 'title,asc'. Default is 'featured' */
+  /** The sort field and direction. Options are 'featured', 'created,desc', 'created,asc', 'title,asc'. Default is 'featured' */
   sort?: InputMaybe<Scalars['String']['input']>;
   /** The subjects to filter the public plans search results by */
   subjects?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -3885,7 +3887,7 @@ export type PublicPlanSearchResult = {
   ownerAffiliationName?: Maybe<Scalars['String']['output']>;
   /** The URI for the affiliation that owns the plan */
   ownerAffiliationURI?: Maybe<Scalars['String']['output']>;
-  /** The name of the owner of the plan */
+  /** The name of the primary contact for the plan (the project's PRIMARY collaborator), e.g. Jane Doe */
   ownerName?: Maybe<Scalars['String']['output']>;
   /** The ORCID of the owner of the plan */
   ownerORCID?: Maybe<Scalars['String']['output']>;
@@ -6426,8 +6428,8 @@ export type VersionedCustomQuestion = {
   created?: Maybe<Scalars['String']['output']>;
   /** The user who created the Object */
   createdById?: Maybe<Scalars['Int']['output']>;
-  /** The CustomQuestion this is a snapshot of */
-  customQuestionId: Scalars['Int']['output'];
+  /** The CustomQuestion this is a snapshot of, or null when that custom question has since been deleted */
+  customQuestionId?: Maybe<Scalars['Int']['output']>;
   /** Errors associated with the Object */
   errors?: Maybe<VersionedCustomQuestionErrors>;
   /** Guidance to help the user answer this question */
@@ -6578,8 +6580,8 @@ export type VersionedGuidanceGroup = {
   errors?: Maybe<VersionedGuidanceGroupErrors>;
   /** The GuidanceGroup this is a snapshot of */
   guidanceGroup?: Maybe<GuidanceGroup>;
-  /** The GuidanceGroup this is a snapshot of */
-  guidanceGroupId: Scalars['Int']['output'];
+  /** The GuidanceGroup this is a snapshot of, or null when that guidance group has since been deleted */
+  guidanceGroupId?: Maybe<Scalars['Int']['output']>;
   /** The unique identifier for the Object */
   id?: Maybe<Scalars['Int']['output']>;
   /** The timestamp when the Object was last modified */
@@ -6640,8 +6642,8 @@ export type VersionedQuestion = {
   modifiedById?: Maybe<Scalars['Int']['output']>;
   /** Owner affiliation for the question */
   ownerAffiliation?: Maybe<Affiliation>;
-  /** Id of the original question that was versioned */
-  questionId: Scalars['Int']['output'];
+  /** Id of the original question that was versioned, or null when that question has since been deleted */
+  questionId?: Maybe<Scalars['Int']['output']>;
   /** This will be used as a sort of title for the Question */
   questionText?: Maybe<Scalars['String']['output']>;
   /** To indicate whether the question is required to be completed */
@@ -7522,7 +7524,7 @@ export type AddQuestionCustomizationMutationVariables = Exact<{
 }>;
 
 
-export type AddQuestionCustomizationMutation = { __typename?: 'Mutation', addQuestionCustomization: { __typename?: 'QuestionCustomization', id?: number | null, guidanceText?: string | null, migrationStatus?: TemplateCustomizationMigrationStatus | null, modified?: string | null, questionId: number, sampleText?: string | null, templateCustomizationId: number, errors?: { __typename?: 'QuestionCustomizationErrors', general?: string | null, guidanceText?: string | null, migrationStatus?: string | null, questionId?: string | null, sampleText?: string | null, templateCustomizationId?: string | null } | null, versionedQuestion?: { __typename?: 'VersionedQuestion', id?: number | null, guidanceText?: string | null, displayOrder?: number | null, modified?: string | null, questionId: number, ownerAffiliation?: { __typename?: 'Affiliation', displayName: string, id?: number | null } | null } | null } };
+export type AddQuestionCustomizationMutation = { __typename?: 'Mutation', addQuestionCustomization: { __typename?: 'QuestionCustomization', id?: number | null, guidanceText?: string | null, migrationStatus?: TemplateCustomizationMigrationStatus | null, modified?: string | null, questionId: number, sampleText?: string | null, templateCustomizationId: number, errors?: { __typename?: 'QuestionCustomizationErrors', general?: string | null, guidanceText?: string | null, migrationStatus?: string | null, questionId?: string | null, sampleText?: string | null, templateCustomizationId?: string | null } | null, versionedQuestion?: { __typename?: 'VersionedQuestion', id?: number | null, guidanceText?: string | null, displayOrder?: number | null, modified?: string | null, questionId?: number | null, ownerAffiliation?: { __typename?: 'Affiliation', displayName: string, id?: number | null } | null } | null } };
 
 export type UpdateQuestionCustomizationMutationVariables = Exact<{
   input: UpdateQuestionCustomizationInput;
@@ -7762,6 +7764,11 @@ export type UpdateUserInfoMutationVariables = Exact<{
 
 
 export type UpdateUserInfoMutation = { __typename?: 'Mutation', updateUserInfo?: { __typename?: 'User', id?: number | null, givenName?: string | null, surName?: string | null, languageId: string, email?: string | null, errors?: { __typename?: 'UserErrors', general?: string | null, email?: string | null, password?: string | null, role?: string | null } | null, affiliation?: { __typename?: 'Affiliation', id?: number | null, name: string, searchName: string, uri: string } | null } | null };
+
+export type DisconnectFromOrcidMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type DisconnectFromOrcidMutation = { __typename?: 'Mutation', disconnectOrcid?: { __typename?: 'User', id?: number | null, orcid?: any | null, errors?: { __typename?: 'UserErrors', general?: string | null } | null } | null };
 
 export type DisconnectFromSsoMutationVariables = Exact<{ [key: string]: never; }>;
 
@@ -8064,7 +8071,7 @@ export type CustomizationPreviewTemplateQueryVariables = Exact<{
 }>;
 
 
-export type CustomizationPreviewTemplateQuery = { __typename?: 'Query', versionedTemplate?: { __typename?: 'VersionedTemplate', id?: number | null, name: string, version: string, owner?: { __typename?: 'Affiliation', uri: string, displayName: string, displayAbbreviation?: string | null, acronyms?: Array<string> | null } | null, versionedSections?: Array<{ __typename?: 'VersionedSection', id?: number | null, name: string, introduction?: string | null, requirements?: string | null, guidance?: string | null, displayOrder: number, tags?: Array<{ __typename?: 'Tag', id?: number | null, name: string } | null> | null, versionedQuestions?: Array<{ __typename?: 'VersionedQuestion', id?: number | null, displayOrder?: number | null, questionText?: string | null, requirementText?: string | null, guidanceText?: string | null, sampleText?: string | null, useSampleTextAsDefault?: boolean | null, required?: boolean | null, json?: string | null, questionId: number, displayLogicAction?: QuestionConditionActionType | null, displayLogicMatchType?: QuestionConditionMatchType | null, tags?: Array<{ __typename?: 'Tag', id?: number | null, name: string } | null> | null, versionedQuestionConditions?: Array<{ __typename?: 'VersionedQuestionCondition', id?: number | null }> | null }> | null }> | null } | null };
+export type CustomizationPreviewTemplateQuery = { __typename?: 'Query', versionedTemplate?: { __typename?: 'VersionedTemplate', id?: number | null, name: string, version: string, owner?: { __typename?: 'Affiliation', uri: string, displayName: string, displayAbbreviation?: string | null, acronyms?: Array<string> | null } | null, versionedSections?: Array<{ __typename?: 'VersionedSection', id?: number | null, name: string, introduction?: string | null, requirements?: string | null, guidance?: string | null, displayOrder: number, tags?: Array<{ __typename?: 'Tag', id?: number | null, name: string } | null> | null, versionedQuestions?: Array<{ __typename?: 'VersionedQuestion', id?: number | null, displayOrder?: number | null, questionText?: string | null, requirementText?: string | null, guidanceText?: string | null, sampleText?: string | null, useSampleTextAsDefault?: boolean | null, required?: boolean | null, json?: string | null, questionId?: number | null, displayLogicAction?: QuestionConditionActionType | null, displayLogicMatchType?: QuestionConditionMatchType | null, tags?: Array<{ __typename?: 'Tag', id?: number | null, name: string } | null> | null, versionedQuestionConditions?: Array<{ __typename?: 'VersionedQuestionCondition', id?: number | null }> | null }> | null }> | null } | null };
 
 export type CustomizationPreviewConditionGroupsQueryVariables = Exact<{
   versionedQuestionId: Scalars['Int']['input'];
@@ -8374,7 +8381,7 @@ export type SectionVersionsQueryVariables = Exact<{
 }>;
 
 
-export type SectionVersionsQuery = { __typename?: 'Query', sectionVersions?: Array<{ __typename?: 'VersionedSection', id?: number | null, versionedQuestions?: Array<{ __typename?: 'VersionedQuestion', id?: number | null, questionText?: string | null, json?: string | null, questionId: number }> | null, section?: { __typename?: 'Section', id?: number | null } | null } | null> | null };
+export type SectionVersionsQuery = { __typename?: 'Query', sectionVersions?: Array<{ __typename?: 'VersionedSection', id?: number | null, versionedQuestions?: Array<{ __typename?: 'VersionedQuestion', id?: number | null, questionText?: string | null, json?: string | null, questionId?: number | null }> | null, section?: { __typename?: 'Section', id?: number | null } | null } | null> | null };
 
 export type SectionsDisplayOrderQueryVariables = Exact<{
   templateId: Scalars['Int']['input'];
@@ -8632,6 +8639,7 @@ export const UpdateTemplateLinkDocument = {"kind":"Document","definitions":[{"ki
 export const RemoveTemplateLinkDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"RemoveTemplateLink"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"templateLinkId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"removeTemplateLink"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"templateLinkId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"templateLinkId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"general"}}]}}]}}]}}]} as unknown as DocumentNode<RemoveTemplateLinkMutation, RemoveTemplateLinkMutationVariables>;
 export const UpdateUserProfileDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateUserProfile"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UpdateUserProfileInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateUserProfile"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"givenName"}},{"kind":"Field","name":{"kind":"Name","value":"surName"}},{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"general"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"password"}},{"kind":"Field","name":{"kind":"Name","value":"role"}}]}},{"kind":"Field","name":{"kind":"Name","value":"affiliation"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"searchName"}},{"kind":"Field","name":{"kind":"Name","value":"uri"}}]}},{"kind":"Field","name":{"kind":"Name","value":"languageId"}},{"kind":"Field","name":{"kind":"Name","value":"email"}}]}}]}}]} as unknown as DocumentNode<UpdateUserProfileMutation, UpdateUserProfileMutationVariables>;
 export const UpdateUserInfoDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateUserInfo"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UpdateUserInfoInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateUserInfo"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"givenName"}},{"kind":"Field","name":{"kind":"Name","value":"surName"}},{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"general"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"password"}},{"kind":"Field","name":{"kind":"Name","value":"role"}}]}},{"kind":"Field","name":{"kind":"Name","value":"affiliation"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"searchName"}},{"kind":"Field","name":{"kind":"Name","value":"uri"}}]}},{"kind":"Field","name":{"kind":"Name","value":"languageId"}},{"kind":"Field","name":{"kind":"Name","value":"email"}}]}}]}}]} as unknown as DocumentNode<UpdateUserInfoMutation, UpdateUserInfoMutationVariables>;
+export const DisconnectFromOrcidDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DisconnectFromOrcid"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"disconnectOrcid"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"orcid"}},{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"general"}}]}}]}}]}}]} as unknown as DocumentNode<DisconnectFromOrcidMutation, DisconnectFromOrcidMutationVariables>;
 export const DisconnectFromSsoDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DisconnectFromSSO"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"disconnectSSO"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"hasSSO"}},{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"general"}}]}}]}}]}}]} as unknown as DocumentNode<DisconnectFromSsoMutation, DisconnectFromSsoMutationVariables>;
 export const AddUserEmailDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"AddUserEmail"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"email"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"isPrimary"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"addUserEmail"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"email"},"value":{"kind":"Variable","name":{"kind":"Name","value":"email"}}},{"kind":"Argument","name":{"kind":"Name","value":"isPrimary"},"value":{"kind":"Variable","name":{"kind":"Name","value":"isPrimary"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"general"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"email"}}]}},{"kind":"Field","name":{"kind":"Name","value":"isPrimary"}},{"kind":"Field","name":{"kind":"Name","value":"isConfirmed"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}}]}}]}}]} as unknown as DocumentNode<AddUserEmailMutation, AddUserEmailMutationVariables>;
 export const RemoveUserEmailDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"RemoveUserEmail"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"email"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"removeUserEmail"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"email"},"value":{"kind":"Variable","name":{"kind":"Name","value":"email"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errors"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"general"}},{"kind":"Field","name":{"kind":"Name","value":"userId"}},{"kind":"Field","name":{"kind":"Name","value":"email"}}]}}]}}]}}]} as unknown as DocumentNode<RemoveUserEmailMutation, RemoveUserEmailMutationVariables>;

@@ -239,7 +239,7 @@ const PlanOverviewPage: React.FC = () => {
   // Initialize completed feedbackmutation
   const [completeFeedbackMutation, { error: completeFeedbackError }] = useMutation(CompleteFeedbackDocument);
 
-  // Check for returned GraphQL errors from feedback queries and mutations, and set error messages in state to be displayed in UI 
+  // Check for returned GraphQL errors from feedback queries and mutations, and set error messages in state to be displayed in UI
   useEffect(() => {
     const newErrors: string[] = [];
     if (feedbackError) newErrors.push(feedbackError.message);
@@ -1178,7 +1178,11 @@ const PlanOverviewPage: React.FC = () => {
               >
                 <Heading slot="title">{t("publishModal.publish.visibilityTitle")}</Heading>
 
-                <p>{t("publishModal.publish.visibilityDescription")}</p>
+                {me?.me?.orcid ? (
+                  <p>{t("publishModal.publish.visibilityDescriptionWithOrcid")}</p>
+                ) : (
+                  <p>{t("publishModal.publish.visibilityDescription")}</p>
+                )}
 
                 <Heading level={2}>{t("publishModal.publish.visibilityOptionsTitle")}</Heading>
 

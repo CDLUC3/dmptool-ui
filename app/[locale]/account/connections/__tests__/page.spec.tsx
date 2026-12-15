@@ -7,6 +7,7 @@ const mockToastAdd = jest.fn();
 const mockUseQuery = jest.fn();
 const mockUseMutation = jest.fn();
 const mockDisconnectFromSso = jest.fn();
+const mockDisconnectFromOrcid = jest.fn();
 const mockRefetch = jest.fn();
 const mockLogECS = jest.fn();
 const mockRoutePath = jest.fn(() => '/account/connections');
@@ -21,7 +22,7 @@ let mockSearchParams = new URLSearchParams();
 
 jest.mock('@apollo/client/react', () => ({
   useQuery: () => mockUseQuery(),
-  useMutation: () => mockUseMutation(),
+  useMutation: (...args: unknown[]) => mockUseMutation(...args),
 }));
 
 jest.mock('@/context/ToastContext', () => ({
@@ -120,7 +121,12 @@ describe('ConnectionsPage', () => {
       loading: false,
       refetch: mockRefetch,
     });
-    mockUseMutation.mockReturnValue([mockDisconnectFromSso, { loading: false }]);
+    mockDisconnectFromOrcid.mockReset();
+    mockUseMutation.mockImplementation((document: { definitions?: { name?: { value?: string } }[] }) => {
+      const operationName = document.definitions?.find((definition) => definition.name)?.name?.value;
+      const mutation = operationName === 'DisconnectFromOrcid' ? mockDisconnectFromOrcid : mockDisconnectFromSso;
+      return [mutation, { loading: false }];
+    });
   });
 
   afterEach(() => {
@@ -130,7 +136,7 @@ describe('ConnectionsPage', () => {
 
   it('renders only the ORCID connection when SSO is not enabled', async () => {
     mockUseQuery.mockReturnValue({
-      data: { me: { email: 'person@example.edu', ssoEntityId: null, hasSSO: false } },
+      data: { me: { email: 'person@example.edu', ssoEntityId: null, hasSSO: false, orcid: 'https://orcid.org/0000-0001-2345-6789' } },
       loading: false,
       refetch: mockRefetch,
     });
@@ -234,17 +240,30 @@ describe('ConnectionsPage', () => {
     expect(screen.getByTestId('loading')).toHaveTextContent('loading');
   });
 
-  it('connects and disconnects ORCID with success notifications', async () => {
+  it('notifies after the ORCID callback and disconnects successfully', async () => {
+    mockSearchParams = new URLSearchParams('linked-orcid=true');
+    mockUseQuery.mockReturnValue({
+      data: { me: { id: 'user-1', email: 'person@example.edu', ssoEntityId: null, hasSSO: false } },
+      loading: false,
+      refetch: mockRefetch,
+    });
+    mockDisconnectFromOrcid.mockResolvedValue({
+      data: { disconnectOrcid: { id: 'user-1', orcid: null, errors: null } },
+    });
+
     await renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'orcid-connect' }));
     expect(await screen.findByRole('button', { name: 'orcid-disconnect' })).toBeInTheDocument();
-    expect(mockToastAdd).toHaveBeenLastCalledWith('orcidConnection.connectSuccess', { type: 'success' });
+    expect(mockToastAdd).toHaveBeenLastCalledWith('orcidConnection.connectSuccess', {
+      type: 'success',
+      timeout: 3000,
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'orcid-disconnect' }));
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'orcid-connect' })).toBeInTheDocument();
     });
+    expect(mockDisconnectFromOrcid).toHaveBeenCalledTimes(1);
     expect(mockToastAdd).toHaveBeenLastCalledWith('orcidConnectionConnected.disconnectSuccess', { type: 'success' });
   });
 
