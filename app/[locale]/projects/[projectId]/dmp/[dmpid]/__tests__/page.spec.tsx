@@ -273,21 +273,9 @@ describe('PlanOverviewPage', () => {
     mockUseQuery.mockClear();
   });
 
-  const originalEnv = process.env;
-
   afterEach(() => {
     jest.clearAllMocks();
-    process.env = originalEnv;
   });
-
-  // The narrative preview only uses the local narrative port when the app itself runs on localhost.
-  const setLocalhostBaseUrl = () => {
-    process.env = {
-      ...originalEnv,
-      NEXT_PUBLIC_BASE_URL: 'http://localhost:3000',
-      NEXT_PUBLIC_NARRATIVE_ENDPOINT: undefined,
-    };
-  };
 
 
   it('should render NotificationHeader when planFeedbackStatus.status is REQUESTED and user is an Org Admin', async () => {
@@ -573,7 +561,7 @@ describe('PlanOverviewPage', () => {
     // // Check sidebar items
     const sidebar = screen.getByTestId('sidebar-panel');
     expect(sidebar).toBeInTheDocument();
-    expect(within(sidebar).getByRole('link', { name: 'buttons.preview' })).toBeInTheDocument();
+    expect(within(sidebar).queryByRole('link', { name: 'buttons.preview' })).not.toBeInTheDocument();
     expect(within(sidebar).getByRole('button', { name: 'buttons.publish' })).toBeInTheDocument();
     expect(within(sidebar).getByRole('heading', { name: 'status.feedback.title' })).toBeInTheDocument();
     expect(within(sidebar).getByRole('heading', { name: 'status.title' })).toBeInTheDocument();
@@ -640,7 +628,6 @@ describe('PlanOverviewPage', () => {
     // Check sidebar items
     const sidebar = screen.getByTestId('sidebar-panel');
     expect(sidebar).toBeInTheDocument();
-    expect(within(sidebar).queryByRole('link', { name: 'buttons.preview' })).not.toBeInTheDocument();
     expect(within(sidebar).getByRole('button', { name: 'buttons.publish' })).toBeInTheDocument();
     expect(within(sidebar).getByRole('heading', { name: 'status.feedback.title' })).toBeInTheDocument();
     expect(within(sidebar).getByRole('button', { name: 'links.request' })).toBeInTheDocument();
@@ -1740,114 +1727,6 @@ describe('PlanOverviewPage', () => {
     })
 
     expect(screen.getByText('There was an error changing title')).toBeInTheDocument();
-  });
-
-  it('should include correct link href for Preview button', async () => {
-    setLocalhostBaseUrl();
-    const updatedMockPlanData = {
-      ...mockPlanData.plan,
-      id: null,
-      dmpId: "https://doi.org/10.2312/123",
-      registered: null,
-      title: null,
-      status: null
-    };
-
-    // Create references OUTSIDE mockImplementation to prevent maximum update depth exceeded error
-    const planQueryReturn = {
-      data: { plan: updatedMockPlanData },
-      loading: false,
-      error: null,
-      refetch: jest.fn(),
-    };
-
-    const feedbackQueryReturn = {
-      data: null,
-      loading: false,
-      error: undefined,
-    };
-
-
-    // Override mock for this test
-    mockUseQuery.mockImplementation((document) => {
-      if (document === PlanDocument) {
-        return planQueryReturn;
-      }
-
-      if (document === PlanFeedbackStatusDocument) {
-        return feedbackQueryReturn;
-      }
-
-      return {
-        data: null,
-        loading: false,
-        error: undefined,
-        /* eslint-disable @typescript-eslint/no-explicit-any */
-      } as any;
-    });
-
-    render(<PlanOverviewPage />);
-
-    // Check sidebar items
-    const sidebar = screen.getByTestId('sidebar-panel');
-    expect(sidebar).toBeInTheDocument();
-    const previewLink = within(sidebar).getByRole('link', { name: 'buttons.preview' });
-    expect(previewLink).toBeInTheDocument();
-    expect(previewLink).toHaveAttribute('href', 'http://localhost:3030/dmps/10.2312/123/narrative.html?includeCoverSheet=false&includeResearchOutputs=false&includeRelatedWorks=false');
-  });
-
-  it('should include correct link href for Preview button when DOI is not in a common format', async () => {
-    setLocalhostBaseUrl();
-    const updatedMockPlanData = {
-      ...mockPlanData.plan,
-      id: null,
-      dmpId: "doi:10.1234/abcd",
-      registered: null,
-      title: null,
-      status: null
-    };
-
-    // Create references OUTSIDE mockImplementation to prevent maximum update depth exceeded error
-    const planQueryReturn = {
-      data: { plan: updatedMockPlanData },
-      loading: false,
-      error: null,
-      refetch: jest.fn(),
-    };
-
-    const feedbackQueryReturn = {
-      data: null,
-      loading: false,
-      error: undefined,
-    };
-
-
-    // Override mock for this test
-    mockUseQuery.mockImplementation((document) => {
-      if (document === PlanDocument) {
-        return planQueryReturn;
-      }
-
-      if (document === PlanFeedbackStatusDocument) {
-        return feedbackQueryReturn;
-      }
-
-      return {
-        data: null,
-        loading: false,
-        error: undefined,
-        /* eslint-disable @typescript-eslint/no-explicit-any */
-      } as any;
-    });
-
-    render(<PlanOverviewPage />);
-
-    // Check sidebar items
-    const sidebar = screen.getByTestId('sidebar-panel');
-    expect(sidebar).toBeInTheDocument();
-    const previewLink = within(sidebar).getByRole('link', { name: 'buttons.preview' });
-    expect(previewLink).toBeInTheDocument();
-    expect(previewLink).toHaveAttribute('href', 'http://localhost:3030/dmps/10.1234/abcd/narrative.html?includeCoverSheet=false&includeResearchOutputs=false&includeRelatedWorks=false');
   });
 
   it('should pass accessibility tests for the page header and plan overview', async () => {

@@ -132,13 +132,84 @@ describe("answerUtils", () => {
         ).toEqual({ type: "selectBox", answer: "Oregon", comment: "note" });
       });
 
-      it("leaves the answer empty when no option is marked selected", () => {
+      it("saves an empty string when no option is marked selected", () => {
         expect(
           withAdditionalComment(null, "selectBox", "note", {
             type: "selectBox",
             options: [{ label: "Oregon", value: "Oregon" }],
           })
-        ).toEqual({ type: "selectBox", answer: null, comment: "note" });
+        ).toEqual({ type: "selectBox", answer: "", comment: "note" });
+      });
+    });
+
+    describe("radio buttons default option", () => {
+      const parsedJson = {
+        type: "radioButtons",
+        options: [
+          { label: "Yes", value: "Yes", selected: true },
+          { label: "No", value: "No" },
+        ],
+      };
+
+      it.each([
+        ["missing", null],
+        ["null", { type: "radioButtons", answer: null }],
+        ["empty", { type: "radioButtons", answer: "" }],
+      ])("uses the default option when the answer is %s", (_label, draft) => {
+        expect(withAdditionalComment(draft, "radioButtons", "note", parsedJson)).toEqual({
+          type: "radioButtons",
+          answer: "Yes",
+          comment: "note",
+        });
+      });
+
+      it("saves an empty string when no option is marked selected", () => {
+        expect(
+          withAdditionalComment(null, "radioButtons", "note", {
+            type: "radioButtons",
+            options: [{ label: "Yes", value: "Yes" }],
+          })
+        ).toEqual({ type: "radioButtons", answer: "", comment: "note" });
+      });
+    });
+
+    describe.each(["checkBoxes", "multiselectBox"])("%s default options", (questionType) => {
+      const parsedJson = {
+        type: questionType,
+        options: [
+          { label: "Alpha", value: "Alpha", selected: true },
+          { label: "Beta", value: "Beta" },
+          { label: "Gamma", value: "Gamma", selected: true },
+        ],
+      };
+
+      it.each([
+        ["missing", null],
+        ["null", { type: questionType, answer: null }],
+      ])("uses every default option when the answer is %s", (_label, draft) => {
+        expect(withAdditionalComment(draft, questionType, "note", parsedJson)).toEqual({
+          type: questionType,
+          answer: ["Alpha", "Gamma"],
+          comment: "note",
+        });
+      });
+
+      it("keeps a chosen answer, including an empty one, over the defaults", () => {
+        expect(
+          withAdditionalComment({ type: questionType, answer: ["Beta"] }, questionType, "note", parsedJson)
+        ).toEqual({ type: questionType, answer: ["Beta"], comment: "note" });
+        expect(
+          withAdditionalComment({ type: questionType, answer: [] }, questionType, "note", parsedJson)
+        ).toEqual({ type: questionType, answer: [], comment: "note" });
+      });
+
+      it("saves an empty array when no option is marked selected", () => {
+        expect(
+          withAdditionalComment(null, questionType, "note", {
+            type: questionType,
+            options: [{ label: "Alpha", value: "Alpha" }],
+          })
+        ).toEqual({ type: questionType, answer: [], comment: "note" });
       });
     });
   });
