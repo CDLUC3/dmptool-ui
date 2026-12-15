@@ -40,6 +40,7 @@ import {
 
 // Hooks
 import { useScrollToTop } from '@/hooks/scrollToTop';
+import { useProjectRelatedWorksCounts, withRelatedWorksCounts } from '@/app/hooks/useProjectRelatedWorksCounts';
 import { logECS, routePath } from '@/utils/index';
 import { handleApolloError } from '@/utils/index';
 import styles from './ProjectsListPage.module.scss';
@@ -79,6 +80,7 @@ const ProjectsListPage: React.FC = () => {
   const [searchNextCursor, setSearchNextCursor] = useState<string | null>(null);
   const [searchTotalCount, setSearchTotalCount] = useState<number | null>(0);
   const isSearchFetchRef = useRef(false);
+  const relatedWorksCounts = useProjectRelatedWorksCounts([...projects, ...searchResults].map((project) => project.id));
 
   const Global = useTranslations('Global');
   const Project = useTranslations('ProjectsListPage');
@@ -541,7 +543,7 @@ const ProjectsListPage: React.FC = () => {
                 {searchResults.map((project, index) => (
                   <ProjectListItem
                     key={project.id ?? `search-${index}`}
-                    item={project}
+                    item={withRelatedWorksCounts(project, relatedWorksCounts)}
                     data-index={index}
                   />
                 ))}
@@ -590,7 +592,7 @@ const ProjectsListPage: React.FC = () => {
                 {projects.map((project, index) => (
                   <ProjectListItem
                     key={project.id ?? `project-${index}`}
-                    item={project}
+                    item={withRelatedWorksCounts(project, relatedWorksCounts)}
                     data-index={index}
                   />
                 ))}
