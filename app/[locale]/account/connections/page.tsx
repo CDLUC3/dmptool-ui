@@ -254,19 +254,28 @@ const ConnectionsPage: React.FC = () => {
 
     // If the query string contains the parameter "linked=true", then the user has just linked their account to an SSO
     // provider. Show a success toast and remove the query parameter from the URL.
-    const wasJustLinkedToSso: boolean = searchParams.get("linked") === "true";
-    if (wasJustLinkedToSso) {
+    const wasJustLinkedToSso: string | null = searchParams.get("linked");
+    if (wasJustLinkedToSso === "true") {
       processedSsoCallback.current = true;
       const successMessage = t("ssoConnection.connectSuccess");
       toast.add(successMessage, { type: "success", timeout: 3000 });
+    } else if (wasJustLinkedToSso !== null) {
+      // If the query string contains the parameter "linked" but it is not "true", then the SSO connection failed.
+      processedSsoCallback.current = true;
+      const errorMessage = t("ssoConnection.connectError");
+      toast.add(errorMessage, { type: "error", timeout: 3000 });
     }
 
-    const wasJustLinkedToOrcid: boolean = searchParams.get("linked-orcid") === "true";
-    if (wasJustLinkedToOrcid) {
+    const wasJustLinkedToOrcid: string | null = searchParams.get("linked-orcid");
+    if (wasJustLinkedToOrcid === "true") {
       processOrcidCallback.current = true;
       setIsOrcidConnected(true);
       const successMessage = t("orcidConnection.connectSuccess");
       toast.add(successMessage, { type: "success", timeout: 3000 });
+    } else if (wasJustLinkedToOrcid !== null) {
+      processOrcidCallback.current = true;
+      const errorMessage = t("orcidConnection.connectError");
+      toast.add(errorMessage, { type: "error", timeout: 3000 });
     }
 
     if (wasJustLinkedToSso || wasJustLinkedToOrcid) {

@@ -283,7 +283,8 @@
       "title": "Single Sign On",
       "content": "Connect your account so that you can log into DMP Tool via your institution.",
       "btnText": "Connect institutional credentials",
-      "connectSuccess": "Your institutional credentials have been connected."
+      "connectSuccess": "Your institutional credentials have been connected.",
+      "connectError": "There was an error connecting your institutional credentials. Please try again later."
     },
     "ssoConnectionConnected": {
       "connectedBadge": "Connected",

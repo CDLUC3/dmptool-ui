@@ -276,7 +276,8 @@
       "title": "Cadastro único",
       "content": "Conecte sua conta para poder entrar na Ferramenta DMP através de sua instituição.",
       "btnText": "Conectar credenciais institucionais",
-      "connectSuccess": "Suas credenciais institucionais foram conectadas."
+      "connectSuccess": "Suas credenciais institucionais foram conectadas.",
+      "connectError": "Houve um erro ao conectar suas credenciais institucionais. Por favor, tente novamente mais tarde."
     },
     "ssoConnectionConnected": {
       "connectedBadge": "Conectado",
