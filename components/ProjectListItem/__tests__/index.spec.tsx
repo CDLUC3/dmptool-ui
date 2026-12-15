@@ -176,6 +176,38 @@ describe("ProjectListItem", () => {
     expect(screen.queryByText("relatedWorksFound")).not.toBeInTheDocument();
   });
 
+  it("shows pending and accepted related works counts when a pending count is provided", () => {
+    const t = jest.fn((key: string, values?: Record<string, unknown>) =>
+      values ? `${key} ${JSON.stringify(values)}` : key,
+    );
+    const { useTranslations } = jest.requireMock("next-intl");
+    (useTranslations as jest.Mock).mockImplementation(() => t);
+
+    try {
+      render(<ProjectListItem item={{ ...mockProjectItem, relatedWorksCount: 3, relatedWorksPendingCount: 95 }} />);
+
+      const status = screen.getByText('relatedWorksStatus {"pending":95,"accepted":3}');
+      expect(status.className).toContain("statusItemAlert");
+      expect(screen.queryByText(/relatedWorksFound/)).not.toBeInTheDocument();
+    } finally {
+      (useTranslations as jest.Mock).mockImplementation(() => jest.fn((key) => key));
+    }
+  });
+
+  it("does not highlight the related works counts when nothing is pending", () => {
+    render(<ProjectListItem item={{ ...mockProjectItem, relatedWorksCount: undefined, relatedWorksPendingCount: 0 }} />);
+
+    const status = screen.getByText("relatedWorksStatus");
+    expect(status.className).not.toContain("statusItemAlert");
+  });
+
+  it("falls back to the accepted count when no pending count is provided", () => {
+    render(<ProjectListItem item={{ ...mockProjectItem, relatedWorksCount: 3, relatedWorksPendingCount: null }} />);
+
+    expect(screen.getByText("relatedWorksFound")).toBeInTheDocument();
+    expect(screen.queryByText("relatedWorksStatus")).not.toBeInTheDocument();
+  });
+
   it("uses a view label and hides the create link when isReadOnly", () => {
     render(<ProjectListItem item={{ ...mockProjectItem, defaultExpanded: true }} isReadOnly={true} />);
 

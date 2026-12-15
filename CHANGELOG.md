@@ -1,4 +1,6 @@
 ## Added
+- Reworked the Admin page (`/admin`) as a dashboard: a Needs your attention table of the 5 newest open feedback requests and funder template updates, and the section links as a grid via a new `layout` prop on `PageLinkCard` [#657]
+- Split the Organization Projects page (`/admin/projects`) into Plans and Projects tabs. The Plans tab lists every plan in the organization with filters, sorting, CSV export and a Featured checkbox (Featured, template names and Feedback requested are faked in `orgPlansTempStub.ts` until the API provides them), and the Projects tab shows pending and accepted related works per project [#657]
 - Added an "Include questions added by my organization" checkbox (unchecked by default) to the plan download page, which sends the new `includeCustomizations` option to the narrative generator [#633]
 - Rebuilt the public homepage (`/`) to match dmptool.org. Users go to `/projects` after signing in, and the stats and news use placeholder data until the API is ready [#669]
 - The CDL subheader is only shown to signed-in users [#669]

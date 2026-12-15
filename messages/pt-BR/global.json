@@ -346,6 +346,28 @@
   },
   "Admin": {
     "headingRelatedActions": "Ações relacionadas",
+    "title": "Administração",
+    "needsAttention": {
+      "heading": "Precisa da sua atenção",
+      "intro": "Solicitações de feedback e alterações de modelos que precisam da sua revisão.",
+      "tableLabel": "Solicitações de feedback e alterações de modelos",
+      "columns": {
+        "title": "Título",
+        "from": "De",
+        "date": "Data",
+        "action": "Ação"
+      },
+      "types": {
+        "feedbackRequest": "Solicitação de feedback",
+        "templateUpdate": "Modelo atualizado"
+      },
+      "review": "Revisar",
+      "empty": "Nada precisa da sua atenção no momento.",
+      "showing": "Mostrando {count, plural, one {o último item} other {os últimos # itens}}",
+      "showingOf": "Mostrando os últimos {count} de {total} itens",
+      "allNotifications": "Ver todas as notificações",
+      "loadFailed": "Algo deu errado ao carregar os itens que precisam da sua atenção. Por favor, tente novamente mais tarde."
+    },
     "sections": {
       "organisationTemplatesAndPlans": {
         "title": "Modelos e planos de organização",
@@ -722,8 +744,9 @@
     }
   },
   "OrganizationProjects": {
-    "title": "Projeto da organização",
+    "title": "Projetos e planos da organização",
     "intro": "Gerencie projetos e planos para DMSP em toda a sua organização",
+    "featureIntro": "Destaque um plano para exibi-lo em Planos públicos. Um plano pode ser destacado depois de publicado e público.",
     "messages": {
       "info": {
         "noProjectsHeading": "Os projetos da organização aparecerão aqui",
@@ -731,10 +754,79 @@
       },
       "errors": {
         "errorRetrievingProjects": "Algo deu errado ao recuperar projetos. Por favor, tente novamente mais tarde.",
-        "failedToLoadMore": "Falha ao carregar mais projetos"
+        "failedToLoadMore": "Falha ao carregar mais projetos",
+        "errorRetrievingPlans": "Algo deu errado ao recuperar planos. Por favor, tente novamente mais tarde."
       }
     },
-    "projectsList": "Projetos da organização"
+    "projectsList": "Projetos da organização",
+    "tabs": {
+      "ariaLabel": "Planos e projetos da organização",
+      "plans": "Planos",
+      "plansWithCount": "Planos ({count})",
+      "projects": "Projetos",
+      "projectsWithCount": "Projetos ({count})",
+      "plansHeading": "Planos da organização",
+      "projectsHeading": "Projetos da organização"
+    },
+    "plans": {
+      "searchLabel": "Pesquisar",
+      "searchHelp": "Pesquise pelo título do plano, título do projeto, modelo ou proprietário",
+      "statusLabel": "Status",
+      "visibilityLabel": "Visibilidade",
+      "updatedLabel": "Última atualização",
+      "all": "Todos",
+      "updatedWithin": {
+        "any": "Qualquer data",
+        "30d": "Últimos 30 dias",
+        "3m": "Últimos 3 meses",
+        "1y": "Último ano"
+      },
+      "visibility": {
+        "PUBLIC": "Público",
+        "ORGANIZATIONAL": "Organizacional",
+        "PRIVATE": "Privado"
+      },
+      "columns": {
+        "plan": "Plano",
+        "project": "Projeto",
+        "owner": "Proprietário",
+        "status": "Status",
+        "visibility": "Visibilidade",
+        "lastUpdated": "Última atualização",
+        "dmpId": "DMP ID",
+        "template": "Modelo",
+        "featured": "Destaque",
+        "feedbackRequested": "Feedback solicitado"
+      },
+      "projectLabel": "Projeto: {title}",
+      "tableLabel": "Planos da organização",
+      "resultsCount": "Mostrando {start}–{end} de {total, plural, one {# plano} other {# planos}}",
+      "clearFilters": "Limpar filtros",
+      "downloadCsv": "Baixar como CSV",
+      "noPlans": "Os planos criados em sua organização aparecerão aqui.",
+      "noMatches": "Nenhum plano corresponde aos seus filtros.",
+      "truncated": "Esta lista inclui apenas planos dos primeiros {count} projetos.",
+      "templateLabel": "Modelo",
+      "allTemplates": "Todos os modelos",
+      "featuredLabel": "Destaque",
+      "featuredFilter": {
+        "featured": "Em destaque",
+        "notFeatured": "Sem destaque",
+        "notEligible": "Ainda não elegível"
+      },
+      "published": "Publicado",
+      "feedbackRequested": "Feedback solicitado",
+      "featureCheckbox": "Destacar {title} em Planos públicos",
+      "featureHint": {
+        "publish": "Publique e marque como público para destacar",
+        "makePublic": "Marque como público para destacar"
+      },
+      "messages": {
+        "featured": "\"{title}\" agora está em destaque em Planos públicos.",
+        "unfeatured": "\"{title}\" não está mais em destaque em Planos públicos.",
+        "featureFailed": "Algo deu errado ao atualizar \"{title}\". Por favor, tente novamente."
+      }
+    }
   },
   "Departments": {
     "title": "Escolas/Departamentos",
@@ -1186,7 +1278,8 @@
       },
       "numDisplaying": "Mostrando {num} de {total}",
       "unsavedChangesWarning": "Você tem alterações não salvas. Tem certeza que deseja sair desta página?",
-      "detailsToggleAria": "{action} detalhes de {title}"
+      "detailsToggleAria": "{action} detalhes de {title}",
+      "newNotifications": "{count, plural, one {# nova notificação} other {# novas notificações}}"
     },
     "tabs": {
       "editQuestion": "Editar pergunta",

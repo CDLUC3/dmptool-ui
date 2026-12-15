@@ -6,7 +6,9 @@ import PageLinkCard, { PageLinkSection } from '../index';
 expect.extend(toHaveNoViolations);
 
 jest.mock('next-intl', () => ({
-  useTranslations: jest.fn(() => (key: string) => key),
+  useTranslations: jest.fn(() => (key: string, values?: Record<string, unknown>) =>
+    values ? `${key} ${JSON.stringify(values)}` : key
+  ),
 }));
 
 jest.mock('@/i18n/routing', () => ({
@@ -98,7 +100,17 @@ describe('PageLinkCard', () => {
   it('renders notification badge when hasNotification is true', () => {
     render(<PageLinkCard sections={mockSections} />);
 
-    expect(screen.getByText('5 new notifications')).toBeInTheDocument();
+    expect(screen.getByText('messaging.newNotifications {"count":5}')).toBeInTheDocument();
+  });
+
+  it('stacks the cards by default and can lay them out as a grid', () => {
+    const { rerender } = render(<PageLinkCard sections={mockSections} />);
+    const cardGroup = () => screen.getByRole('link', { name: /Test Item 1/ }).parentElement;
+    expect(cardGroup()).toHaveClass('sectionGrid');
+    expect(cardGroup()).not.toHaveClass('gridLayout');
+
+    rerender(<PageLinkCard sections={mockSections} layout="grid" />);
+    expect(cardGroup()).toHaveClass('sectionGrid', 'gridLayout');
   });
 
   it('does not render notification badge when hasNotification is false', () => {
@@ -117,7 +129,7 @@ describe('PageLinkCard', () => {
 
     render(<PageLinkCard sections={sectionsWithoutNotification} />);
 
-    expect(screen.queryByText(/new notifications/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/newNotifications/)).not.toBeInTheDocument();
   });
 
   it('renders section description when provided', () => {

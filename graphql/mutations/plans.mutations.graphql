@@ -109,6 +109,16 @@ mutation UpdatePlanTitle($planId: Int!, $title: String!) {
   }
 }
 
+mutation UpdatePlanFeatured($planId: Int!, $featured: Boolean!) {
+  updatePlan(input: { id: $planId, featured: $featured }) {
+    errors {
+      general
+      featured
+    }
+    id
+    featured
+  }
+}
 
 
 mutation UpdatePlanFunding($planId: Int!, $projectFundingIds: [Int!]!) {
