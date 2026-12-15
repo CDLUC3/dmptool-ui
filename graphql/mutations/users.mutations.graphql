@@ -43,6 +43,16 @@ mutation UpdateUserInfo($input: UpdateUserInfoInput!) {
   }
 }
 
+mutation DisconnectFromOrcid {
+  disconnectOrcid {
+    id
+    orcid
+    errors {
+      general
+    }
+  }
+}
+
 mutation DisconnectFromSSO {
   disconnectSSO {
     id

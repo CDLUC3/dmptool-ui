@@ -74,7 +74,7 @@ describe('ConnectionSection', () => {
     const connectedProps = {
       ...baseProps,
       isConnected: true,
-      connectedIdentifier: '0000-0001-2345-6789'
+      connectedIdentifier: 'https://orcid.org/0000-0001-2345-6789'
     };
 
     it('should render the ORCID iD as a link to the ORCID record', () => {

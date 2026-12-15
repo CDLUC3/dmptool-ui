@@ -276,7 +276,8 @@
       "disconnectAria": "Disconnect your ORCID iD",
       "disconnectConfirmTitle": "Confirm disconnection",
       "disconnectConfirmMessage": "Are you sure you want to disconnect your ORCID iD? You can reconnect at any time.",
-      "disconnectSuccess": "Your ORCID iD has been disconnected."
+      "disconnectSuccess": "Your ORCID iD has been disconnected.",
+      "disconnectError": "There was an error disconnecting your ORCID iD. Please try again later."
     },
     "ssoConnection": {
       "title": "Single Sign On",
@@ -823,7 +824,7 @@
           },
           "connections": {
             "title": "Connections",
-            "description": "Manage your ORCID iD and institutional connections"
+            "description": "Manage your ORCID iD, institutional SSO, and other external connections"
           },
           "notifications": {
             "title": "Notifications",

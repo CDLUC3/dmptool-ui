@@ -269,7 +269,8 @@
       "disconnectAria": "Desconecte seu ORCID iD",
       "disconnectConfirmTitle": "Confirmar desconexão",
       "disconnectConfirmMessage": "Tem certeza que deseja desconectar seu ORCID iD? Você pode se reconectar a qualquer momento.",
-      "disconnectSuccess": "Seu ORCID iD foi desconectado."
+      "disconnectSuccess": "Seu ORCID iD foi desconectado.",
+      "disconnectError": "Ocorreu um erro ao desconectar seu ORCID iD. Tente novamente mais tarde."
     },
     "ssoConnection": {
       "title": "Cadastro único",
@@ -829,7 +830,7 @@
           },
           "connections": {
             "title": "Conexões",
-            "description": "Gerencie suas conexões ORCID iD e institucionais"
+            "description": "Gerencie seu ORCID iD, SSO institucional e outras conexões externas"
           },
           "notifications": {
             "title": "Notificações",
