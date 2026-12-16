@@ -22,6 +22,7 @@ const fiveLinks = [
 const base: SubHeaderOrganization = {
   id: 1,
   displayName: "University of California, Davis",
+  displayAbbreviation: "UCD",
   homepage: "https://www.ucdavis.edu",
   contactName: "Data help desk",
   contactEmail: "datahelp@example.edu",
@@ -79,15 +80,17 @@ const scenarios: { title: string; description: string; organization: SubHeaderOr
   },
   {
     title: "No logo",
-    description: "The organization name shows instead of the logo.",
+    description: "The organization abbreviation shows instead of the logo. Hover to see the full name.",
     organization: { ...base, logoName: null },
   },
   {
-    title: "No logo and a very long name",
-    description: "Long names wrap to two lines and are then cut off. Hover to see the full name.",
+    title: "No logo or abbreviation, and a very long name",
+    description:
+      "Without an abbreviation the full name shows instead. Long names wrap to two lines and are then cut off. Hover to see the full name.",
     organization: {
       ...base,
       logoName: null,
+      displayAbbreviation: null,
       displayName:
         "The Board of Trustees of the Leland Stanford Junior University Department of Earth, Energy and Environmental Sciences",
     },

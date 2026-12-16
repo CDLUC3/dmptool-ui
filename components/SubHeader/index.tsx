@@ -123,7 +123,7 @@ export function SubHeaderBar({ organization }: SubHeaderBarProps) {
       className={styles.orgName}
       title={orgName}
     >
-      {orgName}
+      {organization.displayAbbreviation?.trim() || orgName}
     </span>
   );
 

@@ -83,6 +83,7 @@ query AffiliationSubHeaderMenu($uri: String!) {
   affiliationByURI(uri: $uri) {
     id
     displayName
+    displayAbbreviation
     homepage
     contactName
     contactEmail

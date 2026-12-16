@@ -39,6 +39,7 @@ const affiliation = (overrides: Record<string, unknown> = {}) => ({
     __typename: "Affiliation" as const,
     id: 1,
     displayName: "University of California, Davis",
+    displayAbbreviation: "UCD",
     homepage: "https://www.ucdavis.edu",
     contactName: "Data help desk",
     contactEmail: "help@ucdavis.edu",
@@ -112,13 +113,22 @@ describe("SubHeader", () => {
     expect(screen.queryByText("University of California, Davis")).not.toBeInTheDocument();
   });
 
-  it("shows the organization name instead when there is no logo, even though the API still returns a logoURI", () => {
+  it("shows the organization abbreviation instead when there is no logo, even though the API still returns a logoURI", () => {
     mockQueries({ menu: { data: affiliation({ logoName: null, logoURI: `${CDN_BASE}null` }) } });
 
     render(<SubHeader />);
 
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.getByText("UCD")).toHaveAttribute("title", "University of California, Davis");
+  });
+
+  it("falls back to the organization name when there is no logo and no abbreviation", () => {
+    mockQueries({ menu: { data: affiliation({ logoName: null, displayAbbreviation: "  " }) } });
+
+    render(<SubHeader />);
+
     expect(screen.getByText("University of California, Davis")).toBeInTheDocument();
+    expect(screen.queryByText("UCD")).not.toBeInTheDocument();
   });
 
   it("does not link the logo when the organization has no web homepage", () => {
@@ -189,7 +199,7 @@ describe("SubHeader", () => {
   it("renders the bar from props without fetching, for the styleguide", () => {
     render(<SubHeaderBar organization={affiliation({ logoName: null }).affiliationByURI} />);
 
-    expect(screen.getByText("University of California, Davis")).toBeInTheDocument();
+    expect(screen.getByText("UCD")).toBeInTheDocument();
     expect(useQuery).not.toHaveBeenCalled();
   });
 
@@ -201,12 +211,12 @@ describe("SubHeader", () => {
     expect(screen.getByRole("link", { name: /help@ucdavis\.edu/ })).toHaveAttribute("href", "mailto:help@ucdavis.edu");
   });
 
-  it("still shows the bar with just the organization name and contact email", () => {
+  it("still shows the bar with just the organization abbreviation and contact email", () => {
     mockQueries({ menu: { data: affiliation({ logoName: null, subHeaderLinks: [] }) } });
 
     render(<SubHeader />);
 
-    expect(screen.getByText("University of California, Davis")).toBeInTheDocument();
+    expect(screen.getByText("UCD")).toBeInTheDocument();
     expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
       "https://www.ucdavis.edu",
       "mailto:help@ucdavis.edu",
