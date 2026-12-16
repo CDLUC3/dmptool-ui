@@ -78,3 +78,10 @@ query AffiliationById($affiliationId: Int!) {
     apiTarget
   }
 }
+
+query ParticipatingAffiliations {
+  participatingAffiliations {
+    uri
+    displayName
+  }
+}

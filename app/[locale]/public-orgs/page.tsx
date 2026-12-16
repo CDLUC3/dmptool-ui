@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 // Components
 import StaticPage from "@/components/StaticPage";
+import ParticipatingInstitutionsTable from "./ParticipatingInstitutionsTable";
 
 // Utils and other
 import { Link } from "@/i18n/routing";
@@ -25,6 +26,7 @@ const PublicOrgsPage = async () => {
           about: (chunks) => <Link href={routePath("app.about")}>{chunks}</Link>,
         })}
       </p>
+      <ParticipatingInstitutionsTable />
     </StaticPage>
   );
 };

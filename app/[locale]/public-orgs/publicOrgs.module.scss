@@ -1,0 +1,47 @@
+.searchBar {
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-3);
+}
+
+.search {
+  max-width: 28rem;
+  margin-bottom: 0;
+}
+
+.resultsBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.resultsCount {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--text-color-base);
+}
+
+.viewToggle {
+  margin-left: auto;
+}
+
+.tableWrapper {
+  margin-bottom: var(--space-4);
+
+  // Nested to outrank the global table margins
+  .table {
+    width: 100%;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.emptyState {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  font-weight: var(--fw-semibold);
+  border: 1px solid var(--gray-100);
+  border-radius: var(--border-radius-md);
+}
