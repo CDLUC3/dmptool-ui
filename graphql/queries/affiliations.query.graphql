@@ -78,3 +78,20 @@ query AffiliationById($affiliationId: Int!) {
     apiTarget
   }
 }
+
+query AffiliationSubHeaderMenu($uri: String!) {
+  affiliationByURI(uri: $uri) {
+    id
+    displayName
+    homepage
+    contactName
+    contactEmail
+    logoName
+    logoURI
+    subHeaderLinks {
+      id
+      text
+      url
+    }
+  }
+}

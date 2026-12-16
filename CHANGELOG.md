@@ -1,4 +1,6 @@
 ## Added
+- Hooked up the org bar (`SubHeader`) to the user's organization logo, links and contact email, with a "More" toggle for extra links [#349]
+- Added help text to the Organization Details page for link length and logo size [#349]
 - Reworked the Admin page (`/admin`) as a dashboard: a Needs your attention table of the 5 newest open feedback requests and funder template updates, and the section links as a grid via a new `layout` prop on `PageLinkCard` [#657]
 - Split the Organization Projects page (`/admin/projects`) into Plans and Projects tabs. The Plans tab lists every plan in the organization with filters, sorting, CSV export and a Featured checkbox (Featured, template names and Feedback requested are faked in `orgPlansTempStub.ts` until the API provides them), and the Projects tab shows pending and accepted related works per project [#657]
 - Added an "Include questions added by my organization" checkbox (unchecked by default) to the plan download page, which sends the new `includeCustomizations` option to the narrative generator [#633]
@@ -256,6 +258,7 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed the Organization Details logo upload saying the size limit is 5MB instead of 2MB [#349]
 - Fixed console.error coming from the `admin/users` unit test [#742]
 - Saving only an Additional Comment on an unanswered checkbox, multiselect or radio button question no longer fails with "answer - Invalid input: expected array, received null". The default selected options are saved as the answer, or an empty value when none are selected [#742]
 - Fixed headings showing at body text size on small screens [#669]

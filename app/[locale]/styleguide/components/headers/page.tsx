@@ -7,6 +7,7 @@ import { ContentContainer, LayoutContainer } from "@/components/Container";
 // Import header components
 import PageHeaderWithTitleChange from "@/components/PageHeaderWithTitleChange";
 import PageHeader from "@/components/PageHeader";
+import OrgBarExamples from "./OrgBarExamples";
 
 import {
   SGComponentExample,
@@ -60,6 +61,9 @@ export default function HeadersPage() {
               <ul>
                 <li>
                   <a href="#sub-header">Sub Header</a>
+                </li>
+                <li>
+                  <a href="#org-bar">Organization Bar</a>
                 </li>
                 <li>
                   <a href="#header-patterns">Header Patterns</a>
@@ -371,6 +375,25 @@ const [title, setTitle] = useState("Page Title");
                 <li>Dashboard widget headers</li>
                 <li>Tab content headers</li>
               </ul>
+            </SGComponentExampleContent>
+          </SGComponentExample>
+        </section>
+
+        {/* Organization Bar */}
+        <section id="org-bar">
+          <h2>Organization Bar</h2>
+          <p>
+            The <code>SubHeader</code> bar under the main header shows the signed-in user&apos;s organization logo, links
+            and contact email, as saved on Admin → Organization details. These examples use{" "}
+            <code>SubHeaderBar</code> with sample data to show how it handles awkward logos, long text and missing values.
+          </p>
+
+          <SGComponentExample>
+            <SGComponentExampleHeader title="Organization bar scenarios" />
+            <SGComponentExampleContent>
+              <SGComponentExampleDemo>
+                <OrgBarExamples />
+              </SGComponentExampleDemo>
             </SGComponentExampleContent>
           </SGComponentExample>
         </section>
