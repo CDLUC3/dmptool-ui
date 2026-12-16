@@ -23,11 +23,11 @@ jest.mock("next-intl", () => ({
   useTranslations: jest.fn(),
 }));
 
-jest.mock("../useProjectRelatedWorksCounts", () => ({
-  ...jest.requireActual("../useProjectRelatedWorksCounts"),
+jest.mock("@/app/hooks/useProjectRelatedWorksCounts", () => ({
+  ...jest.requireActual("@/app/hooks/useProjectRelatedWorksCounts"),
   useProjectRelatedWorksCounts: jest.fn(() => ({})),
 }));
-import { useProjectRelatedWorksCounts } from "../useProjectRelatedWorksCounts";
+import { useProjectRelatedWorksCounts } from "@/app/hooks/useProjectRelatedWorksCounts";
 
 const mocks = [
   // Initial load mock

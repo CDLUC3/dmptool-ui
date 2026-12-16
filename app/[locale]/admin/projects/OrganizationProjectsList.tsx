@@ -38,7 +38,7 @@ import { logECS, routePath } from "@/utils/index";
 import { handleApolloError } from '@/utils/index';
 
 import { OrgProject, parseApiDate } from "./orgPlans";
-import { useProjectRelatedWorksCounts, withRelatedWorksCounts } from "./useProjectRelatedWorksCounts";
+import { useProjectRelatedWorksCounts, withRelatedWorksCounts } from "@/app/hooks/useProjectRelatedWorksCounts";
 import styles from "./OrganizationProjectsListPage.module.scss";
 
 const LIMIT = 10;

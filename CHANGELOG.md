@@ -100,6 +100,7 @@
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
 ## Updated
+- Updated `/projects` to show pending and accepted related work counts, like in `/admin/projects`. Moved `useProjectRelatedWorksCounts` to `hooks/` so both pages share it [#378]
 - Removed `Preview` button from `Plan overview` page, and updated style to match centered button on template customization page. Updated unit tests.[#662]
 - `CDN_ENDPOINT` can be a domain or a full URL. The site layouts build their icon URLs with `cdnAssetUrl()` in `generateMetadata()`, and a missing or invalid `CDN_ENDPOINT` logs a warning and breaks only the CDN images instead of every page [#612]
 - Updated Dockerfile.dev to exclude the `.npmrc` file because we sometimes need to use new dependencies that would otherwise violate out "no younger than 7 days" rule

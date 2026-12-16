@@ -62,7 +62,7 @@ describe("useProjectRelatedWorksCounts", () => {
     );
 
     await waitFor(() => expect(handleApolloError).toHaveBeenCalledWith(
-      expect.any(Error), "OrganizationProjectsList.relatedWorksCounts"
+      expect.any(Error), "useProjectRelatedWorksCounts"
     ));
     expect(result.current).toEqual({});
   });
