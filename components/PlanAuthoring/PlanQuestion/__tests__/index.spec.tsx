@@ -183,6 +183,23 @@ describe("PlanQuestion", () => {
       );
     });
 
+    it("attributes a required custom question to the organization, not the funder", async () => {
+      const user = userEvent.setup();
+      renderQuestion({
+        question: makeQuestion({
+          identity: { kind: "custom", customQuestionId: 201 },
+          required: true,
+        }),
+      });
+
+      expect(screen.queryByRole("button", { name: "Required by funder" })).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Required by organization" }));
+
+      expect(await screen.findByRole("dialog", { name: "Required by organization" })).toHaveTextContent(
+        "The organization that customized this template added this question and marked it as required. You can leave it blank in the tool but should complete it before submitting your grant."
+      );
+    });
+
     it("labels requirement text with the organization that set it", () => {
       renderQuestion({
         question: makeQuestion({

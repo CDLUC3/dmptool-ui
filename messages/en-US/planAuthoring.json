@@ -58,7 +58,9 @@
       "resizeHint": "Drag to resize · double-click to reset",
       "answeredAria": "Answered",
       "requiredByFunder": "Required by funder",
-      "requirementsBy": "Requirements by {funder}"
+      "requirementsBy": "Requirements by {funder}",
+      "requiredByOrganization": "Required by organization",
+      "requiredByOrganizationInfo": "The organization that customized this template added this question and marked it as required. You can leave it blank in the tool but should complete it before submitting your grant."
     },
     "answer": {
       "notAnsweredYet": "Not answered yet.",

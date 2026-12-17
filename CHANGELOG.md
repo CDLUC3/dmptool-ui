@@ -261,6 +261,7 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed required custom questions added by an organization being labelled "Required by funder". They now say "Required by organization" [#606]
 - Fixed project start and end dates on `/projects` and `/admin/projects` showing a day early for users east of UTC, dates and times with no time zone being shifted by the browser's UTC offset, 1 January publication years showing the previous year for users west of UTC, Portuguese dates and times using a 12-hour clock, and template history versions sorting wrongly when the API sends dates as text [#94]
 - Fixed the Organization Details logo upload saying the size limit is 5MB instead of 2MB [#349]
 - Fixed console.error coming from the `admin/users` unit test [#742]
