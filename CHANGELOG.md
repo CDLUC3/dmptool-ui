@@ -1,4 +1,5 @@
 ## Added
+- Added a confirmation dialog for archiving a template, an Archived templates page (`/template/archived`), and unarchiving from an archived template's page. Archiving is kept in localStorage until the API supports it (`archivedTemplatesTempStub.ts`) [#84]
 - Hooked up the org bar (`SubHeader`) to the user's organization logo, links and contact email, with a "More" toggle for extra links [#349]
 - Added help text to the Organization Details page for link length and logo size [#349]
 - Added a searchable, sortable list of participating institutions to the Participating Institutions page (`/public-orgs`), using the new `ParticipatingAffiliations` query [#668]
@@ -104,6 +105,8 @@
 
 ## Updated
 - Changed the empty funding text on plan cards, the projects list, and the Project and Plan Overview funding boxes from "No funder selected" to "No funder added", and translated it in pt-BR [#703]
+- After login and SSO, users are sent to the page for their role instead of always to `/projects`: researchers to `/projects`, org admins to `/admin/projects` and super admins to `/admin`. `proxy.ts` redirects the new `/dashboard` route to the page for the role in the access token [#671]
+- Every date the app shows now goes through `hooks/useFormatDate.ts`: `useFormatDate` (styles `short`, `medium`, `long`, `monthDay` and `dateTime`) and the new `useFormatRelativeDate` ("2 days ago"), both built on next-intl's formatter. The styles live in `i18n/formats.ts`, and `i18n/request.ts` now sets them and the `UTC` time zone for next-intl. API dates are read with `parseApiDate` in `utils/dateUtils.ts`, which replaces the copies on the projects, plan overview, project overview, organization templates, related works and template customization pages. `useFormatDateWithMonth` was folded into `useFormatDate` as the `medium` and `dateTime` styles. Admin notifications use next-intl's plurals for "x days ago", so the `daysAgo` message was removed from en-US and pt-BR [#94]
 - Updated `/projects` to show pending and accepted related work counts, like in `/admin/projects`. Moved `useProjectRelatedWorksCounts` to `hooks/` so both pages share it [#378]
 - Removed `Preview` button from `Plan overview` page, and updated style to match centered button on template customization page. Updated unit tests.[#662]
 - `CDN_ENDPOINT` can be a domain or a full URL. The site layouts build their icon URLs with `cdnAssetUrl()` in `generateMetadata()`, and a missing or invalid `CDN_ENDPOINT` logs a warning and breaks only the CDN images instead of every page [#612]
@@ -260,6 +263,8 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed required custom questions added by an organization being labelled "Required by funder". They now say "Required by organization" [#606]
+- Fixed project start and end dates on `/projects` and `/admin/projects` showing a day early for users east of UTC, dates and times with no time zone being shifted by the browser's UTC offset, 1 January publication years showing the previous year for users west of UTC, Portuguese dates and times using a 12-hour clock, and template history versions sorting wrongly when the API sends dates as text [#94]
 - Fixed the Organization Details logo upload saying the size limit is 5MB instead of 2MB [#349]
 - Fixed console.error coming from the `admin/users` unit test [#742]
 - Saving only an Additional Comment on an unanswered checkbox, multiselect or radio button question no longer fails with "answer - Invalid input: expected array, received null". The default selected options are saved as the answer, or an empty value when none are selected [#742]

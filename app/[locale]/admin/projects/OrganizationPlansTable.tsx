@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Button, Checkbox } from "react-aria-components";
 import Papa from "papaparse";
 
@@ -14,6 +14,7 @@ import { DmpTable, DmpTableColumnSet } from "@/components/Table";
 import Pagination from "@/components/Pagination";
 
 // Utils and other
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { Link } from "@/i18n/routing";
 import { routePath } from "@/utils/index";
 import {
@@ -60,7 +61,7 @@ interface OrganizationPlansTableProps {
 }
 
 const OrganizationPlansTable: React.FC<OrganizationPlansTableProps> = ({ plans, onFeaturedChange }) => {
-  const formatter = useFormatter();
+  const formatDate = useFormatDate();
   const t = useTranslations("OrganizationProjects.plans");
   const PlanStatusLabels = useTranslations("ProjectOverview.planStatus");
   const ProjectOverview = useTranslations("ProjectOverview");
@@ -82,7 +83,7 @@ const OrganizationPlansTable: React.FC<OrganizationPlansTableProps> = ({ plans, 
   const pagePlans = filteredPlans.slice(firstIndex, firstIndex + PAGE_SIZE);
 
   const formatModified = (time: number) =>
-    time ? formatter.dateTime(new Date(time), { year: "numeric", month: "short", day: "numeric" }) : "";
+    time ? formatDate(time, "medium") : "";
 
   const planTitle = (row: OrgPlanRow) => row.title || ProjectOverview("plan");
   const planHref = (row: OrgPlanRow) =>

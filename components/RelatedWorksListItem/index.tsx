@@ -1,5 +1,5 @@
 import React, { useId, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import styles from "./RelatedWorksListItem.module.scss";
 import { TransitionButton } from "@/components/Form";
 import ExpandButton from "@/components/ExpandButton";
@@ -14,6 +14,8 @@ import {
   RelatedWorkStatus
 } from "@/generated/graphql";
 import { formatAuthorNameFirstLast, formatAuthorNames } from "@/lib/relatedWorks";
+import { useFormatDate } from "@/hooks/useFormatDate";
+import { parseApiDate } from "@/utils/dateUtils";
 
 const MAX_ITEMS = 10;
 const MAX_AUTHOR_CHARS = 40;
@@ -52,7 +54,7 @@ function RelatedWorksListItem({
   const t = useTranslations("RelatedWorksListItem");
   const dataTypes = useTranslations("RelatedWorksDataTypes");
   const Global = useTranslations("Global");
-  const formatter = useFormatter();
+  const formatDate = useFormatDate();
 
   const [expanded, setExpanded] = useState<boolean>(false);
   const [pendingAction, setPendingAction] = useState<RelatedWorkAction | null>(null);
@@ -64,19 +66,12 @@ function RelatedWorksListItem({
   const doi = workVersion.work.doi;
   const title = workVersion.title || doi;
   const isUserAdded = relatedWork.sourceType === RelatedWorkSourceType.UserAdded;
-  const publicationYear = workVersion.publicationDate ? new Date(workVersion.publicationDate).getUTCFullYear() : null;
+  const publicationYear = parseApiDate(workVersion.publicationDate)?.getUTCFullYear() ?? null;
   const subtitleParts = [
     formatAuthorNames(workVersion.authors, MAX_AUTHOR_CHARS),
     workVersion.publicationVenue,
     publicationYear,
   ].filter((part) => part != null && part !== "");
-
-  const formatDate = (value: string | null | undefined): string => {
-    if (value == null || value === "") return "";
-    const date = /^\d+$/.test(value) ? new Date(Number(value)) : new Date(value);
-    if (Number.isNaN(date.getTime())) return "";
-    return formatter.dateTime(date, { day: "numeric", month: "short", year: "numeric" });
-  };
 
   const actionButtons = ACTION_BUTTONS[status] ?? [];
 
@@ -93,7 +88,7 @@ function RelatedWorksListItem({
     relatedWork.confidence != null
       ? `${t("fieldNames.likelihood")}: ${dataTypes(`confidence.${relatedWork.confidence}`)}`
       : null;
-  const dateFound = `${t("fieldNames.dateFound")}: ${formatDate(relatedWork.created)}`;
+  const dateFound = `${t("fieldNames.dateFound")}: ${formatDate(relatedWork.created, "medium")}`;
   const workType = `${t("fieldNames.type")}: ${dataTypes(`workType.${workVersion.workType}`)}`;
   const source = (
     <>
@@ -125,14 +120,14 @@ function RelatedWorksListItem({
   } else if (status === RelatedWorkStatus.Accepted) {
     statusItems.push(
       isUserAdded
-        ? `${t("fieldNames.dateAdded")}: ${formatDate(relatedWork.created)}`
-        : `${t("fieldNames.dateConfirmed")}: ${formatDate(relatedWork.modified)}`,
+        ? `${t("fieldNames.dateAdded")}: ${formatDate(relatedWork.created, "medium")}`
+        : `${t("fieldNames.dateConfirmed")}: ${formatDate(relatedWork.modified, "medium")}`,
       workType,
       source,
     );
   } else if (status === RelatedWorkStatus.Rejected) {
     statusItems.push(
-      `${t("fieldNames.dateDismissed")}: ${formatDate(relatedWork.modified)}`,
+      `${t("fieldNames.dateDismissed")}: ${formatDate(relatedWork.modified, "medium")}`,
       dateFound,
       workType,
       source,

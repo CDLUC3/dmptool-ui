@@ -58,7 +58,9 @@
       "resizeHint": "Arraste para redimensionar · clique duplo para resetar",
       "answeredAria": "Respondido",
       "requiredByFunder": "Necessário pelo financiador",
-      "requirementsBy": "Requisitos de {funder}"
+      "requirementsBy": "Requisitos de {funder}",
+      "requiredByOrganization": "Necessário pela organização",
+      "requiredByOrganizationInfo": "A organização que personalizou este modelo adicionou esta pergunta e a marcou como necessária. Você pode deixá-la em branco na ferramenta, mas deve completá-la antes de enviar sua subvenção."
     },
     "answer": {
       "notAnsweredYet": "Não atendida.",

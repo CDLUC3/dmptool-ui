@@ -64,6 +64,10 @@ describe("formatSubtitle", () => {
     });
   });
 
+  it("should show the year of a 1 January publication", () => {
+    expect(formatSubtitle([ADA], "Nature", "2017-01-01", 100).publicationYear).toBe("2017.");
+  });
+
   it("should end the venue with a full stop when there is no date", () => {
     expect(formatSubtitle([ADA], "Nature", null, 100)).toEqual({
       authorNames: "A Lovelace. ",

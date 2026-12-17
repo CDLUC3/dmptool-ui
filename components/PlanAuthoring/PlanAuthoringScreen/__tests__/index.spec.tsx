@@ -1,7 +1,8 @@
 import React from "react";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render as rtlRender, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe, toHaveNoViolations } from "jest-axe";
+import { NextIntlClientProvider } from "next-intl";
 import PlanAuthoring from "../index";
 import type { PlanAuthoringState } from "../../dataSource";
 import {
@@ -15,6 +16,14 @@ import {
 import { spyOnDataSource } from "../../mocks/spyOnDataSource";
 
 expect.extend(toHaveNoViolations);
+
+const IntlWrapper = ({ children }: { children: React.ReactNode }) => (
+  <NextIntlClientProvider locale="en-US" timeZone="UTC">
+    {children}
+  </NextIntlClientProvider>
+);
+
+const render = (ui: React.ReactElement) => rtlRender(ui, { wrapper: IntlWrapper });
 
 jest.mock('@/i18n/routing', () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (

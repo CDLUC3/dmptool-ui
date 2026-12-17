@@ -160,7 +160,7 @@ describe('SignUpPage', () => {
         otherAffiliationName: '',
         acceptedTerms: true,
       });
-      expect(window.location.hash).toBe('#/projects.index');
+      expect(window.location.hash).toBe('#/app.dashboard');
     });
   });
 
