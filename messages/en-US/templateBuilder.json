@@ -15,7 +15,16 @@
     "linkCollapse": "Collapse",
     "details": "details",
     "additionalInfo": "Additional information goes here...",
-    "templateList": "List of templates"
+    "templateList": "List of templates",
+    "viewArchivedTemplates": "View archived templates ({count})"
+  },
+  "ArchivedTemplates": {
+    "title": "Archived templates",
+    "description": "Archived templates can’t be chosen for new plans. Plans already using them keep working. Open a template to edit it or unarchive it.",
+    "templateList": "List of archived templates",
+    "status": "Archived",
+    "view": "View",
+    "noArchivedTemplates": "No archived templates."
   },
   "CustomizableTemplates": {
     "title": "Customizable templates",
@@ -104,7 +113,24 @@
     "published": "Published",
     "allowAccess": "Allow people to access, edit or comment on this plan",
     "description": {
-      "archiveTemplate": "This template will no longer be visible to plan creators. Pre-existing plans that use this template will be unaffected. This is not reversible."
+      "archiveTemplate": "Removes this template from your organization’s templates so it can’t be chosen for new plans. Plans already using it keep working, and you can unarchive it later."
+    },
+    "archived": {
+      "status": "Archived",
+      "banner": "This template is archived. It’s hidden from your organization’s templates and can’t be chosen for new plans. Plans already using it are unaffected.",
+      "visibility": "Archived: plan creators can’t choose this template."
+    },
+    "archiveDialog": {
+      "heading": "Archive this template?",
+      "intro": "Archiving “{name}”:",
+      "plansKeepWorking": "Plans already started on this template will keep working.",
+      "removedFromOrganization": "It will be removed from your organization’s templates, so it can’t be chosen for new plans.",
+      "unpublished": "It will also be unpublished.",
+      "recoverable": "You can recover it later by unarchiving it from Archived templates."
+    },
+    "unarchiveDialog": {
+      "heading": "Unarchive this template?",
+      "description": "This will move the template back to your organization’s templates as a draft. Plan creators won’t be able to choose it until you publish it."
     },
     "links": {
       "addSection": "Add section",
@@ -116,6 +142,8 @@
     "button": {
       "archiveTemplate": "Archive template",
       "archiving": "Archiving template...",
+      "unarchiveTemplate": "Unarchive template",
+      "unarchiving": "Unarchiving template...",
       "saveAsDraft": "Save as draft",
       "savingDraft": "Saving draft...",
       "previewTemplate": "Preview template",
@@ -130,6 +158,7 @@
     },
     "errors": {
       "archiveTemplateError": "Error when archiving template",
+      "unarchiveTemplateError": "Error when unarchiving template",
       "saveTemplateError": "Error when saving template",
       "getTemplatesError": "Error getting templates",
       "updateTemplateError": "Error updating template",
@@ -141,7 +170,9 @@
       "displayLogicOrderConflict": "Remove the display logic condition(s) before moving this section. The section must appear before any questions it shows or hides."
     },
     "messages": {
-      "successfullyArchived": "Successfully archived the template",
+      "successfullyArchived": "“{name}” was archived. You can find it under Archived templates.",
+      "successfullyUnarchived": "Template unarchived. It’s a draft again: publish it when you’re ready.",
+      "returningToTemplates": "Template archived. Going back to templates...",
       "sectionMoved": "Section moved to position {displayOrder}",
       "successfullyUpdatedTitle": "Successfully updated the template title"
     }

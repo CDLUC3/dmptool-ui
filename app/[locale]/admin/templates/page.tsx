@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   Breadcrumb,
   Breadcrumbs,
@@ -26,6 +26,7 @@ import ErrorMessages from "@/components/ErrorMessages";
 
 // Hooks
 import { useScrollToTop } from "@/hooks/scrollToTop";
+import { useFormatDate } from "@/hooks/useFormatDate";
 
 import { toSentenceCase } from "@/utils/general";
 import { logECS, routePath } from "@/utils/index";
@@ -36,7 +37,7 @@ import styles from "./organizationTemplates.module.scss";
 const LIMIT = 5;
 
 const OrganizationTemplateListPage: React.FC = () => {
-  const formatter = useFormatter();
+  const formatDate = useFormatDate();
   const { scrollToTop } = useScrollToTop();
 
   const errorRef = useRef<HTMLDivElement | null>(null);
@@ -158,17 +159,6 @@ const OrganizationTemplateListPage: React.FC = () => {
         },
       },
     });
-  };
-
-  // Format date using next-intl date formatter
-  const formatDate = (date: string) => {
-    const formattedDate = formatter.dateTime(new Date(Number(date)), {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    });
-    // Replace slashes with hyphens
-    return formattedDate.replace(/\//g, "-");
   };
 
   useEffect(() => {

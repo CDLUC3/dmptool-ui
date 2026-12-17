@@ -125,6 +125,7 @@ const routes = {
 
   // Template
   "template.index": "/template",
+  "template.archived": "/template/archived",
   "template.show": "/template/:templateId",
   "template.access": "/template/:templateId/access",
   "template.history": "/template/:templateId/history",

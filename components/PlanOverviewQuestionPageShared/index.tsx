@@ -271,7 +271,6 @@ export const PlanOverviewQuestionPageShared: React.FC<{ config: QuestionPageConf
   const projectId = params.projectId as string;
   const versionedSectionId = params[config.sectionIdParamKey] as string;
   const versionedQuestionId = params[questionIdParamKey] as string;
-  const locale = params.locale as string;
 
   const routeParams = { projectId, dmpId, versionedSectionId, versionedQuestionId };
 
@@ -1812,7 +1811,6 @@ export const PlanOverviewQuestionPageShared: React.FC<{ config: QuestionPageConf
           handleDeleteComment={handleDeleteComment}
           me={me}
           planOwners={plan?.planOwners}
-          locale={locale}
           commentsEndRef={commentsEndRef}
           canAddComments={canAddComments}
         />

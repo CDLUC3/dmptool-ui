@@ -3,6 +3,7 @@ import {
   PlanStatus,
   PlanVisibility,
 } from "@/generated/graphql";
+import { parseApiDate } from "@/utils/dateUtils";
 
 // TODO(api): remove the relatedWorksPendingCount addition once the API has the field and AllProjects selects it (#657 Gap 8)
 export type OrgProject = NonNullable<
@@ -66,19 +67,6 @@ const UPDATED_WITHIN_MS: Record<Exclude<UpdatedWithin, "any">, number> = {
   "30d": 30 * DAY_MS,
   "3m": 91 * DAY_MS,
   "1y": 365 * DAY_MS,
-};
-
-// The API sends dates either as epoch millis in a string (e.g. "1785236348000") or as a date string
-export const parseApiDate = (value: string | number | null | undefined): Date | null => {
-  if (value == null || value === "") return null;
-
-  if (typeof value === "number" || /^\d+$/.test(String(value).trim())) {
-    const fromEpoch = new Date(Number(value));
-    return Number.isNaN(fromEpoch.getTime()) ? null : fromEpoch;
-  }
-
-  const fromString = new Date(String(value).replace(/-/g, "/"));
-  return Number.isNaN(fromString.getTime()) ? null : fromString;
 };
 
 export const planDisplayStatus = (row: OrgPlanRow): OrgPlanDisplayStatus | null =>

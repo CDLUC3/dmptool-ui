@@ -33,7 +33,6 @@ export interface CommentsDrawerProps {
   handleDeleteComment: (comment: MergedComment) => void;
   me: MeQuery | null | undefined;
   planOwners: number[] | undefined | null;
-  locale: string;
   commentsEndRef: React.RefObject<HTMLDivElement | null>;
   canAddComments: boolean;
   handleAddComment: (e: React.FormEvent<HTMLFormElement>, newComment: string) => Promise<void>;
@@ -54,7 +53,6 @@ const CommentsDrawer: React.FC<CommentsDrawerProps> = ({
   handleDeleteComment,
   me,
   planOwners,
-  locale,
   commentsEndRef,
   canAddComments,
   handleAddComment,
@@ -103,7 +101,6 @@ const CommentsDrawer: React.FC<CommentsDrawerProps> = ({
             handleUpdateComment={handleUpdateComment}
             handleCancelEdit={handleCancelEdit}
             handleDeleteComment={handleDeleteComment}
-            locale={locale}
             setEditingCommentText={setEditingCommentText}
           />
           <div ref={commentsEndRef} />

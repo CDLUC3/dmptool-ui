@@ -6,7 +6,7 @@ import {
 import { useTranslations } from "next-intl";
 import { MergedComment } from '@/app/types';
 import { MeQuery } from '@/generated/graphql';
-import { formatRelativeFromTimestamp } from '@/utils/dateUtils';
+import { useFormatRelativeDate } from '@/hooks/useFormatDate';
 import ExpandableContentSection from '@/components/ExpandableContentSection';
 
 import styles from './comments.module.scss';
@@ -22,7 +22,6 @@ interface CommentListProps {
   handleUpdateComment: (comment: MergedComment) => void;
   handleCancelEdit: () => void;
   handleDeleteComment: (comment: MergedComment) => void;
-  locale: string;
   setEditingCommentText: (text: string) => void;
 }
 
@@ -37,7 +36,6 @@ const CommentList = React.memo(function CommentList(props: CommentListProps) {
     handleUpdateComment,
     handleCancelEdit,
     handleDeleteComment,
-    locale,
     setEditingCommentText,
   } = props;
 
@@ -45,6 +43,7 @@ const CommentList = React.memo(function CommentList(props: CommentListProps) {
   // Localization
   const Global = useTranslations('Global');
   const t = useTranslations('PlanOverviewQuestionPage');
+  const formatRelativeDate = useFormatRelativeDate();
 
 
   const updateCommentHandler = (comment: MergedComment) => {
@@ -60,9 +59,7 @@ const CommentList = React.memo(function CommentList(props: CommentListProps) {
   return (
     <>
       {comments?.map((comment, index) => {
-        const formattedCreatedDate = comment.created
-          ? formatRelativeFromTimestamp(comment.created, locale)
-          : "";
+        const formattedCreatedDate = formatRelativeDate(comment.created);
 
         const isEditing = editingCommentId === comment.id;
 

@@ -41,10 +41,11 @@ import { FormInput, FormSelect, TransitionLink } from '@/components/Form';
 import Loading from "@/components/Loading";
 
 // Hooks
-import { useFormatDateWithMonth } from '@/hooks/useFormatDate';
+import { useFormatDate } from '@/hooks/useFormatDate';
 
 // Utils and other
 import { handleApolloError, logECS, routePath } from '@/utils/index';
+import { parseApiDate } from '@/utils/dateUtils';
 import { useToast } from "@/context/ToastContext";
 import { extractErrors } from "@/utils/errorHandler";
 import styles from './customizations.module.scss';
@@ -107,12 +108,7 @@ const getCustomizationState = (template: CustomizedTemplatesSearchResultInterfac
   return 'draft';
 };
 
-// The API sends dates as either a timestamp or an ISO string
-const toTime = (date: string | null | undefined): number => {
-  if (!date) return 0;
-  const time = Number.isNaN(Number(date)) ? new Date(date).getTime() : Number(date);
-  return Number.isNaN(time) ? 0 : time;
-};
+const toTime = (date: string | null | undefined): number => parseApiDate(date)?.getTime() ?? 0;
 
 const matchesStatus = (state: CustomizationState, status: StatusFilter): boolean =>
   status === 'all'
@@ -128,7 +124,7 @@ const matchesFilters = (row: TemplateRow, { term, status }: Filters): boolean =>
 };
 
 const TemplateListCustomizationsPage: React.FC = () => {
-  const formatDate = useFormatDateWithMonth();
+  const formatDate = useFormatDate();
   const router = useRouter();
   const toastState = useToast();
   const client = useApolloClient();
@@ -165,14 +161,14 @@ const TemplateListCustomizationsPage: React.FC = () => {
         ? routePath('template.customize', { templateCustomizationId: template.customizationId })
         : undefined,
       funder: template.versionedTemplateAffiliationName,
-      lastCustomized: template.customizationLastCustomized ? formatDate(template.customizationLastCustomized) : null,
+      lastCustomized: template.customizationLastCustomized ? formatDate(template.customizationLastCustomized, 'medium') : null,
       lastCustomizedByName: template.customizationLastCustomizedByName ?? undefined,
       customizationStatus: Customizable(STATE_LABEL_KEY[customizationState]),
       customizationState,
       lastCustomizedTime: toTime(template.customizationLastCustomized),
       status: template.customizationStatus ?? undefined,
       defaultExpanded: false,
-      templateModified: template.versionedTemplateLastModified ? formatDate(template.versionedTemplateLastModified) : null,
+      templateModified: template.versionedTemplateLastModified ? formatDate(template.versionedTemplateLastModified, 'medium') : null,
       versionedTemplateId: template.versionedTemplateId ?? undefined,
     };
   };

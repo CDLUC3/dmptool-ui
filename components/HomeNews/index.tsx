@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import ExternalLink from "@/components/ExternalLink";
 
 // Utils and other
-import { useFormatDateWithMonth } from "@/hooks/useFormatDate";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import styles from "./HomeNews.module.scss";
 
 export const BLOG_URL = "https://blog.dmptool.org/";
@@ -25,7 +25,7 @@ export interface HomeNewsProps {
 
 const HomeNews: React.FC<HomeNewsProps> = ({ posts, imageUrl }) => {
   const t = useTranslations("HomePage.news");
-  const formatDate = useFormatDateWithMonth();
+  const formatDate = useFormatDate();
 
   return (
     <section className={styles.news}>
@@ -49,7 +49,7 @@ const HomeNews: React.FC<HomeNewsProps> = ({ posts, imageUrl }) => {
                 <div className={styles.footer}>
                   <p className={styles.meta}>
                     {t.rich("postedOn", {
-                      date: formatDate(post.publishedAt),
+                      date: formatDate(post.publishedAt, "medium"),
                       time: (chunks) => <time dateTime={post.publishedAt}>{chunks}</time>,
                     })}
                     <br />

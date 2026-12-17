@@ -22,7 +22,10 @@ import Loading from "@/components/Loading";
 
 // Utils and other
 import { logECS, routePath } from "@/utils/index";
-import { useFormatDate } from "@/hooks/useFormatDate";
+import { useFormatDate, useFormatRelativeDate } from "@/hooks/useFormatDate";
+import { parseApiDate } from "@/utils/dateUtils";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface NotificationCreatedBy {
   id?: number | null;
@@ -72,6 +75,7 @@ const AdminNotificationsPage: React.FC = () => {
   const t = useTranslations("AdminNotifications");
   const Global = useTranslations("Global");
   const formatDate = useFormatDate();
+  const formatRelativeDate = useFormatRelativeDate();
   const now = useNow();
   const errorRef = useRef<HTMLDivElement | null>(null);
 
@@ -99,25 +103,20 @@ const AdminNotificationsPage: React.FC = () => {
 
   // Format notification timestamp
   const formatNotificationTime = (created: string) => {
-    const createdDate = new Date(Number(created));
+    const createdDate = parseApiDate(created);
+    if (!createdDate) return "";
 
-    // Compare calendar dates only
-    const today = new Date(now);
-    today.setHours(0, 0, 0, 0);
-
-    const createdDay = new Date(createdDate);
-    createdDay.setHours(0, 0, 0, 0);
-
-    const diffDays = Math.round(
-      (today.getTime() - createdDay.getTime()) / (1000 * 60 * 60 * 24)
-    );
+    // Compare calendar dates only, in UTC like the dates shown
+    const today = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
+    const createdDay = Math.floor(createdDate.getTime() / DAY_MS) * DAY_MS;
+    const diffDays = (today - createdDay) / DAY_MS;
 
     if (diffDays < 1) {
       return t("messages.today");
     }
 
-    if (diffDays >= 1 && diffDays <= 5) {
-      return t('daysAgo', { diffDays, s: diffDays === 1 ? "" : "s" });
+    if (diffDays <= 5) {
+      return formatRelativeDate(createdDay, { now: today, unit: "day" });
     }
 
     return formatDate(created);
