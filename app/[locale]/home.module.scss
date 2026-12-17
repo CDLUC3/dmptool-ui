@@ -52,10 +52,10 @@ p.sectionDescription {
   }
 }
 
-// Matches the height the CDL subheader takes up from md, including its margins
+// Matches the height the org bar (components/SubHeader) takes up from md: its 3rem logo row, padding, borders and margins
 .underSubheader {
   @include r.device(md) {
-    margin-top: calc(-1 * (var(--space-8) + var(--space-3)));
+    margin-top: calc(-1 * (3rem + 2 * var(--space-2) + var(--space-4) + 1px));
   }
 }
 
