@@ -103,6 +103,7 @@
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
 ## Updated
+- Changed the empty funding text on plan cards, the projects list, and the Project and Plan Overview funding boxes from "No funder selected" to "No funder added", and translated it in pt-BR [#703]
 - Updated `/projects` to show pending and accepted related work counts, like in `/admin/projects`. Moved `useProjectRelatedWorksCounts` to `hooks/` so both pages share it [#378]
 - Removed `Preview` button from `Plan overview` page, and updated style to match centered button on template customization page. Updated unit tests.[#662]
 - `CDN_ENDPOINT` can be a domain or a full URL. The site layouts build their icon URLs with `cdnAssetUrl()` in `generateMetadata()`, and a missing or invalid `CDN_ENDPOINT` logs a warning and breaks only the CDN images instead of every page [#612]
