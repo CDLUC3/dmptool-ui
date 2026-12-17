@@ -13,7 +13,7 @@ import {
 
 jest.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
-  useNow: () => new Date('2026-06-14T00:00:00.000Z'),
+  useNow: () => new Date('2026-06-14T09:00:00.000Z'),
 }));
 
 jest.mock('@/utils/index', () => ({
@@ -23,6 +23,8 @@ jest.mock('@/utils/index', () => ({
 
 jest.mock('@/hooks/useFormatDate', () => ({
   useFormatDate: () => (date: string) => `formatted:${date}`,
+  useFormatRelativeDate: () => (date: number, { now, unit }: { now: number; unit: string }) =>
+    `relative:${(date - now) / (24 * 60 * 60 * 1000)}:${unit}`,
 }));
 
 jest.mock('@/components/PageHeader', () => ({
@@ -57,6 +59,7 @@ jest.mock('@/components/Admin/NotificationCard', () => ({
       {sections.map((s: any) => (
         <div key={s.id} data-testid={`notification-item-${s.id}`}>
           <span>{s.planTitle}</span>
+          <span>{s.date}</span>
           {s.viewLink && <a href={s.viewLink}>view-{s.id}</a>}
           <button onClick={onToggleRead}>toggle-read-{s.id}</button>
         </div>
@@ -179,6 +182,20 @@ describe('AdminNotificationsPage', () => {
         expect(screen.getByTestId('notification-item-1')).toBeInTheDocument();
         expect(screen.getByText('My DMP Plan')).toBeInTheDocument();
       });
+    });
+
+    it('should show today, days ago, or the date depending on when the notification was created', async () => {
+      const items = [
+        { ...mockUnreadItem, id: 21, created: String(Date.parse('2026-06-14T01:00:00Z')) },
+        { ...mockUnreadItem, id: 22, created: String(Date.parse('2026-06-12T23:00:00Z')) },
+        { ...mockUnreadItem, id: 23, created: '1718323200000' },
+      ];
+      renderComponent([createUnreadMock(items, null, 3), createReadMock()]);
+      await waitFor(() => {
+        expect(screen.getByTestId('notification-item-21')).toHaveTextContent('messages.today');
+      });
+      expect(screen.getByTestId('notification-item-22')).toHaveTextContent('relative:-2:day');
+      expect(screen.getByTestId('notification-item-23')).toHaveTextContent('formatted:1718323200000');
     });
 
     it('should render read notification items after data loads', async () => {

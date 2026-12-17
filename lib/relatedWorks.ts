@@ -1,4 +1,5 @@
 import { Author } from "@/generated/graphql";
+import { parseApiDate } from "@/utils/dateUtils";
 
 
 export const formatAuthorNameAbrev = (author: Author): string | null => {
@@ -70,7 +71,8 @@ export const formatSubtitle = (
   }
 
   // Build publication year
-  const publicationYear = publicationDate ? `${new Date(publicationDate).getFullYear()}.` : "";
+  const year = parseApiDate(publicationDate)?.getUTCFullYear();
+  const publicationYear = year ? `${year}.` : "";
 
   return { authorNames: authorNames + ". ", containerTitle, publicationYear };
 };

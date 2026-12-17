@@ -1,4 +1,5 @@
 import { CURRENT_SCHEMA_VERSION } from "@dmptool/types";
+import { createFormatter } from "next-intl";
 import {
   GuidanceSourceType,
   type MeQuery,
@@ -9,7 +10,8 @@ import {
   NUMBER_RANGE_QUESTION_TYPE,
 } from "@/lib/constants";
 import { isValidQuestionType } from "@/components/hooks/getParsedQuestionJSON";
-import { formatRelativeFromTimestamp } from "@/utils/dateUtils";
+import { timeZone } from "@/i18n/formats";
+import { parseApiDate } from "@/utils/dateUtils";
 import {
   deriveCommentActions,
   deriveCommentCapabilities,
@@ -105,6 +107,7 @@ export function toPlanAuthoringViewer({
       myAccessLevel: plan?.myAccessLevel,
       feedbackRounds: compact(plan?.feedback),
     });
+  const format = createFormatter({ locale, timeZone });
 
   return {
     currentUserId: me?.id ?? 0,
@@ -116,8 +119,10 @@ export function toPlanAuthoringViewer({
     canComment: plan != null,
     canModerateComments,
     newCommentTarget,
-    formatCommentCreated: (created) =>
-      formatRelativeFromTimestamp(created, locale),
+    formatCommentCreated: (created) => {
+      const createdDate = parseApiDate(created);
+      return createdDate ? format.relativeTime(createdDate, Date.now()) : "";
+    },
   };
 }
 

@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { formatRelativeFromTimestamp } from "@/utils/dateUtils";
+import { useTranslations } from "next-intl";
+import { useFormatRelativeDate } from "@/hooks/useFormatDate";
 import type { PlanQuestionSaveState } from "../model";
 import styles from "./PlanQuestionSaveStatus.module.scss";
 
@@ -23,7 +23,7 @@ export default function PlanQuestionSaveStatus({
 }: PlanQuestionSaveStatusProps) {
   const t = useTranslations("PlanAuthoring");
   const QuestionPage = useTranslations("PlanOverviewQuestionPage");
-  const locale = useLocale();
+  const formatRelativeDate = useFormatRelativeDate();
   const showLastSaved =
     (state.status === "clean" || state.status === "saved") &&
     lastSavedAt != null;
@@ -46,7 +46,7 @@ export default function PlanQuestionSaveStatus({
       return now - lastSavedAt < MINUTE_MS
         ? QuestionPage("messages.savedJustNow")
         : t("saveStatus.lastSaved", {
-            relative: formatRelativeFromTimestamp(String(lastSavedAt), locale),
+            relative: formatRelativeDate(lastSavedAt, { now }),
           });
     }
     switch (state.status) {

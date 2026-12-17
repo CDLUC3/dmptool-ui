@@ -543,7 +543,6 @@
     "feedbackRequested": "Feedback solicitado",
     "funderTemplateAdd": "Modelo de barbatana adicionado",
     "funderTemplateCustomizationChanged": "Customização de modelo Funder alterada",
-    "daysAgo": "{diffDays} dia{s} atrás",
     "headings": {
       "unread": "Gerenciar notificações",
       "previousNotifications": "Notificações anteriores"

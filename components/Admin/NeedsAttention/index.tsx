@@ -9,7 +9,7 @@ import Loading from "@/components/Loading";
 // Utils and other
 import { Link } from "@/i18n/routing";
 import { routePath } from "@/utils/routes";
-import { useFormatDateWithMonth } from "@/hooks/useFormatDate";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { AttentionItem } from "./attentionItems";
 import styles from "./NeedsAttention.module.scss";
 
@@ -24,7 +24,7 @@ export interface NeedsAttentionProps {
 const NeedsAttention: React.FC<NeedsAttentionProps> = ({ items, totalCount = items.length, isLoading = false }) => {
   const t = useTranslations("Admin.needsAttention");
   const Global = useTranslations("Global");
-  const formatDate = useFormatDateWithMonth();
+  const formatDate = useFormatDate();
 
   const renderContent = () => {
     if (isLoading) {
@@ -53,7 +53,7 @@ const NeedsAttention: React.FC<NeedsAttentionProps> = ({ items, totalCount = ite
                   {item.titleHref ? <Link href={item.titleHref}>{item.title}</Link> : item.title}
                 </td>
                 <td>{item.from}</td>
-                <td className={styles.dateCell}>{item.date ? formatDate(String(item.date)) : ""}</td>
+                <td className={styles.dateCell}>{item.date ? formatDate(item.date, "medium") : ""}</td>
                 <td className={styles.actionColumn}>
                   {item.reviewHref && (
                     <Link href={item.reviewHref} className={styles.review}>

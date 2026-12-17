@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useLazyQuery } from '@apollo/client/react';
 
 // Components
@@ -34,10 +34,11 @@ import {
 
 // Hooks
 import { useScrollToTop } from "@/hooks/scrollToTop";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { logECS, routePath } from "@/utils/index";
 import { handleApolloError } from '@/utils/index';
 
-import { OrgProject, parseApiDate } from "./orgPlans";
+import { OrgProject } from "./orgPlans";
 import { useProjectRelatedWorksCounts, withRelatedWorksCounts } from "@/app/hooks/useProjectRelatedWorksCounts";
 import styles from "./OrganizationProjectsListPage.module.scss";
 
@@ -45,7 +46,7 @@ const LIMIT = 10;
 const LIST_LOAD_TIMEOUT_MS = 30000;
 
 const OrganizationProjectsList: React.FC = () => {
-  const formatter = useFormatter();
+  const formatDate = useFormatDate();
   const errorRef = useRef<HTMLDivElement | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -239,38 +240,6 @@ const OrganizationProjectsList: React.FC = () => {
     }
   };
 
-  const formatDate = (date: string | number) => {
-    const parsedDate = parseApiDate(date);
-    if (!parsedDate) return "";
-
-    return formatter.dateTime(parsedDate, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  };
-
-  const formatSummaryDate = (date: string | number | null | undefined) => {
-    const parsedDate = parseApiDate(date);
-    if (!parsedDate) return "";
-
-    return formatter.dateTime(parsedDate, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
-  const formatPlanUpdatedDate = (date: string | number | null | undefined) => {
-    const parsedDate = parseApiDate(date);
-    if (!parsedDate) return "";
-
-    return formatter.dateTime(parsedDate, {
-      month: "short",
-      day: "numeric",
-    });
-  };
-
   const transformProject = (project: OrgProject): ProjectItemProps => {
     const funderNames = (project.fundings ?? [])
       .map((fund) => fund?.name?.trim())
@@ -293,7 +262,7 @@ const OrganizationProjectsList: React.FC = () => {
           dmpId: String(plan.id),
         }),
         status: plan.status ?? null,
-        modified: formatPlanUpdatedDate(plan.modified) || null,
+        modified: formatDate(plan.modified, "monthDay") || null,
       }];
     });
 
@@ -304,15 +273,15 @@ const OrganizationProjectsList: React.FC = () => {
       link: `/projects/${project.id}`,
       funding: funderNames.join(", "),
       defaultExpanded: false,
-      startDate: project.startDate ? formatDate(project.startDate) : "",
-      endDate: project.endDate ? formatDate(project.endDate) : "",
+      startDate: formatDate(project.startDate, "long"),
+      endDate: formatDate(project.endDate, "long"),
       members: project.members?.map((member) => ({
         name: member.name || "",
         roles: member.role || "",
         orcid: member.orcid || "",
       })) ?? [],
       grantId: grantIds.join(", ") || null,
-      modified: formatSummaryDate(project.modified) || undefined,
+      modified: formatDate(project.modified, "medium") || undefined,
       // Prefer collaborator count from the API; empty array becomes 0 ("None").
       // If collaborators is omitted, leave null so the list item can fall back to members.
       collaboratorCount: Array.isArray(project.collaborators)
