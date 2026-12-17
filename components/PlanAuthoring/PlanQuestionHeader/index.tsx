@@ -29,6 +29,13 @@ export default function PlanQuestionHeader({
   const Global = useTranslations("Global");
   const PlanOverview = useTranslations("PlanOverview");
   const anchorId = questionAnchorId(question.identity);
+  const isCustomQuestion = question.identity.kind === "custom";
+  const requiredLabel = isCustomQuestion
+    ? t("question.requiredByOrganization")
+    : t("question.requiredByFunder");
+  const requiredInfo = isCustomQuestion
+    ? t("question.requiredByOrganizationInfo")
+    : PlanOverview("page.requiredByFunderInfo");
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
   const requirementRef = useRef<HTMLDivElement | null>(null);
@@ -91,7 +98,7 @@ export default function PlanQuestionHeader({
         <div className={styles.requiredRow}>
           <DialogTrigger>
             <Button className={styles.requiredBadge}>
-              {t("question.requiredByFunder")}
+              {requiredLabel}
             </Button>
             <Popover placement="top" className="dynamic-popover-width react-aria-Popover">
               <OverlayArrow>
@@ -104,9 +111,9 @@ export default function PlanQuestionHeader({
                   <path d="M0 0 L6 6 L12 0" />
                 </svg>
               </OverlayArrow>
-              <Dialog aria-label={t("question.requiredByFunder")}>
+              <Dialog aria-label={requiredLabel}>
                 <div className="flex-col">
-                  {PlanOverview("page.requiredByFunderInfo")}
+                  {requiredInfo}
                 </div>
               </Dialog>
             </Popover>
