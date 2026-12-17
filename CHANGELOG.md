@@ -1,4 +1,7 @@
 ## Added
+- Added handlers for connection and disconnecting ORCID from the user's Connections page
+- Added slightly different message to the "Publish Plan" modal that lets the user know that the Plan will be added to their ORCID record if they have a valid ORCID connection
+- Added handling for failed SSO and ORCID connections.
 - Rebuilt the public homepage (`/`) to match dmptool.org. Users go to `/projects` after signing in, and the stats and news use placeholder data until the API is ready [#669]
 - The CDL subheader is only shown to signed-in users [#669]
 - Replaced the "coming soon" stubs with the following static pages: `/about`, `/membership`, `/faq`, `/editorial-board`, `/logos`, `/help` and `/terms` [#612]

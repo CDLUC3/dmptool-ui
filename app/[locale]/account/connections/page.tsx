@@ -62,10 +62,10 @@ const ConnectionsPage: React.FC = () => {
     setConnecting(true);
     setErrors([]); // Clear previous errors
 
-    try {
+    if (process.env.NEXT_PUBLIC_AUTH_ENDPOINT) {
       window.location.href = `${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/orcid-passthru`;
-    } catch (error) {
-      logECS("error", "ORCID connection error", { error });
+    } else {
+      logECS("error", "No NEXT_PUBLIC_AUTH_ENDPOINT defined!", { url: { path: routePath("account.connections") } });
       setErrors([t("orcidConnection.connectError")]);
       setConnecting(false);
     }
@@ -81,12 +81,16 @@ const ConnectionsPage: React.FC = () => {
       const response = await disconnectFromOrcidMutation();
       if (!response || !response.data || !response.data.disconnectOrcid) {
         setErrors([t("orcidConnectionConnected.disconnectError")]);
-      } else if (response.data.disconnectOrcid.errors || !!response.data.disconnectOrcid.orcid) {
-        const errorMessage = response.data.disconnectOrcid.errors?.general || t("orcidConnectionConnected.disconnectError");
-        setErrors([errorMessage]);
       } else {
-        setIsOrcidConnected(false);
-        toast.add(t("orcidConnectionConnected.disconnectSuccess"), { type: "success" });
+        const errorMessage = response.data.disconnectOrcid.errors?.general;
+        if (errorMessage) {
+          setErrors([errorMessage]);
+        } else if (response.data.disconnectOrcid.orcid) {
+          setErrors([t("orcidConnectionConnected.disconnectError")]);
+        } else {
+          setIsOrcidConnected(false);
+          toast.add(t("orcidConnectionConnected.disconnectSuccess"), { type: "success" });
+        }
       }
     } catch (error) {
       logECS("error", "ORCID disconnection error", { error });
@@ -255,11 +259,19 @@ const ConnectionsPage: React.FC = () => {
     // If the query string contains the parameter "linked=true", then the user has just linked their account to an SSO
     // provider. Show a success toast and remove the query parameter from the URL.
     const wasJustLinkedToSso: string | null = searchParams.get("linked");
+    const ssoError: string | null = searchParams.get("error");
     if (wasJustLinkedToSso === "true") {
       processedSsoCallback.current = true;
       const successMessage = t("ssoConnection.connectSuccess");
       toast.add(successMessage, { type: "success", timeout: 3000 });
-    } else if (wasJustLinkedToSso !== null) {
+
+    } else if (wasJustLinkedToSso !== null && ssoError !== null) {
+      const errorMessage = ssoError === "sso-affiliation-mismatch"
+        ? t("ssoConnection.affiliationMismatchError")
+        : t("ssoConnection.connectError");
+
+      toast.add(errorMessage, { type: "error", timeout: 3000 });
+    } else {
       // If the query string contains the parameter "linked" but it is not "true", then the SSO connection failed.
       processedSsoCallback.current = true;
       const errorMessage = t("ssoConnection.connectError");
@@ -272,6 +284,7 @@ const ConnectionsPage: React.FC = () => {
       setIsOrcidConnected(true);
       const successMessage = t("orcidConnection.connectSuccess");
       toast.add(successMessage, { type: "success", timeout: 3000 });
+
     } else if (wasJustLinkedToOrcid !== null) {
       processOrcidCallback.current = true;
       const errorMessage = t("orcidConnection.connectError");

@@ -284,7 +284,8 @@
       "content": "Connect your account so that you can log into DMP Tool via your institution.",
       "btnText": "Connect institutional credentials",
       "connectSuccess": "Your institutional credentials have been connected.",
-      "connectError": "There was an error connecting your institutional credentials. Please try again later."
+      "connectError": "There was an error connecting your institutional credentials. Please try again later.",
+      "affiliationMismatchError": "Your institutional credentials do not match the affiliation configured for your account. Please contact your administrator for assistance."
     },
     "ssoConnectionConnected": {
       "connectedBadge": "Connected",

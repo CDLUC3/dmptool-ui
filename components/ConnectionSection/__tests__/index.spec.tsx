@@ -80,8 +80,8 @@ describe('ConnectionSection', () => {
     it('should render the ORCID iD as a link to the ORCID record', () => {
       render(<ConnectionSection type="orcid" {...connectedProps} />);
 
-      const link = screen.getByRole('link', {
-        name: '0000-0001-2345-6789, opensInNewTab'
+      const link = screen.getByRole("link", {
+        name: "https://orcid.org/0000-0001-2345-6789, opensInNewTab",
       });
       expect(link).toHaveAttribute('href', 'https://orcid.org/0000-0001-2345-6789');
       expect(link).toHaveAttribute('target', '_blank');

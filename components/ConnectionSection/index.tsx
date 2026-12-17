@@ -13,6 +13,8 @@ import { ModalOverlayComponent } from '../ModalOverlayComponent';
 import { DmpIcon } from '@/components/Icons';
 import styles from './connectionSection.module.scss';
 
+const ORCID_URL: string = process.env.ORCID_URL || "https://sandbox.orcid.org/";
+
 type ConnectionType = 'orcid' | 'sso' | 'oauth';
 
 interface ConnectionSectionProps {
@@ -85,13 +87,13 @@ const ConnectionSection = ({
                 className={styles.connectedLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${connectedIdentifier?.replace("https://orcid.org/", "")}, ${tGlobal("opensInNewTab")}`}
+                aria-label={`${connectedIdentifier?.replace(ORCID_URL, "")}, ${tGlobal("opensInNewTab")}`}
               >
                 <span
                   className={styles.connectedLinkShort}
                   aria-hidden="true"
                 >
-                  {connectedIdentifier?.replace("https://orcid.org/", "")}
+                  {connectedIdentifier?.replace(ORCID_URL, "")}
                 </span>
                 <span
                   className={styles.connectedLinkFull}

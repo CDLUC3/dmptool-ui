@@ -277,7 +277,8 @@
       "content": "Conecte sua conta para poder entrar na Ferramenta DMP através de sua instituição.",
       "btnText": "Conectar credenciais institucionais",
       "connectSuccess": "Suas credenciais institucionais foram conectadas.",
-      "connectError": "Houve um erro ao conectar suas credenciais institucionais. Por favor, tente novamente mais tarde."
+      "connectError": "Houve um erro ao conectar suas credenciais institucionais. Por favor, tente novamente mais tarde.",
+      "affiliationMismatchError": "Suas credenciais institucionais não correspondem à afiliação configurada para sua conta. Por favor, entre em contato com seu administrador para obter assistência."
     },
     "ssoConnectionConnected": {
       "connectedBadge": "Conectado",

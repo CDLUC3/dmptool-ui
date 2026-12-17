@@ -2,6 +2,7 @@ import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ConnectionsPage from '../page';
 import { refreshAuthTokens } from '@/utils/authHelper';
+import { DisconnectFromOrcidDocument, DisconnectFromSsoDocument } from '@/generated/graphql';
 
 const mockToastAdd = jest.fn();
 const mockUseQuery = jest.fn();
@@ -122,10 +123,27 @@ describe('ConnectionsPage', () => {
       refetch: mockRefetch,
     });
     mockDisconnectFromOrcid.mockReset();
-    mockUseMutation.mockImplementation((document: { definitions?: { name?: { value?: string } }[] }) => {
-      const operationName = document.definitions?.find((definition) => definition.name)?.name?.value;
-      const mutation = operationName === 'DisconnectFromOrcid' ? mockDisconnectFromOrcid : mockDisconnectFromSso;
-      return [mutation, { loading: false }];
+    mockUseMutation.mockImplementation((document) => {
+      const source = document?.loc?.source?.body || '';
+      const operationName = document?.definitions?.find((definition: { name?: { value?: string } }) => definition.name)?.name?.value;
+
+      if (
+        document === DisconnectFromOrcidDocument ||
+        operationName === 'DisconnectFromOrcid' ||
+        source.includes('mutation DisconnectFromOrcid')
+      ) {
+        return [mockDisconnectFromOrcid, { loading: false }];
+      }
+
+      if (
+        document === DisconnectFromSsoDocument ||
+        operationName === 'DisconnectFromSSO' ||
+        source.includes('mutation DisconnectFromSSO')
+      ) {
+        return [mockDisconnectFromSso, { loading: false }];
+      }
+
+      return [jest.fn(), { loading: false }];
     });
   });
 
@@ -243,7 +261,7 @@ describe('ConnectionsPage', () => {
   it('notifies after the ORCID callback and disconnects successfully', async () => {
     mockSearchParams = new URLSearchParams('linked-orcid=true');
     mockUseQuery.mockReturnValue({
-      data: { me: { id: 'user-1', email: 'person@example.edu', ssoEntityId: null, hasSSO: false } },
+      data: { me: { id: 'user-1', email: 'person@example.edu', ssoEntityId: null, hasSSO: false, orcid: "https://orcid.org/0000-0001-2345-6789" } },
       loading: false,
       refetch: mockRefetch,
     });
@@ -260,6 +278,8 @@ describe('ConnectionsPage', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'orcid-disconnect' }));
+    expect(mockDisconnectFromOrcid).toHaveBeenCalledTimes(1);
+    expect(mockDisconnectFromSso).not.toHaveBeenCalled();
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'orcid-connect' })).toBeInTheDocument();
     });
