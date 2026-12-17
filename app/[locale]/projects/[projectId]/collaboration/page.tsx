@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useRouter } from '@/i18n/routing';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Breadcrumb,
   Breadcrumbs,
@@ -44,7 +44,7 @@ import { getCollaboratorAnchorId } from '@/components/CollaboratorAvatars';
 // Utils and other
 import { routePath } from '@/utils/routes';
 import { extractErrors } from '@/utils/errorHandler';
-import { formatWithTimeAndDate } from '@/utils/dateUtils';
+import { useFormatDate } from '@/hooks/useFormatDate';
 import { useToast } from '@/context/ToastContext';
 import { AccessLevelKey } from "@/app/types";
 
@@ -79,7 +79,7 @@ const ProjectsProjectCollaboration = () => {
   // Localization
   const Global = useTranslations('Global');
   const t = useTranslations('ProjectsProjectCollaboration');
-  const formatter = useFormatter();
+  const formatDate = useFormatDate();
 
   const [projectCollaborators, setProjectCollaborators] = useState<ProjectCollaborator[]>([]);
   const [hasAccess, setHasAccess] = useState<ProjectCollaborator[]>([]);
@@ -573,7 +573,7 @@ const ProjectsProjectCollaboration = () => {
                       <div className={styles.memberInfo}>
                         <h3 className={styles.memberName}>{pendingName ? pendingName : pending.email}</h3>
                         <p className={styles.memberEmail}>{pendingName ? pending.email : null}</p>
-                        <p className={styles.memberRole}>{pending.created ? formatWithTimeAndDate(pending.created, formatter.dateTime) : null}</p>
+                        <p className={styles.memberRole}>{formatDate(pending.created, 'dateTime') || null}</p>
                       </div>
                       <AccessLevelRadioGroup
                         value={pendingAccessLevel}

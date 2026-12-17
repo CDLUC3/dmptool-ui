@@ -33,6 +33,13 @@ jest.mock('next-intl', () => ({
   }),
 }));
 
+jest.mock('@/i18n/routing', () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...props}>{children}</a>
+  ),
+  useRouter: jest.fn(() => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() })),
+}));
+
 jest.mock('@/components/PageHeader', () => ({
   __esModule: true,
   default: () => <div data-testid="mock-page-header" />
@@ -108,6 +115,24 @@ describe('TemplateSelectListItem', () => {
       fireEvent.click(selectButton);
     });
     expect(mockOnSelect).toHaveBeenCalled();
+  });
+
+  it('should link to the template with an "Update" label when there is no onSelect', () => {
+    render(<TemplateSelectListItem item={props.item} />);
+
+    const links = screen.getAllByRole('link', { name: 'links.update NSF Dolphin Research' });
+    expect(links).toHaveLength(2);
+    links.forEach((link) => expect(link).toHaveAttribute('href', '/templates/10'));
+    expect(links[1]).toHaveTextContent('links.update');
+  });
+
+  it('should use actionLabel for the link to the template', () => {
+    render(<TemplateSelectListItem item={props.item} actionLabel="View" />);
+
+    const links = screen.getAllByRole('link', { name: 'View NSF Dolphin Research' });
+    expect(links).toHaveLength(2);
+    expect(links[1]).toHaveTextContent('View');
+    expect(screen.queryByText('links.update')).not.toBeInTheDocument();
   });
 
   it('should pass accessibility tests', async () => {

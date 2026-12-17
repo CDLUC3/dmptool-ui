@@ -120,7 +120,6 @@ describe("CommentsDrawer", () => {
     handleDeleteComment: jest.fn(),
     me: createMockMeQuery(),
     planOwners: [1, 2, 3],
-    locale: "en",
     commentsEndRef: { current: null },
     canAddComments: true,
     handleAddComment: jest.fn().mockResolvedValue(undefined),

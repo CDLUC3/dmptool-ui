@@ -7,7 +7,6 @@ import {
   canFeature,
   hasActiveOrgPlanFilters,
   matchesOrgPlanFilters,
-  parseApiDate,
   planDisplayStatus,
   sortOrgPlanRows,
   templateTitles,
@@ -35,25 +34,6 @@ const row = (overrides: Partial<OrgPlanRow>): OrgPlanRow => ({
 });
 
 const publicPublished = { isPublished: true, visibility: PlanVisibility.Public };
-
-describe("parseApiDate", () => {
-  it("parses epoch millis sent as a string or number", () => {
-    expect(parseApiDate("1785236348000")?.getTime()).toBe(1785236348000);
-    expect(parseApiDate(1785236348000)?.getTime()).toBe(1785236348000);
-  });
-
-  it("parses date strings", () => {
-    expect(parseApiDate("2026-12-01")?.getFullYear()).toBe(2026);
-  });
-
-  it("returns null for missing or invalid values", () => {
-    expect(parseApiDate(null)).toBeNull();
-    expect(parseApiDate(undefined)).toBeNull();
-    expect(parseApiDate("")).toBeNull();
-    expect(parseApiDate("not a date")).toBeNull();
-    expect(parseApiDate("9".repeat(30))).toBeNull();
-  });
-});
 
 describe("toOrgPlanRows", () => {
   it("flattens plans across projects and skips archived plans, plans without ids and projects without ids", () => {

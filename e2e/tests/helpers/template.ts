@@ -93,8 +93,12 @@ export function sidebarRow(page: Page, heading: string): Locator {
 
 // Opens a dialog by clicking `opener`. Retries until React has hydrated; a click before hydration is ignored.
 // Skips the click once the dialog is open, in case an earlier try's click just took a while
-export async function openDialog(page: Page, opener: Locator): Promise<Locator> {
-  const dialog = page.getByRole('dialog');
+export async function openDialog(
+  page: Page,
+  opener: Locator,
+  role: 'dialog' | 'alertdialog' = 'dialog'
+): Promise<Locator> {
+  const dialog = page.getByRole(role);
   await expect(async () => {
     if (!(await dialog.isVisible())) {
       await opener.click({ timeout: 2000 });
