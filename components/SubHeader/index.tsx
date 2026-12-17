@@ -25,8 +25,6 @@ export interface SubHeaderBarProps {
 
 const DESKTOP_VISIBLE_ITEMS = 3;
 
-const isWebUrl = (url?: string | null): url is string => !!url && /^https?:\/\//i.test(url.trim());
-
 export function SubHeaderBar({ organization }: SubHeaderBarProps) {
   const t = useTranslations("SubHeader");
   const Global = useTranslations("Global");
@@ -45,7 +43,7 @@ export function SubHeaderBar({ organization }: SubHeaderBarProps) {
 
   // The API builds logoURI from the CDN base even when there is no logo, so logoName decides
   const logoURI = organization.logoName ? organization.logoURI : null;
-  const links = (organization.subHeaderLinks ?? []).filter((link) => isWebUrl(link.url));
+  const links = organization.subHeaderLinks ?? [];
   const contactEmail = organization.contactEmail?.trim();
 
   if (!logoURI && links.length === 0 && !contactEmail) {
@@ -82,7 +80,7 @@ export function SubHeaderBar({ organization }: SubHeaderBarProps) {
     return (
       <li key={link.id ?? index}>
         <ExternalLink
-          href={link.url.trim()}
+          href={link.url}
           className={styles.link}
           title={text}
         >
@@ -134,10 +132,10 @@ export function SubHeaderBar({ organization }: SubHeaderBarProps) {
         className={barClasses}
         aria-label={t("navLabel", { name: orgName })}
       >
-        {isWebUrl(organization.homepage) ? (
+        {organization.homepage ? (
           <a
             className={styles.cLogoOrg}
-            href={organization.homepage.trim()}
+            href={organization.homepage}
             target="_blank"
             rel="noopener noreferrer"
           >

@@ -131,8 +131,8 @@ describe("SubHeader", () => {
     expect(screen.queryByText("UCD")).not.toBeInTheDocument();
   });
 
-  it("does not link the logo when the organization has no web homepage", () => {
-    mockQueries({ menu: { data: affiliation({ homepage: "ucdavis.edu" }) } });
+  it("does not link the logo when the organization has no homepage", () => {
+    mockQueries({ menu: { data: affiliation({ homepage: null }) } });
 
     render(<SubHeader />);
 
@@ -153,16 +153,9 @@ describe("SubHeader", () => {
     expect(dataServices).toHaveAttribute("href", "https://data.ucdavis.edu");
   });
 
-  it("falls back to the URL when a link has no text, and drops links that are not web addresses", () => {
+  it("falls back to the URL when a link has no text", () => {
     mockQueries({
-      menu: {
-        data: affiliation({
-          subHeaderLinks: [
-            { id: 1, text: "  ", url: "https://grants.ucdavis.edu" },
-            { id: 2, text: "Sneaky", url: "javascript:alert(1)" },
-          ],
-        }),
-      },
+      menu: { data: affiliation({ subHeaderLinks: [{ id: 1, text: "  ", url: "https://grants.ucdavis.edu" }] }) },
     });
 
     render(<SubHeader />);
@@ -171,7 +164,16 @@ describe("SubHeader", () => {
       "href",
       "https://grants.ucdavis.edu"
     );
-    expect(screen.queryByText("Sneaky")).not.toBeInTheDocument();
+  });
+
+  it("shows every saved link as the server returns it, including non-web links", () => {
+    mockQueries({
+      menu: { data: affiliation({ subHeaderLinks: [{ id: 1, text: "Grants office", url: "mailto:grants@ucdavis.edu" }] }) },
+    });
+
+    render(<SubHeader />);
+
+    expect(screen.getByRole("link", { name: /Grants office/ })).toHaveAttribute("href", "mailto:grants@ucdavis.edu");
   });
 
   it("shows the contact email as a mailto link that says it opens the email app", () => {
