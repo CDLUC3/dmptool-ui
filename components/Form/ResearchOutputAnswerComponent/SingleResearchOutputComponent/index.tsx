@@ -124,8 +124,19 @@ const SingleResearchOutputComponent = ({
 
   const { data: defaultResearchOutputTypesData } = useQuery(DefaultResearchOutputTypesDocument);
 
-  const withHelpOrg = (help?: string): React.ReactNode => {
-    if (!help || !helpOrg) {
+  // The org's own help text is in content.attributes.help. column.help is the
+  // stock default from @dmptool/types, saved on every column, so the org
+  // didn't write it and it gets no prefix.
+  const fieldHelp = (col: typeof columns[0]): React.ReactNode => {
+    const orgHelp = col.content.attributes?.help;
+    if (!orgHelp || orgHelp === col.help) {
+      return col.help;
+    }
+    return withHelpOrg(orgHelp);
+  };
+
+  const withHelpOrg = (help: string): React.ReactNode => {
+    if (!helpOrg) {
       return help;
     }
     return Global.rich("helpText.fromOrg", {
@@ -448,7 +459,7 @@ const SingleResearchOutputComponent = ({
         const name = col.heading.replace(/\s+/g, '_').toLowerCase();
         const fieldError = errors[`col-${colIndex}`];
         const translatedLabel = getTranslatedLabel(col);
-        const helpMessage = withHelpOrg(col.content.attributes?.help || col.help);
+        const helpMessage = fieldHelp(col);
 
         switch (col.commonStandardId) {
           case ResearchOutputTableColumnsEnum.enum.title:
