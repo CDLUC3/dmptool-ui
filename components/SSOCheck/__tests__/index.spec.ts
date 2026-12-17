@@ -259,7 +259,7 @@ describe("SSOCheckContainer", () => {
       expect(getEmailInput()).toHaveAttribute("readonly");
     });
 
-    it("redirects to the SSO passthru URL, returning to the projects page, when continuing on the sso step", async () => {
+    it("redirects to the SSO passthru URL, returning to the dashboard route, when continuing on the sso step", async () => {
       const user = userEvent.setup();
       mockFetch.mockResolvedValue(
         jsonResponse(200, { entityId: "entity-1", displayName: "Test University", affiliationId: "aff-1" })
@@ -272,7 +272,7 @@ describe("SSOCheckContainer", () => {
       const expected = new URLSearchParams({
         email: "user@example.com",
         entityId: "entity-1",
-        returnTo: "#/projects.index",
+        returnTo: "#/app.dashboard",
       }).toString();
       await waitFor(() => expect(window.location.hash).toBe(`#auth/sso/passthru?${expected}`));
     });
@@ -425,7 +425,7 @@ describe("SSOCheckContainer", () => {
       await user.type(screen.getByTestId("passInput").querySelector("input") ?? screen.getByLabelText("password"), "Secret123!");
       await user.click(screen.getByTestId("actionSubmit"));
 
-      await waitFor(() => expect(window.location.hash).toBe("#/projects.index"));
+      await waitFor(() => expect(window.location.hash).toBe("#/app.dashboard"));
       const [url, options] = mockFetch.mock.calls[1];
       expect(url).toBe("#auth/sign-in");
       expect(JSON.parse(options.body)).toEqual({ email: "user@example.com", password: "Secret123!" });
@@ -433,7 +433,7 @@ describe("SSOCheckContainer", () => {
       expect(mockSetIsAuthenticated).toHaveBeenCalledWith(true);
     });
 
-    it("returns to the returnTo page instead of the projects page after login", async () => {
+    it("returns to the returnTo page instead of the dashboard route after login", async () => {
       const user = userEvent.setup();
       // A hash keeps jsdom from trying to load a new page
       mockGetReturnTo.mockReturnValue("#/email/confirm-email/abc");
@@ -590,7 +590,7 @@ describe("SSOCheckContainer", () => {
       await user.click(screen.getByText("acceptTerms"));
       await user.click(screen.getByTestId("actionSubmit"));
 
-      await waitFor(() => expect(window.location.hash).toBe("#/projects.index"));
+      await waitFor(() => expect(window.location.hash).toBe("#/app.dashboard"));
       const [url, options] = mockFetch.mock.calls[1];
       expect(url).toBe("#auth/sign-up");
       expect(JSON.parse(options.body)).toMatchObject({

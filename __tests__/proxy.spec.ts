@@ -3,6 +3,7 @@ import { proxy } from '../proxy';
 import { verifyJwtToken } from '@/lib/server/auth';
 import { getAuthTokenServer } from '@/utils/getAuthTokenServer';
 import { ACCESS_TOKEN_NAME, REFRESH_TOKEN_NAME } from "@/utils/authHelper";
+import { UserRole } from "@/generated/graphql";
 
 const mockHandleI18nRouting = jest.fn();
 
@@ -229,6 +230,50 @@ describe('proxy', () => {
 
       expect(NextResponse.redirect).not.toHaveBeenCalled();
       expect(mockHandleI18nRouting).toHaveBeenCalledWith(request);
+    });
+  });
+
+  describe('dashboard', () => {
+    it.each([
+      [UserRole.Researcher, '/projects'],
+      [UserRole.Admin, '/admin/projects'],
+      [UserRole.Superadmin, '/admin'],
+    ])('should send %s users from /dashboard to their page in their saved language', async (role, path) => {
+      request.nextUrl.pathname = '/dashboard';
+      (verifyJwtToken as jest.Mock).mockResolvedValue({ languageId: 'pt-BR', role });
+
+      await proxy(request);
+
+      expect(NextResponse.redirect).toHaveBeenCalledTimes(1);
+      expect(NextResponse.redirect).toHaveBeenCalledWith(new URL(`/pt-BR${path}`, request.url));
+    });
+
+    it('should keep the URL locale', async () => {
+      request.nextUrl.pathname = '/en-US/dashboard';
+      (verifyJwtToken as jest.Mock).mockResolvedValue({ languageId: 'pt-BR', role: UserRole.Admin });
+
+      await proxy(request);
+
+      expect(NextResponse.redirect).toHaveBeenCalledWith(new URL('/en-US/admin/projects', request.url));
+    });
+
+    it('should send a user whose token cannot be read to the projects page', async () => {
+      request.nextUrl.pathname = '/dashboard';
+      (verifyJwtToken as jest.Mock).mockResolvedValue(null);
+
+      await proxy(request);
+
+      expect(NextResponse.redirect).toHaveBeenCalledWith(new URL('/en-US/projects', request.url));
+    });
+
+    it('should send a signed-out visitor to /login', async () => {
+      request.nextUrl.pathname = '/dashboard';
+      request.cookies.get = jest.fn().mockReturnValue(undefined); // No tokens
+
+      await proxy(request);
+
+      expect(NextResponse.redirect).toHaveBeenCalledTimes(1);
+      expect(NextResponse.redirect).toHaveBeenCalledWith(new URL('/en-US/login', request.url));
     });
   });
 

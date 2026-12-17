@@ -151,7 +151,7 @@ describe('LoginPage', () => {
       });
       expect(clearCache).toHaveBeenCalled();
       expect(setIsAuthenticated).toHaveBeenCalledWith(true);
-      expect(window.location.hash).toBe('#/projects.index');
+      expect(window.location.hash).toBe('#/app.dashboard');
     });
   });
 });
