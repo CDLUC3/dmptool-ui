@@ -25,6 +25,8 @@ mutation UpdateAffiliation($input: AffiliationInput!) {
     feedbackMessage
     contactName
     contactEmail
+    logoName
+    logoURI
     subHeaderLinks {
       id
       url

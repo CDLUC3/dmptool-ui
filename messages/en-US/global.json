@@ -47,8 +47,13 @@
     "btnCloseMenu": "Close menu"
   },
   "SubHeader": {
-    "ucopHomepage": "UCOP homepage",
-    "uc3Helpdesk": "UC3 Helpdesk"
+    "navLabel": "{name} links",
+    "logoAlt": "{name} logo",
+    "emailLinkHint": "opens your email app",
+    "more": "More",
+    "hiddenLinks": "{count, plural, one {# link} other {# links}}",
+    "linksToggle": "Links ({count})",
+    "less": "Less"
   },
   "Footer": {
     "logoAlt": "DMP Tool",
@@ -620,10 +625,12 @@
       },
       "contactName": {
         "label": "Contact email text",
-        "placeholder": "Enter link text"
+        "placeholder": "Enter link text",
+        "helpMessage": "Keep this short (e.g. \"Support\" or \"Helpdesk\"), as long text is cut off in the bar at the top of the page."
       },
       "affiliationLinks": {
         "title": "Organization links",
+        "helpMessage": "Keep link text short (e.g. \"Library guide\" or \"Data repository\"), as long text is cut off in the bar at the top of the page.",
         "order": {
           "label": "Order",
           "placeholder": "Enter order for this link"
@@ -683,7 +690,8 @@
       },
       "title": "Upload your organization logo",
       "description": "Drag and drop your logo here, or click to browse",
-      "fileTypes": "Supports: PNG, JPG, SVG (Max 5MB)",
+      "fileTypes": "Supports: PNG, JPG, SVG (Max 2MB)",
+      "recommendedSize": "For best results, use a wide logo about 400 × 100 pixels (4:1), or an SVG, with a transparent or white background. Logos are shown at up to 192 × 48 pixels in the bar at the top of the page, so a very tall or very wide logo will look small.",
       "browseButton": "Browse Files"
     },
     "messages": {

@@ -26,9 +26,14 @@
 }
 
 .cSubheaderInner {
-  display: flex;
-  flex-direction: column; // Mobile first - stack vertically
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand toggle"
+    "primary primary"
+    "overflow overflow";
   align-items: center;
+  column-gap: var(--space-4);
   width: 100%;
   max-width: 100%;
   padding: var(--space-3) var(--space-2);
@@ -36,104 +41,236 @@
   border-radius: var(--border-radius-md);
   border: 1px solid var(--border-color);
   margin-top: var(--space-2); // Add top margin on mobile
-  gap: var(--space-3);
 
-  // Tablet and up
+  &:not(.mobileCollapsible) .primaryLinks {
+    grid-area: toggle;
+  }
+
   @include device('md') {
-    flex-direction: row;
+    grid-template-columns: auto auto auto;
+    grid-template-areas:
+      "brand primary toggle"
+      ". overflow overflow";
+    column-gap: 0;
     width: fit-content;
     padding: var(--space-2) var(--space-4);
     border-bottom-left-radius: var(--border-radius-lg);
     border-bottom-right-radius: var(--border-radius-lg);
     border-top: 1px solid var(--bg-white);
     margin-top: 0; // Remove top margin on desktop
-    gap: var(--space-6);
+
+    &:not(.mobileCollapsible) .primaryLinks {
+      grid-area: primary;
+    }
   }
 }
 
-
-
-
-// Logo Styling
 .cLogoOrg {
+  grid-area: brand;
+  display: flex;
+  align-items: center;
+  min-block-size: 3rem;
   text-decoration: none;
+  color: var(--text-color);
 
-  img {
-    display: block;
-    inline-size: clamp(3rem, 12vw, 4.5rem);
-    block-size: auto;
-  }
-
-  // If <img> isn't present, then use text label
-  p {
-    margin: 0;
-    font-size: var(--fs-small);
+  @include device('md') {
+    margin-inline-end: var(--space-6);
   }
 }
 
-// Navigation Links
+.logo {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 12rem;
+  max-block-size: 3rem;
+  object-fit: contain;
+}
+
+.orgName {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-weight: 600;
+  font-size: var(--fs-small);
+  max-inline-size: 16rem;
+}
+
 .cLinksOrg {
   list-style: none;
   display: flex;
-  flex-wrap: wrap; // Allow wrapping like tags
-  justify-content: flex-start; // Left align on all screen sizes
-  gap: var(--space-3); // More spacing on mobile
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
   margin: 0;
   padding: 0;
   text-align: left;
 
-  // Tablet and up - add dots and reduce spacing
   @include device('md') {
-    gap: var(--space-2);
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-2);
 
     li:not(:last-child)::after {
       content: "•";
-      color: var(--text-color-muted, #666);
+      content: "•" / "";
+      color: var(--text-color-base);
       font-size: var(--fs-small);
       margin-left: var(--space-2);
     }
   }
 }
 
-.cLinksOrgUcop,
-.cLinksOrgUc3Helpdesk {
+.primaryLinks {
+  grid-area: primary;
+
+  .mobileCollapsible.collapsed & {
+    display: none;
+  }
+
+  .mobileCollapsible.expanded & {
+    margin-top: var(--space-3);
+  }
+
+  @include device('md') {
+    .mobileCollapsible.collapsed &,
+    .mobileCollapsible.expanded & {
+      display: flex;
+      margin-top: 0;
+    }
+  }
+}
+
+.overflowLinks {
+  grid-area: overflow;
+  margin-top: var(--space-2);
+
+  .collapsed & {
+    display: none;
+  }
+
+  @include device('md') {
+    // Takes the width of the columns it spans without adding to it
+    inline-size: 0;
+    min-inline-size: 100%;
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
   font-size: var(--fs-small);
-  text-decoration: none;
-
 }
 
-// Link hover styles are handled by global styles
-
-// Tooltip for "Opens in new window"
-.hasNewWindowPopupInfo {
-  position: relative;
+.linkIcon {
+  --icon-fill: currentColor;
+  width: 0.85em;
+  height: 0.85em;
+  flex-shrink: 0;
+  margin-left: var(--space-1);
 }
 
-.hasNewWindowPopupInfo>.newWindowPopupInfo {
-  position: absolute;
-  left: -9000px;
-  width: 0;
+.linkText {
+  display: inline-block;
+  max-inline-size: 20ch;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.hasNewWindowPopupInfo:hover,
-.hasNewWindowPopupInfo:focus,
-.hasNewWindowPopupInfo:active {
-  z-index: 25;
-}
-
-.hasNewWindowPopupInfo:hover>.newWindowPopupInfo,
-.hasNewWindowPopupInfo:focus>.newWindowPopupInfo,
-.hasNewWindowPopupInfo:active>.newWindowPopupInfo {
-  display: block;
-  position: absolute;
-  top: 1.5em;
-  left: -1em;
-  width: 10em;
-  border: 1px solid var(--border-color);
-  background-color: var(--bg-white);
-  color: var(--text-color);
-  text-align: center;
+.toggle {
+  grid-area: toggle;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-block-size: 1.5rem; // 24px minimum target size
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--border-radius-md);
+  background: none;
+  color: var(--text-color-base);
   font-size: var(--fs-small);
-  padding: 0.2rem 0.4rem;
+  white-space: nowrap;
+  cursor: pointer;
+
+  font-weight: var(--fw-normal);
+  transition: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: color 0.15s ease;
+  }
+
+  // :hover:not(:disabled) matches the specificity of the global button hover rules
+  &:hover:not(:disabled),
+  &[data-hovered],
+  &[data-pressed] {
+    background: none;
+    color: var(--text-color);
+  }
+
+  &[data-focus-visible],
+  &:focus-visible {
+    background: none;
+    color: var(--text-color);
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @include device('md') {
+    margin-inline-start: var(--space-3);
+    border-inline-start: 1px solid var(--border-color);
+    border-radius: 0;
+    padding-inline-start: var(--space-3);
+
+    &.toggleMobileOnly {
+      display: none;
+    }
+  }
+}
+
+// Stacked in one cell so swapping labels doesn't change the toggle's width
+.toggleLabels {
+  display: inline-grid;
+
+  > span {
+    grid-area: 1 / 1;
+    justify-self: end;
+  }
+}
+
+.labelInactive {
+  visibility: hidden;
+}
+
+.labelDesktop {
+  display: none;
+
+  @include device('md') {
+    display: inline;
+  }
+}
+
+.labelMobile {
+  @include device('md') {
+    display: none;
+  }
+}
+
+.toggleIcon {
+  --icon-fill: currentColor;
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+
+  .expanded & {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.15s ease;
+  }
 }

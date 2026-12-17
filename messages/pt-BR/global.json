@@ -47,8 +47,13 @@
     "btnCloseMenu": "Fechar menu"
   },
   "SubHeader": {
-    "ucopHomepage": "Página inicial do UCOP",
-    "uc3Helpdesk": "UC3 Helpdesk"
+    "navLabel": "Links de {name}",
+    "logoAlt": "Logotipo de {name}",
+    "emailLinkHint": "abre seu aplicativo de e-mail",
+    "more": "Mais",
+    "hiddenLinks": "{count, plural, one {# link} other {# links}}",
+    "linksToggle": "Links ({count})",
+    "less": "Menos"
   },
   "Footer": {
     "logoAlt": "DMP Tool",
@@ -612,10 +617,12 @@
       },
       "contactName": {
         "label": "Contato texto de e-mail",
-        "placeholder": "Inserir texto do link"
+        "placeholder": "Inserir texto do link",
+        "helpMessage": "Mantenha este texto curto (por exemplo, \"Suporte\" ou \"Central de ajuda\"), pois textos longos são cortados na barra no topo da página."
       },
       "affiliationLinks": {
         "title": "Vínculos de Organizações",
+        "helpMessage": "Mantenha o texto dos links curto (por exemplo, \"Guia da biblioteca\" ou \"Repositório de dados\"), pois textos longos são cortados na barra no topo da página.",
         "order": {
           "label": "Ordem",
           "placeholder": "Digite a ordem para este link"
@@ -689,7 +696,8 @@
       },
       "title": "Envie o logotipo da sua organização",
       "description": "Arraste e solte seu logotipo aqui, ou clique para procurar",
-      "fileTypes": "Suporte: PNG, JPG, SVG (Max 5MB)",
+      "fileTypes": "Suporte: PNG, JPG, SVG (Máx. 2 MB)",
+      "recommendedSize": "Para melhores resultados, use um logotipo horizontal de cerca de 400 × 100 pixels (4:1), ou um SVG, com fundo transparente ou branco. Os logotipos são exibidos com até 192 × 48 pixels na barra no topo da página, então um logotipo muito alto ou muito largo ficará pequeno.",
       "browseButton": "Navegar pelos Arquivos"
     },
     "messages": {
@@ -708,7 +716,7 @@
         "logoFileSelect": {
           "format": "As imagens devem estar em formato PNG, JPG ou SVG",
           "select": "Não foi possível carregar o arquivo no momento. Por favor, selecione um arquivo diferente e tente novamente.",
-          "size": "A imagem deve ter menos de 5 MB"
+          "size": "A imagem deve ter menos de 2 MB"
         },
         "logoFileUploadPartOne": "Não é possível processar seu logotipo neste momento. Por favor, tente novamente mais tarde.",
         "logoFileUploadPartTwo": "Não é possível carregar seu logotipo neste momento. Por favor, tente novamente mais tarde.",
