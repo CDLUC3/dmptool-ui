@@ -15,7 +15,16 @@
     "linkCollapse": "Retrair",
     "details": "Detalhes",
     "additionalInfo": "Informações adicionais vão aqui...",
-    "templateList": "Lista de templates"
+    "templateList": "Lista de templates",
+    "viewArchivedTemplates": "Ver modelos arquivados ({count})"
+  },
+  "ArchivedTemplates": {
+    "title": "Modelos arquivados",
+    "description": "Modelos arquivados não podem ser escolhidos para novos planos. Os planos que já os usam continuam funcionando. Abra um modelo para editá-lo ou desarquivá-lo.",
+    "templateList": "Lista de modelos arquivados",
+    "status": "Arquivado",
+    "view": "Ver",
+    "noArchivedTemplates": "Nenhum modelo arquivado."
   },
   "CustomizableTemplates": {
     "title": "Modelos personalizáveis",
@@ -104,7 +113,24 @@
     "published": "Publicada",
     "allowAccess": "Permitir que as pessoas acessem, editem ou comentem este plano",
     "description": {
-      "archiveTemplate": "Este modelo não será mais visível para os criadores de planos. Os planos pré-existentes que usam este modelo não serão afetados. Isto não é reversível."
+      "archiveTemplate": "Remove este modelo dos modelos da sua organização para que ele não possa ser escolhido para novos planos. Os planos que já o usam continuam funcionando, e você pode desarquivá-lo depois."
+    },
+    "archived": {
+      "status": "Arquivado",
+      "banner": "Este modelo está arquivado. Ele está oculto dos modelos da sua organização e não pode ser escolhido para novos planos. Os planos que já o usam não são afetados.",
+      "visibility": "Arquivado: os criadores de planos não podem escolher este modelo."
+    },
+    "archiveDialog": {
+      "heading": "Arquivar este modelo?",
+      "intro": "Ao arquivar “{name}”:",
+      "plansKeepWorking": "Os planos já iniciados com este modelo continuarão funcionando.",
+      "removedFromOrganization": "Ele será removido dos modelos da sua organização, então não poderá ser escolhido para novos planos.",
+      "unpublished": "Ele também deixará de ser publicado.",
+      "recoverable": "Você pode recuperá-lo depois, desarquivando-o em Modelos arquivados."
+    },
+    "unarchiveDialog": {
+      "heading": "Desarquivar este modelo?",
+      "description": "Isso moverá o modelo de volta para os modelos da sua organização como rascunho. Os criadores de planos não poderão escolhê-lo até que você o publique."
     },
     "links": {
       "addSection": "Adicionar seção",
@@ -116,6 +142,8 @@
     "button": {
       "archiveTemplate": "Template de arquivo",
       "archiving": "Arquivando modelo...",
+      "unarchiveTemplate": "Desarquivar modelo",
+      "unarchiving": "Desarquivando modelo...",
       "saveAsDraft": "Salvar como rascunho",
       "savingDraft": "Salvando rascunho...",
       "previewTemplate": "Pré-visualizar template",
@@ -130,6 +158,7 @@
     },
     "errors": {
       "archiveTemplateError": "Erro ao arquivar template",
+      "unarchiveTemplateError": "Erro ao desarquivar o modelo",
       "saveTemplateError": "Erro ao salvar modelo",
       "getTemplatesError": "Erro ao obter modelos",
       "updateTemplateError": "Erro ao obter modelos",
@@ -141,7 +170,9 @@
       "displayLogicOrderConflict": "Remova a(s) condição(ões) de lógica de exibição antes de mover esta seção. A seção deve aparecer antes de quaisquer perguntas que ela exiba ou oculte."
     },
     "messages": {
-      "successfullyArchived": "Modelo arquivado com sucesso",
+      "successfullyArchived": "“{name}” foi arquivado. Você pode encontrá-lo em Modelos arquivados.",
+      "successfullyUnarchived": "Modelo desarquivado. Ele voltou a ser um rascunho: publique-o quando estiver pronto.",
+      "returningToTemplates": "Modelo arquivado. Voltando aos modelos...",
       "sectionMoved": "Seção movida para a posição {displayOrder}",
       "successfullyUpdatedTitle": "Título do modelo atualizado com sucesso"
     }
