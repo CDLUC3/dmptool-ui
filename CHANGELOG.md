@@ -1,4 +1,5 @@
 ## Added
+- Added a confirmation dialog for archiving a template, an Archived templates page (`/template/archived`), and unarchiving from an archived template's page. Archiving is kept in localStorage until the API supports it (`archivedTemplatesTempStub.ts`) [#84]
 - Hooked up the org bar (`SubHeader`) to the user's organization logo, links and contact email, with a "More" toggle for extra links [#349]
 - Added help text to the Organization Details page for link length and logo size [#349]
 - Added a searchable, sortable list of participating institutions to the Participating Institutions page (`/public-orgs`), using the new `ParticipatingAffiliations` query [#668]

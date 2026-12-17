@@ -757,7 +757,32 @@ const template = {
                 <li>
                   <strong>Status display:</strong> Publication status and visibility information
                 </li>
+                <li>
+                  <strong>Link label:</strong> Without <code>onSelect</code>, the item links to{" "}
+                  <code>item.link</code> with an &quot;Update&quot; button. Pass <code>actionLabel</code> to change
+                  that label, e.g. &quot;View&quot; on the Archived templates page
+                </li>
               </ul>
+
+              <h4>Link with a custom label</h4>
+              <SGComponentExampleDemo>
+                <TemplateSelectListItem
+                  item={{
+                    id: 99,
+                    title: "NSF Generic – 2019 review (superseded)",
+                    funder: "California Digital Library",
+                    lastRevisedBy: "Dr. Jane Smith",
+                    lastUpdated: "2024-01-15",
+                    publishStatus: "Archived",
+                    link: "#",
+                  }}
+                  actionLabel="View"
+                />
+              </SGComponentExampleDemo>
+              <SGCodeBlock>{`<TemplateSelectListItem
+  item={{ ...template, publishStatus: "Archived", link: "/template/99" }}
+  actionLabel="View"
+/>`}</SGCodeBlock>
             </SGComponentExampleContent>
           </SGComponentExample>
         </section>

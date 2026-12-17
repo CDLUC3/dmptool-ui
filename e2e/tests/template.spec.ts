@@ -540,32 +540,24 @@ test('the templates page search finds the organization templates by name', async
   await expect(heading(templateName)).toBeHidden();
 });
 
-test('Archive template archives the copy and returns to the templates page', async ({ page }) => {
+// TEMP-84-STUB: until Apollo can archive without deleting, archiving and unarchiving are kept in the browser, so
+// nothing is sent to Apollo and the copy is still removed in afterAll
+test('Archive template hides the copy, lists it under Archived templates, and Unarchive brings it back', async ({ page }) => {
+  const copyName = `${templateName} copy`;
+  const copyUrl = new RegExp(`/${LOCALE}/template/${copyId}$`);
   await page.goto(`/${LOCALE}/template/${copyId}`);
-  await expect(page.getByRole('heading', { level: 1, name: `${templateName} copy` })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: copyName })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Archive template' })).toBeVisible();
-  await expect(page.getByText('This template will no longer be visible to plan creators. Pre-existing plans that use this template will be unaffected. This is not reversible.')).toBeVisible();
+  await expect(page.getByText('Removes this template from your organization’s templates so it can’t be chosen for new plans. Plans already using it keep working, and you can unarchive it later.')).toBeVisible();
 
-  // Retry the click until React has hydrated, but never once the archive was sent
-  let sent = false;
-  page.on('request', (req) => {
-    if (req.url().includes('/graphql') && req.postDataJSON()?.operationName === 'ArchiveTemplate') sent = true;
-  });
-  const archived = graphqlResponse(page, 'ArchiveTemplate');
-  await expect(async () => {
-    if (!sent) {
-      await page.getByTestId('archive-template').click({ timeout: 2000 });
-    }
-    await expect.poll(() => sent, { timeout: 2000 }).toBe(true);
-  }).toPass();
-  const body = await (await archived).json();
-  expect(body.errors).toBeUndefined();
-  expect(body.data?.archiveTemplate?.errors?.general ?? null).toBeNull();
-  // It's gone, so the cleanup doesn't need to archive it
-  createdTemplateIds.splice(createdTemplateIds.indexOf(copyId), 1);
-
-  await page.waitForURL(new RegExp(`/${LOCALE}/template$`));
-  await expect(page.getByText('Successfully archived the template')).toBeVisible();
+  const archiveDialog = await openDialog(page, page.getByTestId('archive-template'), 'alertdialog');
+  await expect(archiveDialog.getByRole('heading', { name: 'Archive this template?' })).toBeVisible();
+  await expect(archiveDialog.getByText(`Archiving “${copyName}”:`)).toBeVisible();
+  await expect(archiveDialog.getByText('Plans already started on this template will keep working.')).toBeVisible();
+  await expect(archiveDialog.getByText('It will be removed from your organization’s templates, so it can’t be chosen for new plans.')).toBeVisible();
+  await expect(archiveDialog.getByText('You can recover it later by unarchiving it from Archived templates.')).toBeVisible();
+  await clickAndWaitFor(page, archiveDialog.getByRole('button', { name: 'Archive template' }), new RegExp(`/${LOCALE}/template$`));
+  await expect(page.getByText(`“${copyName}” was archived. You can find it under Archived templates.`)).toBeVisible();
 
   // Only the original is left
   const templates = page.getByRole('list', { name: 'List of templates' });
@@ -573,6 +565,27 @@ test('Archive template archives the copy and returns to the templates page', asy
     await expect(templates.getByRole('heading', { name: new RegExp(`${escapeRegExp(templateName)}$`) })).toBeVisible({ timeout: 2000 });
   });
   await expect(templates.getByRole('heading', { name: new RegExp(escapeRegExp(templateName)) })).toHaveCount(1);
+
+  await page.goto(`/${LOCALE}/template`);
+  await clickAndWaitFor(page, page.getByRole('link', { name: /^View archived templates \(\d+\)$/ }), new RegExp(`/${LOCALE}/template/archived$`));
+  await expect(page.getByRole('heading', { level: 1, name: 'Archived templates' })).toBeVisible();
+  const archived = page.getByRole('list', { name: 'List of archived templates' });
+  await expect(archived.getByRole('heading', { level: 2, name: copyName })).toBeVisible();
+  await clickAndWaitFor(page, archived.getByRole('link', { name: `View ${copyName}` }).last(), copyUrl);
+
+  // Archived templates stay editable, but can't be published until they're unarchived
+  await expect(page.getByText('This template is archived. It’s hidden from your organization’s templates and can’t be chosen for new plans. Plans already using it are unaffected.')).toBeVisible();
+  await expect(sidebarRow(page, 'Visibility settings')).toContainText('Archived: plan creators can’t choose this template.');
+  await expect(page.getByRole('button', { name: 'Save as draft' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Publish template' })).toBeHidden();
+  await expect(page.getByTestId('archive-template')).toBeHidden();
+
+  const unarchiveDialog = await openDialog(page, page.getByRole('button', { name: 'Unarchive template' }), 'alertdialog');
+  await expect(unarchiveDialog.getByText('This will move the template back to your organization’s templates as a draft. Plan creators won’t be able to choose it until you publish it.')).toBeVisible();
+  await clickWhenHydrated(unarchiveDialog.getByRole('button', { name: 'Unarchive template' }));
+  await expect(page.getByText('Template unarchived. It’s a draft again: publish it when you’re ready.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Publish template' })).toBeVisible();
+  await expect(page.getByTestId('archive-template')).toBeVisible();
 });
 
 test('the visibility can be changed from the Edit link in the sidebar', async ({ page }) => {

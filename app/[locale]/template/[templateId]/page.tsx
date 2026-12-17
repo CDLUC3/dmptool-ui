@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useRouter } from "@/i18n/routing";
@@ -28,13 +28,20 @@ import {
   Section,
   TemplateVersionType,
   TemplateVisibility,
-  ArchiveTemplateDocument,
   CreateTemplateVersionDocument,
+  MeDocument,
   TemplateDocument,
   TemplateVersionsDocument,
 } from "@/generated/graphql";
 import Loading from "@/components/Loading";
 import { updateTemplateAction, updateSectionDisplayOrderAction } from "./actions";
+// TEMP-84-STUB
+import {
+  archiveTemplateStub,
+  renameArchivedTemplateStub,
+  unarchiveTemplateStub,
+  useArchivedTemplatesStub,
+} from "../archivedTemplatesTempStub";
 import { findSectionMoveConflicts } from "./sectionMoveConflicts";
 import { DisplayLogicOrderConflict } from "@/app/types/displayLogic";
 import { buildDisplayLogicConflictError } from "@/utils/displayLogicConflictError";
@@ -50,6 +57,7 @@ import AddSectionButton from "@/components/AddSectionButton";
 import ErrorMessages, { ErrorMessage } from "@/components/ErrorMessages";
 import SectionEditContainer from "@/components/SectionEditContainer";
 import TemplateLinks from "@/components/TemplateLinks";
+import Spinner from "@/components/Spinner";
 import { TransitionButton, TransitionLink } from "@/components/Form";
 
 // Hooks
@@ -77,6 +85,11 @@ const TemplateEditPage: React.FC = () => {
   const formatDate = useFormatDate();
 
   const [isPublishModalOpen, setPublishModalOpen] = useState(false);
+  const [isArchiveModalOpen, setArchiveModalOpen] = useState(false);
+  const [isArchiving, setIsArchiving] = useState(false);
+  const [isLeavingAfterArchive, startLeavingAfterArchive] = useTransition();
+  const [isUnarchiveModalOpen, setUnarchiveModalOpen] = useState(false);
+  const publishButtonRef = useRef<HTMLButtonElement>(null);
   const toastState = useToast();
   const [errorMessages, setErrorMessages] = useState<ErrorMessage[]>([]);
   const [templateInfo, setTemplateInfoState] = useState<TemplateInfoInterface>({
@@ -124,7 +137,20 @@ const TemplateEditPage: React.FC = () => {
 
   // Initialize publish mutation
   const [createTemplateVersionMutation] = useMutation(CreateTemplateVersionDocument);
-  const [archiveTemplateMutation] = useMutation(ArchiveTemplateDocument);
+
+  // TEMP-84-STUB: read `template.isArchived` once the API has it
+  const archivedTemplates = useArchivedTemplatesStub();
+  const isArchived = archivedTemplates.some((archived) => archived.id === Number(templateId));
+  const { data: meData } = useQuery(MeDocument);
+
+  // After unarchiving, the Unarchive button is gone, so move focus to Publish, which is back
+  const [focusPublishButton, setFocusPublishButton] = useState(false);
+  useEffect(() => {
+    if (focusPublishButton && !isArchived) {
+      publishButtonRef.current?.focus();
+      setFocusPublishButton(false);
+    }
+  }, [focusPublishButton, isArchived]);
 
   // Run template query to get all templates under the given templateIdx
   const {
@@ -157,35 +183,59 @@ const TemplateEditPage: React.FC = () => {
     toastState.add(successMessage, { type: "success" });
   };
 
-  const showSuccessArchiveToast = () => {
-    const successMessage = EditTemplate("messages.successfullyArchived");
-    toastState.add(successMessage, { type: "success" });
-  };
-
   const handleArchiveTemplate = async () => {
+    setIsArchiving(true);
     try {
-      const response = await archiveTemplateMutation({
-        variables: {
-          templateId: Number(templateId),
-        },
+      // TEMP-84-STUB: archiveTemplateMutation({ variables: { templateId: Number(templateId) } })
+      const response = await archiveTemplateStub({
+        id: Number(templateId),
+        name: templateInfo.name,
+        ownerDisplayName: data?.template?.owner?.displayName ?? null,
+        archivedByName: meData?.me ? `${meData.me.givenName ?? ""} ${meData.me.surName ?? ""}`.trim() : null,
       });
 
-      const responseErrors = response.data?.archiveTemplate?.errors;
-      if (responseErrors && typeof responseErrors.general === "string") {
-        if (responseErrors.general) {
-          const message = responseErrors.general;
-          setErrorMessages((prev) => [...prev, message]);
-        }
-      } else {
-        showSuccessArchiveToast();
-        router.push(routePath("template.index"));
+      const generalError = response.data?.archiveTemplate?.errors?.general;
+      if (generalError) {
+        setErrorMessages((prev) => [...prev, generalError]);
+        return;
       }
+
+      toastState.add(EditTemplate("messages.successfullyArchived", { name: templateInfo.name }), { type: "success" });
+      startLeavingAfterArchive(() => router.push(routePath("template.index")));
     } catch (err) {
       setErrorMessages((prevErrors) => [...prevErrors, EditTemplate("errors.archiveTemplateError")]);
       logECS("error", "handleArchiveTemplate", {
         error: err,
         url: { path: "/template/[templateId]" },
       });
+    } finally {
+      setArchiveModalOpen(false);
+      setIsArchiving(false);
+    }
+  };
+
+  const handleUnarchiveTemplate = async () => {
+    setErrorMessages([]);
+    try {
+      // TEMP-84-STUB: unarchiveTemplateMutation({ variables: { templateId: Number(templateId) } })
+      const response = await unarchiveTemplateStub(Number(templateId));
+
+      const generalError = response.data?.unarchiveTemplate?.errors?.general;
+      if (generalError) {
+        setErrorMessages([generalError]);
+        return;
+      }
+
+      setFocusPublishButton(true);
+      toastState.add(EditTemplate("messages.successfullyUnarchived"), { type: "success" });
+    } catch (err) {
+      setErrorMessages([EditTemplate("errors.unarchiveTemplateError")]);
+      logECS("error", "handleUnarchiveTemplate", {
+        error: err,
+        url: { path: "/template/[templateId]" },
+      });
+    } finally {
+      setUnarchiveModalOpen(false);
     }
   };
 
@@ -318,6 +368,8 @@ const TemplateEditPage: React.FC = () => {
           ...templateInfo,
           name: newTitle,
         });
+        // TEMP-84-STUB
+        renameArchivedTemplateStub(Number(templateId), newTitle);
 
         const successMessage = EditTemplate("messages.successfullyUpdatedTitle");
         toastState.add(successMessage, { type: "success" });
@@ -570,11 +622,21 @@ const TemplateEditPage: React.FC = () => {
 
   return (
     <div>
+      <Loading
+        variant="fullscreen"
+        isActive={isLeavingAfterArchive}
+        message={EditTemplate("messages.returningToTemplates")}
+      />
       <PageHeaderWithTitleChange
         title={templateInfo.name}
         description={description}
         descriptionAppend={
           <>
+            {isArchived && (
+              <>
+                - <span className={styles.archivedChip}>{EditTemplate("archived.status")}</span>{" "}
+              </>
+            )}
             -{" "}
             <TransitionLink
               className={styles.templateHistoryLink}
@@ -606,6 +668,15 @@ const TemplateEditPage: React.FC = () => {
         errors={errorMessages}
         ref={errorRef}
       />
+
+      {isArchived && (
+        <div className={styles.archivedBanner} data-testid="archived-banner">
+          <p>{EditTemplate("archived.banner")}</p>
+          <Button onPress={() => setUnarchiveModalOpen(true)}>
+            {EditTemplate("button.unarchiveTemplate")}
+          </Button>
+        </div>
+      )}
 
       <LayoutWithPanel>
         <ContentContainer>
@@ -649,7 +720,11 @@ const TemplateEditPage: React.FC = () => {
               >
                 {EditTemplate("button.saveAsDraft")}
               </TransitionButton>
-              <Button onPress={() => handlePressPublishTemplate()}>{EditTemplate("button.publishTemplate")}</Button>
+              {!isArchived && (
+                <Button ref={publishButtonRef} onPress={() => handlePressPublishTemplate()}>
+                  {EditTemplate("button.publishTemplate")}
+                </Button>
+              )}
             </div>
 
             <div className="side-panel-content">
@@ -665,7 +740,7 @@ const TemplateEditPage: React.FC = () => {
                 </TransitionLink>
               </div>
 
-              {(template.isDirty && !template.latestPublishDate) && (
+              {(template.isDirty && !template.latestPublishDate && !isArchived) && (
                 <div className="panelRow mb-5">
                   <div>
                     <h3>{EditTemplate("button.publishTemplate")}</h3>
@@ -684,15 +759,21 @@ const TemplateEditPage: React.FC = () => {
               <div className="panelRow mb-5">
                 <div>
                   <h3>{EditTemplate("heading.visibilitySettings")}</h3>
-                  <p>{getPublishStatusText(template.isDirty, template?.latestPublishDate)}</p>
+                  <p>
+                    {isArchived
+                      ? EditTemplate("archived.visibility")
+                      : getPublishStatusText(template.isDirty, template?.latestPublishDate)}
+                  </p>
                 </div>
-                <Link
-                  href="#"
-                  onPress={() => setPublishModalOpen(true)}
-                  className="side-panel-link"
-                >
-                  {EditTemplate("links.edit")}
-                </Link>
+                {!isArchived && (
+                  <Link
+                    href="#"
+                    onPress={() => setPublishModalOpen(true)}
+                    className="side-panel-link"
+                  >
+                    {EditTemplate("links.edit")}
+                  </Link>
+                )}
               </div>
 
               <div className="panelRow mb-5">
@@ -729,23 +810,92 @@ const TemplateEditPage: React.FC = () => {
             </div>
           )}
         </SidebarPanel>
-        <div className="template-archive-container">
-          <div className="main-content">
-            <h2>{EditTemplate("heading.archiveTemplate")}</h2>
-            <p>{EditTemplate("description.archiveTemplate")}</p>
-            <Form>
-              <TransitionButton
+        {!isArchived && (
+          <div className="template-archive-container">
+            <div className="main-content">
+              <h2>{EditTemplate("heading.archiveTemplate")}</h2>
+              <p>{EditTemplate("description.archiveTemplate")}</p>
+              <Button
                 data-tertiary
                 className="secondary my-3"
                 data-testid="archive-template"
-                onPress={handleArchiveTemplate}
-                loadingLabel={EditTemplate("button.archiving")}
+                onPress={() => setArchiveModalOpen(true)}
               >
                 {EditTemplate("button.archiveTemplate")}
-              </TransitionButton>
-            </Form>
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
+
+        <Modal
+          isDismissable={!isArchiving}
+          isKeyboardDismissDisabled={isArchiving}
+          isOpen={isArchiveModalOpen}
+          onOpenChange={setArchiveModalOpen}
+        >
+          <Dialog role="alertdialog" data-testid="archive-dialog">
+            <Heading slot="title">{EditTemplate("archiveDialog.heading")}</Heading>
+            <p>{EditTemplate("archiveDialog.intro", { name: templateInfo.name })}</p>
+            <ul className={styles.archivePoints}>
+              <li>{EditTemplate("archiveDialog.plansKeepWorking")}</li>
+              <li>{EditTemplate("archiveDialog.removedFromOrganization")}</li>
+              {template.latestPublishDate && <li>{EditTemplate("archiveDialog.unpublished")}</li>}
+              <li>{EditTemplate("archiveDialog.recoverable")}</li>
+            </ul>
+            <div className={styles.confirmActions}>
+              <Button
+                className={`secondary ${styles.confirmButton}`}
+                autoFocus
+                isDisabled={isArchiving}
+                onPress={() => setArchiveModalOpen(false)}
+              >
+                {Global("buttons.cancel")}
+              </Button>
+              <Button
+                className={`danger ${styles.confirmButton}`}
+                isPending={isArchiving}
+                onPress={handleArchiveTemplate}
+              >
+                {isArchiving ? (
+                  <>
+                    <Spinner isActive className={styles.buttonSpinner} />
+                    {EditTemplate("button.archiving")}
+                  </>
+                ) : (
+                  EditTemplate("button.archiveTemplate")
+                )}
+              </Button>
+            </div>
+          </Dialog>
+        </Modal>
+
+        <Modal
+          isDismissable
+          isOpen={isUnarchiveModalOpen}
+          onOpenChange={setUnarchiveModalOpen}
+        >
+          <Dialog role="alertdialog" data-testid="unarchive-dialog">
+            <Heading slot="title">{EditTemplate("unarchiveDialog.heading")}</Heading>
+            <p>{EditTemplate("unarchiveDialog.description")}</p>
+            <div className={styles.confirmActions}>
+              <Button
+                className={`secondary ${styles.confirmButton}`}
+                autoFocus
+                onPress={() => setUnarchiveModalOpen(false)}
+              >
+                {Global("buttons.cancel")}
+              </Button>
+              <TransitionButton
+                className={styles.confirmButton}
+                onPress={handleUnarchiveTemplate}
+                loadingLabel={EditTemplate("button.unarchiving")}
+                showLoading={false}
+              >
+                {EditTemplate("button.unarchiveTemplate")}
+              </TransitionButton>
+            </div>
+          </Dialog>
+        </Modal>
 
         <Modal
           isDismissable
