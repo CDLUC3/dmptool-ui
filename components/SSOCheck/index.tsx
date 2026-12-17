@@ -139,8 +139,8 @@ export const SSOCheckContainer: React.FC<SSOCheckContainerProps> = ({ mode, init
     setIsAuthenticated(true);
     // Full navigation to a URL with no locale, so the middleware can choose
     // the user's saved language from their new JWT (languageId). Go back to the page that sent the
-    // user here (e.g. the email confirmation page) if there is one, otherwise go to their projects
-    window.location.assign(getReturnTo() ?? routePath("projects.index"));
+    // user here (e.g. the email confirmation page) if there is one, otherwise go to the page for their role
+    window.location.assign(getReturnTo() ?? routePath("app.dashboard"));
   };
 
   // After the user enters their email address, call the ssoCheck endpoint on the Auth service to determine which form
@@ -383,7 +383,7 @@ export const SSOCheckContainer: React.FC<SSOCheckContainerProps> = ({ mode, init
             entityId: ssoEntityId || "",
           });
           // The Auth service carries returnTo through the SSO provider and sends the user back to it
-          ssoParams.set("returnTo", getReturnTo() ?? routePath("projects.index"));
+          ssoParams.set("returnTo", getReturnTo() ?? routePath("app.dashboard"));
           const queryString = ssoParams.toString();
 
           window.location.href = `${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/sso/passthru?${queryString}`;

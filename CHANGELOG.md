@@ -104,6 +104,7 @@
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
 ## Updated
+- After login and SSO, users are sent to the page for their role instead of always to `/projects`: researchers to `/projects`, org admins to `/admin/projects` and super admins to `/admin`. `proxy.ts` redirects the new `/dashboard` route to the page for the role in the access token [#671]
 - Every date the app shows now goes through `hooks/useFormatDate.ts`: `useFormatDate` (styles `short`, `medium`, `long`, `monthDay` and `dateTime`) and the new `useFormatRelativeDate` ("2 days ago"), both built on next-intl's formatter. The styles live in `i18n/formats.ts`, and `i18n/request.ts` now sets them and the `UTC` time zone for next-intl. API dates are read with `parseApiDate` in `utils/dateUtils.ts`, which replaces the copies on the projects, plan overview, project overview, organization templates, related works and template customization pages. `useFormatDateWithMonth` was folded into `useFormatDate` as the `medium` and `dateTime` styles. Admin notifications use next-intl's plurals for "x days ago", so the `daysAgo` message was removed from en-US and pt-BR [#94]
 - Updated `/projects` to show pending and accepted related work counts, like in `/admin/projects`. Moved `useProjectRelatedWorksCounts` to `hooks/` so both pages share it [#378]
 - Removed `Preview` button from `Plan overview` page, and updated style to match centered button on template customization page. Updated unit tests.[#662]
