@@ -60,13 +60,13 @@ describe("useFormatDate", () => {
   });
 
   it("uses the locale's clock for dates with a time", () => {
-    expect(formatDateIn("en-US")("2026-11-05 18:25:21", "dateTime")).toBe("Nov 5, 2026, 6:25 PM");
-    expect(formatDateIn("pt-BR")("2026-11-05 18:25:21", "dateTime")).toBe("5 de nov. de 2026, 18:25");
+    expect(formatDateIn("en-US")("2026-11-05 18:25:21", "dateTime")).toBe("Nov 5, 2026, 6:25 PM UTC");
+    expect(formatDateIn("pt-BR")("2026-11-05 18:25:21", "dateTime")).toBe("5 de nov. de 2026, 18:25 UTC");
   });
 
   it("reads the timestamps the API sends", () => {
     const formatDate = formatDateIn("en-US");
-    expect(formatDate("1793903121000", "dateTime")).toBe("Nov 5, 2026, 6:25 PM");
+    expect(formatDate("1793903121000", "dateTime")).toBe("Nov 5, 2026, 6:25 PM UTC");
     expect(formatDate(1793903121000)).toBe("11-05-2026");
     // 11:30 PM UTC is still June 1st, whatever the browser's time zone
     expect(formatDate("2025-06-01 23:30:00")).toBe("06-01-2025");

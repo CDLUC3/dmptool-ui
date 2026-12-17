@@ -13,7 +13,7 @@ export const dateFormats = {
   // Sep 24
   monthDay: { month: "short", day: "numeric" },
   // Sep 24, 2025, 5:10 PM in en-US, 24 de set. de 2025, 17:10 in pt-BR
-  dateTime: { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" },
+  dateTime: { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" },
 } satisfies Record<string, DateTimeFormatOptions>;
 
 export type DateFormat = keyof typeof dateFormats;
