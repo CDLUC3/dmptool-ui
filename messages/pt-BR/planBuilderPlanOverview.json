@@ -40,7 +40,7 @@
     "funding": {
       "title": "Financiamento para este plano",
       "edit": "Ajustar para este plano",
-      "noFunderSelected": "No funder selected"
+      "noFunderSelected": "Nenhum financiador adicionado"
     },
     "members": {
       "title": "Planejar membros para este plano",
