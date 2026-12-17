@@ -96,3 +96,10 @@ query AffiliationSubHeaderMenu($uri: String!) {
     }
   }
 }
+
+query ParticipatingAffiliations {
+  participatingAffiliations {
+    uri
+    displayName
+  }
+}

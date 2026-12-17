@@ -1,6 +1,22 @@
 {
   "PublicOrgsPage": {
     "title": "Participating Institutions",
-    "p1": "Participating institutions/organizations can configure the tool to point to their resources and services, provide customized help, and provide suggested answers to the questions asked by funding agencies. DMP Tool users affiliated with participating institutions can login with their own institutional accounts. For more information visit the <about>About</about> page."
+    "p1": "Participating institutions/organizations can configure the tool to point to their resources and services, provide customized help, and provide suggested answers to the questions asked by funding agencies. DMP Tool users affiliated with participating institutions can login with their own institutional accounts. For more information visit the <about>About</about> page.",
+    "columns": {
+      "institution": "Institution"
+    },
+    "searchLabel": "Search institutions",
+    "searchHelp": "Search by institution name or web domain",
+    "resultsCount": "{total, plural, =0 {Showing 0 institutions} one {Showing {start}–{end} of # institution} other {Showing {start}–{end} of # institutions}}",
+    "clearSearch": "Clear search",
+    "viewAll": "View all",
+    "viewByPage": "View by page",
+    "noMatches": "No institutions match your search.",
+    "noInstitutions": "There are no participating institutions to show yet.",
+    "messages": {
+      "errors": {
+        "loadFailed": "We couldn't load the participating institutions. Please try again later."
+      }
+    }
   }
 }

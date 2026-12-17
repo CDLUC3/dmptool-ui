@@ -21,6 +21,11 @@ jest.mock("@/i18n/routing", () => ({
   ),
 }));
 
+jest.mock("../ParticipatingInstitutionsTable", () => ({
+  __esModule: true,
+  default: () => <div data-testid="participating-institutions-table" />,
+}));
+
 describe("PublicOrgsPage", () => {
   let messages: ReturnType<typeof mockServerTranslations>;
 
@@ -40,6 +45,12 @@ describe("PublicOrgsPage", () => {
     await renderServerPage(PublicOrgsPage, messages);
 
     expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+  });
+
+  it("should render the participating institutions table", async () => {
+    await renderServerPage(PublicOrgsPage, messages);
+
+    expect(screen.getByTestId("participating-institutions-table")).toBeInTheDocument();
   });
 
   it("should set the page title in the metadata", async () => {
