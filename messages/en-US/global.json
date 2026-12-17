@@ -551,7 +551,6 @@
     "feedbackRequested": "Feedback requested",
     "funderTemplateAdd": "Funder template added",
     "funderTemplateCustomizationChanged": "Funder template customization changed",
-    "daysAgo": "{diffDays} day{s} ago",
     "headings": {
       "unread": "Unread notifications",
       "previousNotifications": "Previous notifications"

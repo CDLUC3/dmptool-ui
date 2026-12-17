@@ -1,6 +1,7 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render as rtlRender, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { NextIntlClientProvider } from "next-intl";
 import CommentList from "../CommentList";
 import type { MergedComment } from "@/app/types";
 import { UserRole } from '@/generated/graphql';
@@ -8,17 +9,15 @@ import { axe, toHaveNoViolations } from 'jest-axe';
 
 expect.extend(toHaveNoViolations);
 
-// Mock the date utils
-jest.mock("@/utils/dateUtils", () => ({
-  formatRelativeFromTimestamp: (timestamp: string) => {
-    return `${new Date(parseInt(timestamp)).toLocaleDateString('en-US', {
-      timeZone: 'UTC',
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric'
-    })} (en)`;
-  },
-}));
+const NOW = new Date("2023-01-10T00:00:00Z");
+
+const IntlWrapper = ({ children }: { children: React.ReactNode }) => (
+  <NextIntlClientProvider locale="en-US" timeZone="UTC" now={NOW}>
+    {children}
+  </NextIntlClientProvider>
+);
+
+const render = (ui: React.ReactElement) => rtlRender(ui, { wrapper: IntlWrapper });
 
 
 const mockComments: MergedComment[] = [
@@ -109,14 +108,12 @@ describe("CommentList", () => {
     handleUpdateComment: jest.fn(),
     handleCancelEdit: jest.fn(),
     handleDeleteComment: jest.fn(),
-    locale: "en",
     setEditingCommentText: jest.fn(),
   };
 
   beforeEach(() => {
     jest.clearAllMocks();
   });
-
   it("should render all comments", () => {
     render(<CommentList {...defaultProps} />);
 
@@ -143,12 +140,12 @@ describe("CommentList", () => {
     expect(screen.getAllByText("(admin)")).toHaveLength(1);
   });
 
-  it("should display formatted creation dates", () => {
+  it("should show how long ago each comment was posted", () => {
     render(<CommentList {...defaultProps} />);
 
-    expect(screen.getByText(/1\/1\/2023 \(en\)/)).toBeInTheDocument();
-    expect(screen.getByText(/1\/2\/2023 \(en\)/)).toBeInTheDocument();
-    expect(screen.getByText(/1\/4\/2023 \(en\)/)).toBeInTheDocument();
+    // Jan 1 and Jan 2 are more than a week before NOW, Jan 4 is 6 days before
+    expect(screen.getAllByText(/1 week ago/)).toHaveLength(2);
+    expect(screen.getByText(/6 days ago/)).toBeInTheDocument();
   });
 
   it("should show edited indicator when comment was modified", () => {

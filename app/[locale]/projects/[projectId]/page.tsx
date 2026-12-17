@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "@/i18n/routing";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   Breadcrumb,
   Breadcrumbs,
@@ -35,6 +35,7 @@ import CollaboratorAvatars, { toCollaboratorAvatarItems } from "@/components/Col
 import { TransitionLink } from "@/components/Form";
 
 // Utils and other
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { routePath } from "@/utils/routes";
 import styles from "./ProjectOverviewPage.module.scss";
 
@@ -67,7 +68,7 @@ const ProjectOverviewPage: React.FC = () => {
   const params = useParams();
   const projectId = String(params.projectId); // From route /projects/:projectId
   const router = useRouter();
-  const formatter = useFormatter();
+  const formatDate = useFormatDate();
   const [project, setProject] = useState<ProjectOverviewInterface>({
     title: "",
     startDate: null,
@@ -96,33 +97,6 @@ const ProjectOverviewPage: React.FC = () => {
 
   // Run me query to get user's info to determine if they are a collaborator with edit access
   const { data: me } = useQuery(MeDocument);
-
-  // Format date using next-intl date formatter
-  const formatDate = (date: string) => {
-    let dateObj: Date;
-
-    // Check if date is a timestamp (numeric string) or ISO string
-    if (/^\d+$/.test(date)) {
-      // It's a timestamp, convert to number
-      dateObj = new Date(Number(date));
-    } else {
-      // It's likely an ISO string or other format
-      dateObj = new Date(date);
-    }
-
-    // Check if the date is valid
-    if (isNaN(dateObj.getTime())) {
-      return date; // Return original if invalid
-    }
-
-    const formattedDate = formatter.dateTime(dateObj, {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    });
-    // Replace slashes with hyphens
-    return formattedDate.replace(/\//g, "-");
-  };
 
   const sortSections = (sections: PlanSectionProgress[]) => {
     // Create a new array with the spread operator before sorting

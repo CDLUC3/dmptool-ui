@@ -53,7 +53,7 @@ import TemplateLinks from "@/components/TemplateLinks";
 import { TransitionButton, TransitionLink } from "@/components/Form";
 
 // Hooks
-import { useFormatDate, useFormatDateWithMonth } from "@/hooks/useFormatDate";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useTemplateStatus } from "../hooks/useTemplateStatus";
 
 // Utils and other
@@ -75,7 +75,6 @@ type UpdateTemplateErrors = {
 
 const TemplateEditPage: React.FC = () => {
   const formatDate = useFormatDate();
-  const formatDateWithMonth = useFormatDateWithMonth();
 
   const [isPublishModalOpen, setPublishModalOpen] = useState(false);
   const toastState = useToast();
@@ -788,7 +787,7 @@ const TemplateEditPage: React.FC = () => {
                     <p className={styles.lastPublished} data-testid="lastPublishedVisibility">
                       {PublishTemplate.rich("lastPublishedVisibility", {
                         version: lastPublishedVersion.version,
-                        date: formatDateWithMonth(lastPublishedVersion.created),
+                        date: formatDate(lastPublishedVersion.created, "medium"),
                         visibility: lastPublishedVersion.visibility === TemplateVisibility.Public
                           ? PublishTemplate("radioBtn.public")
                           : PublishTemplate("radioBtn.organizationOnly"),

@@ -5,7 +5,7 @@ import {
   TemplateCustomizationsNeedingReviewQuery,
 } from "@/generated/graphql";
 import { routePath } from "@/utils/routes";
-import { parseTimestamp } from "@/utils/dateUtils";
+import { parseApiDate } from "@/utils/dateUtils";
 
 export type AttentionKind = "feedbackRequest" | "templateUpdate";
 
@@ -30,7 +30,7 @@ export type CustomizationNeedingReview = NonNullable<
 
 export const ATTENTION_LIMIT = 5;
 
-const toTime = (value: string | null | undefined): number => (value ? parseTimestamp(value).getTime() || 0 : 0);
+const toTime = (value: string | null | undefined): number => parseApiDate(value)?.getTime() ?? 0;
 
 // TODO(api): drop the filtering and de-duplication once there's an open feedback requests query (#657 Gap 9).
 // Every admin gets their own copy of a request's notification, and super admins see them all
