@@ -216,13 +216,19 @@ describe('AdminNotificationsPage', () => {
         templateCustomization: { id: 42, templateName: 'NSF-GEN: Generic' },
       };
       const noCustomizationId = { ...customizationChanged, id: 8, templateCustomization: { id: null, templateName: 'Gone' } };
-      renderComponent([createUnreadMock([mockUnreadItem, customizationChanged, noCustomizationId], null, 3), createReadMock()]);
+      // The unread and read queries resolve independently, so wait for each
+      // one's links. The read query is delayed so this test always covers
+      // the read query resolving last.
+      renderComponent([
+        createUnreadMock([mockUnreadItem, customizationChanged, noCustomizationId], null, 3),
+        { ...createReadMock(), delay: 300 },
+      ]);
 
       await waitFor(() => {
         expect(screen.getByText('view-7')).toHaveAttribute('href', '/template.customize/{"templateCustomizationId":42}');
       });
       expect(screen.getByText('view-1')).toHaveAttribute('href', '/projects.dmp.show/{"projectId":5,"dmpId":2}');
-      expect(screen.getByText('view-4')).toHaveAttribute('href', '/template.show/{"templateId":6}');
+      expect(await screen.findByText('view-4')).toHaveAttribute('href', '/template.show/{"templateId":6}');
       expect(screen.queryByText('view-8')).not.toBeInTheDocument();
     });
 

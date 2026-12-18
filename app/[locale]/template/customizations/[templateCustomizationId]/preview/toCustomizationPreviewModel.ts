@@ -7,6 +7,7 @@ import {
 import { parseQuestionJson } from "@/components/PlanAuthoring/toPlanAuthoringModel";
 import {
   toPreviewGuidanceSources,
+  toPreviewOwnerOrg,
   type PreviewResearcherGuidance,
 } from "@/components/PlanPreview/previewGuidance";
 import { PREVIEW_CAPABILITIES } from "@/components/PlanPreview/previewModel";
@@ -23,7 +24,8 @@ function toQuestion(
 ): PlanQuestionDefinition {
   const { parsedJson, jsonError } = parseQuestionJson(question.json);
   const isCustom = question.identity.kind === "custom";
-  const authorName = isCustom ? org?.displayName : owner?.displayName;
+  const author = isCustom ? org : owner;
+  const authorName = author?.displayName;
   const orgGuidanceHtml = isCustom
     ? // The plan only adds a custom section's guidance to its custom questions.
       [section.identity.kind === "custom" ? section.guidance : null, question.guidanceText]
@@ -39,6 +41,7 @@ function toQuestion(
     title: question.questionText ?? "",
     requirementHtml: question.requirementText ?? undefined,
     requirementOrgLabel: question.requirementText ? authorName : undefined,
+    ownerOrg: toPreviewOwnerOrg(author),
     required: question.required,
     questionType: typeof parsedJson.type === "string" ? parsedJson.type : "",
     parsedJson,

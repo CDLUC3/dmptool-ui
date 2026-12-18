@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NextIntlClientProvider } from 'next-intl';
+import { NextIntlClientProvider, useTranslations } from 'next-intl';
 import SingleResearchOutputComponent from '../index';
 import { ResearchOutputTable } from '@/app/types';
 import {
@@ -1382,6 +1382,74 @@ describe('SingleResearchOutputComponent', () => {
       // Both options have checked: true in mockColumns
       expect(screen.getByText('labels.mayContainSensitiveData')).toBeInTheDocument();
       expect(screen.getByText('labels.mayContainPersonalData')).toBeInTheDocument();
+    });
+  });
+
+  describe('Help text attribution', () => {
+    // Org-written help is in content.attributes.help; column.help is the stock
+    // default from @dmptool/types that the template editor saves on every column.
+    const withAttributeHelp = (id: string, help: string): typeof mockColumns => mockColumns.map((col) => {
+      if (col.commonStandardId !== id) return col;
+      const helped: typeof col = JSON.parse(JSON.stringify(col));
+      helped.content.attributes = { ...helped.content.attributes, help };
+      return helped;
+    });
+
+    const renderWithRichHelp = (columns: typeof mockColumns) => {
+      const translate = Object.assign((key: string) => key, {
+        rich: (key: string, values: { org: (chunks: React.ReactNode) => React.ReactNode; shortName: string; help: string }) =>
+          <>{values.org(values.shortName)}: {values.help}</>,
+      });
+      const original = jest.mocked(useTranslations).getMockImplementation();
+      jest.mocked(useTranslations).mockImplementation(() => translate as unknown as ReturnType<typeof useTranslations>);
+
+      try {
+        renderWithProviders(
+          <SingleResearchOutputComponent
+            columns={columns}
+            rows={[createMockRow()]}
+            setRows={mockSetRows}
+            helpOrg={{ name: 'California Digital Library', shortName: 'CDL' }}
+          />
+        );
+      } finally {
+        jest.mocked(useTranslations).mockImplementation(original);
+      }
+    };
+
+    it('prefixes org-written field help with the org short name and gives screen readers the full name', () => {
+      renderWithRichHelp(withAttributeHelp('title', 'Use the title from your proposal'));
+
+      for (const help of ['Use the title from your proposal', 'Custom Field Help Text']) {
+        const helpText = screen.getByText(`: ${help}`);
+        expect(within(helpText).getByText('CDL')).toHaveAttribute('aria-hidden', 'true');
+        expect(within(helpText).getByText('California Digital Library')).toHaveClass('hidden-accessibly');
+      }
+      expect(screen.getByText('helpText.dataFlags')).toBeInTheDocument();
+    });
+
+    it('leaves the default field help unprefixed when the org wrote none', () => {
+      renderWithRichHelp(mockColumns);
+
+      expect(screen.getByText('Enter the title of this research output')).toBeInTheDocument();
+      expect(screen.getByText('Select repositories')).toBeInTheDocument();
+      expect(screen.queryByText(': Enter the title of this research output')).not.toBeInTheDocument();
+    });
+
+    it('leaves field help unprefixed when it matches the default text', () => {
+      renderWithRichHelp(withAttributeHelp('title', 'Enter the title of this research output'));
+
+      expect(screen.getByText('Enter the title of this research output')).toBeInTheDocument();
+      expect(screen.queryByText(': Enter the title of this research output')).not.toBeInTheDocument();
+    });
+
+    it('leaves field help unprefixed without a help org', () => {
+      renderWithProviders(
+        <SingleResearchOutputComponent columns={mockColumns} rows={[createMockRow()]} setRows={mockSetRows} />
+      );
+
+      expect(screen.getByText('Enter the title of this research output')).toBeInTheDocument();
+      expect(screen.getByText('Select repositories')).toBeInTheDocument();
     });
   });
 

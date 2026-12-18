@@ -1,4 +1,5 @@
 ## Added
+- Added the authoring organization's acronym as a prefix to research output field help text (e.g. "CDL: …") [#38]
 - Added a confirmation dialog for archiving a template, an Archived templates page (`/template/archived`), and unarchiving from an archived template's page. Archiving is kept in localStorage until the API supports it (`archivedTemplatesTempStub.ts`) [#84]
 - Hooked up the org bar (`SubHeader`) to the user's organization logo, links and contact email, with a "More" toggle for extra links [#349]
 - Added help text to the Organization Details page for link length and logo size [#349]
