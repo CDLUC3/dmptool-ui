@@ -282,7 +282,7 @@ const ProjectsProjectCollaborationInvite = () => {
 
             <p >
               {t.rich('para4', {
-                projectmember: (chunks) => <a href={MEMBERS_ROUTE}>{chunks}</a>
+                a: (chunks) => <a href={MEMBERS_ROUTE}>{chunks}</a>
               })}
             </p>
             <p>
