@@ -2,6 +2,9 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { useParams } from 'next/navigation';
+import { createTranslator, useTranslations } from 'next-intl';
+import englishMessages from '@/messages/en-US/planBuilderProjectOverview.json';
+import portugueseMessages from '@/messages/pt-BR/planBuilderProjectOverview.json';
 import { useRouter } from '@/i18n/routing';
 import {
   mockScrollIntoView,
@@ -142,6 +145,46 @@ describe('ProjectsProjectCollaborationInvite', () => {
     await waitFor(() => {
       expect(screen.queryByTestId('invite-confirmation-modal')).not.toBeInTheDocument();
     })
+  });
+
+  it.each([
+    { locale: 'en-US', messages: englishMessages, linkText: 'go to the Project Members page' },
+    { locale: 'pt-BR', messages: portugueseMessages, linkText: 'vá para a página de membros do projeto' },
+  ])('links to Project Members in the $locale invite confirmation', async ({ locale, messages, linkText }) => {
+    (addProjectCollaboratorAction as jest.Mock).mockResolvedValue({
+      success: true,
+      data: {
+        errors: { general: null, email: null },
+        user: { givenName: 'Test', surName: 'Collaborator' },
+      },
+    });
+
+    const translateInvite = createTranslator({
+      locale,
+      messages,
+      namespace: 'ProjectsProjectCollaborationInvite',
+    });
+    const mockTranslations = jest.mocked(useTranslations);
+    const defaultTranslations = mockTranslations.getMockImplementation()!;
+    mockTranslations.mockImplementation((namespace) =>
+      namespace === 'ProjectsProjectCollaborationInvite'
+        ? translateInvite as ReturnType<typeof useTranslations>
+        : defaultTranslations(namespace),
+    );
+    try {
+      render(<ProjectsProjectCollaborationInvite />);
+      fireEvent.change(screen.getByRole('textbox'), {
+        target: { value: 'testing@example.com' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: translateInvite('buttons.grantAccess') }));
+
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByRole('link', { name: linkText }))
+        .toHaveAttribute('href', '/projects/1/members');
+      expect(await axe(dialog)).toHaveNoViolations();
+    } finally {
+      mockTranslations.mockImplementation(defaultTranslations);
+    }
   });
 
   it('should call addProjectCollaboratorAction with correct access level after changing the radio option', async () => {

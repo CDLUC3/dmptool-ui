@@ -523,7 +523,7 @@
     "para1": "Quando você clicar em <strong>Conceder acesso</strong>, enviaremos um e-mail para essa pessoa convidando-a a visualizar seu plano.",
     "para2": "Se eles ainda não são membros da Ferramenta de DMP, nós os convidaremos a participar.",
     "para3": "Enviamos um convite para <strong>{email}</strong>. Eles terão acesso a este projeto.",
-    "para4": "Para também adicioná-los como membro do projeto, <projectmember>vá para a página de membros do projeto</projectmember>.",
+    "para4": "Para também adicioná-los como membro do projeto, <a>vá para a página de membros do projeto</a>.",
     "para5": "Eles terão acesso a DMPs {access} neste projeto.",
     "messaging": {
       "errors": {
