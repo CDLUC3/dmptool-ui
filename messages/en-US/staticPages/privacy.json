@@ -1,0 +1,18 @@
+{
+  "PrivacyPage": {
+    "title": "Privacy statement",
+    "heading": "Information about you: how we use it and with whom we share it",
+    "p1": "The information you provide will be used by the University of California Curation Center (UC3) to offer you access to and personalization of the DMP Tool service.",
+    "p2": "The University of California Curation Center (UC3) processes the personal data of DMP Tool users in order to deliver and improve the DMP Tool service in a customized manner and to ensure each user receives relevant information.",
+    "p3": "The processing of your personal data by the University of California Curation Center (UC3) is necessary for pursuing the following legitimate interests:",
+    "list": {
+      "access": "To provide access to the DMP Tool service and personalization of your user experience e.g. provision of relevant templates and guidance for your organization.",
+      "news": "To keep you up to date with news about DMP Tool such as new features or improvements, or changes to our Privacy Policy.",
+      "security": "For network and information security purposes."
+    },
+    "p4": "We will hold the personal data you provided us for as long as you continue using the DMP Tool service. Your personal data can be removed from this service upon request to the DMP Tool team within a period of 30 days.",
+    "p5": "If you have any questions, please contact the DMP Tool team at: <email>dmptool@ucop.edu</email>",
+    "revisionsHeading": "Revisions",
+    "p6": "This statement was last revised on May 21st, 2018 and may be revised at any time with prior notice."
+  }
+}

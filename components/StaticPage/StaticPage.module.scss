@@ -1,0 +1,41 @@
+// Readable line length and spacing for long-form text pages. The element rules use :where() so they have
+// the specificity of one class: enough to beat the global element styles. A page rule that overrides them
+// needs more than that (e.g. `h2.name`), because with equal specificity the CSS load order decides.
+.readable {
+  max-width: 48rem;
+}
+
+.content {
+  :where(h2) {
+    margin: var(--space-8) 0 var(--space-3);
+    font-size: var(--fs-xl);
+  }
+
+  :where(h3) {
+    margin: var(--space-6) 0 var(--space-2);
+    font-size: var(--fs-lg);
+  }
+
+  > :where(:first-child) {
+    margin-top: 0;
+  }
+
+  :where(p) {
+    margin: 0 0 var(--space-4);
+    line-height: var(--lh-normal);
+  }
+
+  :where(ul, ol) {
+    margin: 0 0 var(--space-4);
+    padding-left: var(--space-6);
+    line-height: var(--lh-normal);
+  }
+
+  :where(li ul, li ol) {
+    margin: var(--space-2) 0 0;
+  }
+
+  :where(li + li) {
+    margin-top: var(--space-2);
+  }
+}

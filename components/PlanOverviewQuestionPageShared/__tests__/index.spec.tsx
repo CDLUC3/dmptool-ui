@@ -225,6 +225,8 @@ jest.mock('@/i18n/routing', () => ({
 
 jest.mock('next-intl', () => ({
   useTranslations: jest.fn(() => jest.fn((key) => key)), // Mock `useTranslations`,
+  useFormatter: jest.fn(() => ({ dateTime: jest.fn(() => ''), relativeTime: jest.fn(() => '1 day ago') })),
+  useNow: jest.fn(() => new Date()),
 }));
 
 // Mock the PageHeader component

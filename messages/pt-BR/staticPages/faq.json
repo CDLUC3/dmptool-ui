@@ -1,0 +1,158 @@
+{
+  "FaqPage": {
+    "title": "Perguntas frequentes",
+    "contactPrompt": "Não encontrou a resposta que procurava? <contact>Fale conosco</contact>",
+    "tocLabel": "Nesta página",
+    "groups": {
+      "about": {
+        "heading": "Sobre o DMP Tool",
+        "questions": {
+          "whatIsDmsp": {
+            "question": "O que é um plano de gerenciamento e compartilhamento de dados (DMSP)?",
+            "p1": "Um plano de gerenciamento de dados é um documento formal que descreve o que você fará com seus dados durante e após um projeto de pesquisa. A maioria dos pesquisadores coleta dados com algum tipo de plano em mente, mas ele costuma ser pouco documentado e não totalmente pensado. Muitos problemas de gerenciamento de dados podem ser resolvidos facilmente ou evitados por completo com planejamento antecipado. Com o processo e a estrutura adequados, isso não leva muito tempo e pode trazer grandes benefícios a longo prazo.",
+            "p2": "Em 2023, os <nih>NIH publicaram novos requisitos</nih> para a elaboração de planos de gerenciamento e compartilhamento de dados (DMSP). DMSPs e PGDs se referem ao mesmo documento de planejamento exigido pelos financiadores e descrevem como os dados serão gerenciados e compartilhados.",
+            "p3": "Leia nossas <generalGuidance>Orientações Gerais sobre Gerenciamento de Dados</generalGuidance> para obter mais informações sobre planos de gerenciamento de dados."
+          },
+          "whatCanIDo": {
+            "question": "O que posso fazer com o DMP Tool?",
+            "p1": "O DMP Tool ajuda pesquisadores a criar planos de gerenciamento de dados (PGDs). Ele oferece orientações de financiadores específicos que exigem PGDs, mas a ferramenta pode ser usada por qualquer pessoa interessada em desenvolver PGDs genéricos para apoiar sua pesquisa. A ferramenta também apresenta recursos e serviços disponíveis nas <publicOrgs>instituições participantes</publicOrgs> para ajudar a cumprir os requisitos de gerenciamento de dados."
+          },
+          "cost": {
+            "question": "Quanto custa usar o DMP Tool?",
+            "p1": "O DMP Tool é GRATUITO. Qualquer pessoa pode criar planos de gerenciamento de dados usando o DMP Tool.",
+            "p2": "É necessário fazer login para acessar o DMP Tool. Se você é pesquisador de uma <publicOrgs>instituição participante</publicOrgs>, pode fazer login como usuário da sua instituição. Se a sua instituição não participa, você pode criar sua própria conta."
+          },
+          "whoCanUse": {
+            "question": "Quem pode usar o DMP Tool?",
+            "p1": "Qualquer pessoa pode criar planos de gerenciamento de dados. Se você é pesquisador de uma das <publicOrgs>instituições participantes</publicOrgs>, pode fazer login como usuário da sua instituição e verá orientações locais para ajudar a concluir seu plano.",
+            "p2": "Se a sua instituição não participa, você pode criar sua própria conta."
+          },
+          "howToParticipate": {
+            "question": "Como minha instituição pode participar do DMP Tool?",
+            "p1": "Primeiro, consulte as <publicOrgs>instituições participantes</publicOrgs> para verificar se a sua instituição ainda não participa. Saiba mais sobre como se tornar uma <about>instituição participante</about>.",
+            "p2": "Se você é pesquisador ou usuário em potencial, sugerimos conversar com um bibliotecário da sua instituição. Se você é administrador (bibliotecário ou não) e tem interesse em participar, <contact>entre em contato conosco</contact>."
+          },
+          "benefits": {
+            "question": "Quais são os benefícios de participar do DMP Tool?",
+            "p1": "As instituições participantes podem incluir informações sobre seus recursos e serviços para ajudar os pesquisadores no gerenciamento de dados. As instituições participantes também podem oferecer ajuda personalizada e sugerir respostas para as perguntas feitas pelas agências de fomento. Os usuários de instituições participantes que configuraram a ferramenta com o Shibboleth podem fazer login com suas próprias contas institucionais.",
+            "p2": "Para mais informações, consulte <about>Sobre a participação</about>."
+          },
+          "funders": {
+            "question": "Os financiadores recomendam o DMP Tool?",
+            "p1": "Alguns financiadores recomendaram o uso do DMP Tool, e alguns oferecem links para a ferramenta ou para recursos dentro dela em seus planos de acesso público (por exemplo, NEH, DOT). Por exemplo, a <nsf>NSF Dear Colleague Letter: Effective Practices for Data</nsf> recomendou especificamente que os pesquisadores gerassem PGDs legíveis por máquina por meio de ferramentas como o DMP Tool.",
+            "p2": "Os modelos do DMP Tool incorporam requisitos específicos de planejamento de gerenciamento de dados de diversos financiadores, incluindo fundações e agências governamentais. Mantemos contato próximo com alguns financiadores ao criar os modelos e, para todos os financiadores, acompanhamos avisos públicos e sites em busca de alterações."
+          },
+          "ownership": {
+            "question": "Quem é o proprietário dos planos de gerenciamento de dados criados com o DMP Tool?",
+            "p1": "Os planos de gerenciamento de dados são propriedade intelectual de seus criadores. Para mais informações sobre direitos autorais, consulte os <terms>Termos e Condições do DMP Tool</terms>.",
+            "p2": "Você pode optar por compartilhar seu plano publicamente, e ele aparecerá em nossa biblioteca de <publicPlans>planos públicos</publicPlans> no site do DMP Tool. Compartilhar planos beneficia outros usuários do DMP Tool e promove a pesquisa aberta."
+          },
+          "notifications": {
+            "question": "Por que estou recebendo notificações por e-mail do DMP Tool?",
+            "p1": "Várias ações geram notificações automáticas por e-mail do DMP Tool. Os usuários podem ativar ou desativar essas notificações na página de perfil. Acesse \"Editar perfil\" clicando no seu nome no menu suspenso no canto superior direito, selecione a aba \"Preferências de notificação\", marque ou desmarque as opções desejadas e clique no botão para salvar as alterações."
+          }
+        }
+      },
+      "researchers": {
+        "heading": "Para pesquisadores",
+        "questions": {
+          "funderRequirements": {
+            "question": "Onde posso ler mais sobre os requisitos dos financiadores para planos de gerenciamento de dados?",
+            "p1": "A <funderRequirements>página de Requisitos dos Financiadores</funderRequirements> oferece links diretos para as diretrizes dos financiadores, bem como planos de exemplo, quando disponíveis. Não é necessário estar conectado ao DMP Tool para acessar esta página."
+          },
+          "examples": {
+            "question": "Existem exemplos de planos de gerenciamento de dados?",
+            "p1": "O DMP Tool hospeda uma coleção de <publicPlans>planos públicos</publicPlans>. A coleção contém planos reais criados por usuários do DMP Tool que optaram por compartilhá-los publicamente. Observe que a qualidade desses planos não foi avaliada. Os administradores do DMP Tool podem marcar um plano como “Destaque”. Os planos em destaque são exibidos automaticamente no topo da página e são uma forma simples de evidenciar bons exemplos.",
+            "p2": "Alguns financiadores disponibilizam planos de exemplo em seus sites; os links para esses planos estão disponíveis na <funderRequirements>página de Requisitos dos Financiadores</funderRequirements>."
+          },
+          "sampleVsPublic": {
+            "question": "Qual é a diferença entre planos de gerenciamento de dados de “exemplo” e “públicos”?",
+            "p1": "Os planos de exemplo na <funderRequirements>página de Requisitos dos Financiadores</funderRequirements> são criados pelos financiadores e oferecidos como orientação em seus sites. Os <publicPlans>Planos Públicos</publicPlans> são planos reais criados por usuários do DMP Tool (observe que a qualidade deles não foi avaliada). Ambos são exemplos úteis para pesquisadores que estão criando seus próprios planos de gerenciamento de dados."
+          },
+          "visibility": {
+            "question": "Quais são as opções de visibilidade do meu plano de gerenciamento de dados?",
+            "p1": "Há três opções de visibilidade para cada plano que você cria:",
+            "list": {
+              "private": "Privado. Seu plano ficará visível apenas para você e para os colaboradores indicados. Os dados básicos do plano (da página de detalhes do projeto, mas não o conteúdo do plano) ficarão disponíveis para os administradores da sua instituição.",
+              "organization": "Organização. Se a sua instituição/organização participa do DMP Tool, esta configuração permite que administradores e usuários da sua instituição vejam seu plano.",
+              "public": "Público. Seu plano ficará disponível na página de <publicPlans>Planos Públicos</publicPlans> do site do DMP Tool. Escolha esta opção para permitir que outras pessoas vejam seu plano sem restrições (sob a licença CC-Zero)."
+            }
+          },
+          "deleteTestPlan": {
+            "question": "Criei um plano de teste. Como posso excluí-lo (ou ocultá-lo)?",
+            "p1": "Siga estas etapas para remover seu plano de teste:",
+            "list": {
+              "login": "Faça login no DMP Tool.",
+              "markTest": "Em \"Meu painel\", marque a caixa na coluna \"Teste\" ao lado do título do plano correspondente. Essa ação removerá o plano da lista pública, caso a visibilidade estivesse definida como pública (ele passará a ser de teste/privado).",
+              "remove": "Para excluir o plano: selecione \"Remover\" no menu Ações ao lado do título do plano correspondente. Você precisará confirmar essa ação."
+            }
+          },
+          "retention": {
+            "question": "Por quanto tempo vocês guardarão meus planos?",
+            "p1": "Não pretendemos excluir nenhum plano criado com o DMP Tool. No entanto, como proprietário do plano, você pode excluí-lo acessando “Meu painel” e selecionando “Remover” no menu Ações ao lado do nome do plano."
+          },
+          "moveInstitution": {
+            "question": "E se eu mudar de instituição?",
+            "p1": "Como a conta do DMP Tool está vinculada a um endereço de e-mail, as informações não acompanham automaticamente o usuário quando ele muda de instituição. No entanto, podemos vincular os usuários aos planos de instituições anteriores se eles entrarem em contato conosco. Os usuários que mudam de instituição e recebem novas credenciais institucionais devem criar uma nova conta no DMP Tool."
+          },
+          "localHelp": {
+            "question": "Quem pode me ajudar na minha instituição?",
+            "p1": "Se a sua instituição <publicOrgs>participa do DMP Tool</publicOrgs>, você pode fazer login na ferramenta e clicar no link “Contato” no banner superior. Seu e-mail será enviado diretamente a um especialista do seu campus, que poderá dar retorno. Se a sua instituição não participa do DMP Tool, verifique com um bibliotecário se há alguém no campus que possa ajudar."
+          },
+          "collaborator": {
+            "question": "Tenho um colaborador. Como podemos trabalhar no mesmo plano?",
+            "p1": "Primeiro, você precisa criar uma conta no DMP Tool e começar a criar um plano. Em seguida, pode adicionar seus colaboradores ao plano como coproprietários ou conceder permissões de edição ou somente leitura. Você pode fazer isso na aba “Colaboradores” do seu plano. Insira um endereço de e-mail no campo \"Convidar colaboradores”, selecione o nível de permissão desejado e clique em \"Enviar\" para enviar um convite por e-mail.",
+            "p2": "Para mais informações, consulte o <quickStartGuide>Guia de início rápido</quickStartGuide>."
+          },
+          "requestFeedback": {
+            "question": "O que acontece quando eu “solicito feedback” sobre um plano?",
+            "p1": "A funcionalidade de solicitar feedback do DMP Tool é um recurso opcional que as instituições podem configurar para ajudar os pesquisadores a criar planos de gerenciamento de dados. O envio de um plano para feedback ocorre somente dentro da instituição. Se esse recurso estiver ativado, um botão \"Solicitar feedback\" será exibido na aba \"Compartilhar\" durante a redação do plano. Se o usuário clicar no botão \"Solicitar feedback\", o DMP Tool enviará um e-mail ao proprietário do plano e ao contato administrativo da instituição. O administrador institucional receberá permissão somente leitura e poderá fazer comentários sobre o plano na ferramenta.",
+            "p2": "Administradores: se tiverem interesse em ativar essa funcionalidade para os usuários da sua instituição, consultem a seção \"Request feedback\" da wiki de <adminWiki>ajuda para administradores</adminWiki>."
+          }
+        }
+      },
+      "administrators": {
+        "heading": "Para administradores",
+        "questions": {
+          "customizing": {
+            "question": "Onde posso encontrar ajuda para personalizar o DMP Tool para minha instituição/organização?",
+            "p1": "Há um <adminWiki>guia de ajuda para administradores</adminWiki> completo no GitHub. Nele, você encontrará instruções detalhadas para:",
+            "list": {
+              "setup": "Configurar o DMP Tool",
+              "setupItems": {
+                "shibboleth": "Ativar o Shibboleth",
+                "adminPrivileges": "Conceder privilégios de administrador",
+                "orgProfile": "Personalizar o perfil da sua organização",
+                "feedback": "Dar feedback sobre planos",
+                "usage": "Informações de uso"
+              },
+              "guidance": "Criar orientações",
+              "customizeTemplates": "Criar e personalizar modelos de financiadores",
+              "createTemplates": "Criar modelos",
+              "dmpIds": "Utilizar DMP IDs e Planos de Gerenciamento de Dados em Rede (maDMPs)"
+            }
+          },
+          "othersTemplates": {
+            "question": "Posso ver modelos e orientações personalizados criados por administradores de outras organizações?",
+            "p1": "Sim! Para ver orientações criadas por outras pessoas, crie um novo plano na ferramenta. Na aba \"Detalhes do projeto\", você verá \"Configuração de orientações do plano\" à direita. Clique em \"Ver a lista completa\" e você poderá selecionar até 6 organizações diferentes por vez. Você verá as orientações selecionadas ao acessar a aba \"Escrever plano\".",
+            "p2": "Para ver modelos criados por outras pessoas (se houver), crie um novo plano na ferramenta e escolha qualquer organização na segunda etapa: \"Selecione a organização de pesquisa principal.\" Na terceira etapa de criação do plano, se você marcar a caixa \"Nenhum financiador associado a este plano\", verá os modelos organizacionais disponíveis. Se o campo permanecer cinza e nenhum modelo com nomes de organizações aparecer, significa que a organização selecionada não criou modelos próprios, e você verá o modelo padrão do DMP Tool depois de clicar no botão \"Criar plano\"."
+          },
+          "deleteTestTemplate": {
+            "question": "Criei um modelo de teste. Como posso excluí-lo?",
+            "p1": "Os administradores do DMP Tool podem excluir modelos. Essa opção só está disponível se nenhum plano tiver sido criado com esse modelo. Se não for possível ou você não quiser excluir um modelo, pode \"Despublicar\" o modelo para que ele não apareça para os usuários. Consulte nossa <adminWiki>documentação de ajuda</adminWiki> para saber como fazer isso."
+          },
+          "guidanceThemes": {
+            "question": "Como faço para criar orientações? E o que são temas?",
+            "p1": "O <adminWiki>guia de ajuda para administradores</adminWiki> contém instruções detalhadas para criar orientações por tema. As etapas básicas incluem:",
+            "list": {
+              "group": "Criar um grupo de orientações (você já terá um grupo de orientações padrão para sua organização; é opcional criar grupos ou subgrupos adicionais, por exemplo, para um departamento específico)",
+              "create": "Criar orientações inserindo o texto, atribuindo um ou mais temas e vinculando-as a um grupo de orientações",
+              "publish": "Publicar as orientações"
+            },
+            "p2": "Há 14 temas que representam os assuntos mais comuns abordados em planos de gerenciamento de dados (por exemplo, Formato dos dados, Metadados). Os temas funcionam como etiquetas para associar perguntas e orientações. As perguntas de um modelo podem ser marcadas com um ou mais temas, e as orientações podem ser escritas por tema, permitindo que as organizações apliquem suas recomendações a todos os modelos de uma só vez. Isso também evita a necessidade de atualizar as orientações sempre que um novo modelo é lançado."
+          }
+        }
+      }
+    }
+  }
+}

@@ -40,7 +40,7 @@
     "funding": {
       "title": "Financiamento para este plano",
       "edit": "Ajustar para este plano",
-      "noFunderSelected": "No funder selected"
+      "noFunderSelected": "Nenhum financiador adicionado"
     },
     "members": {
       "title": "Planejar membros para este plano",
@@ -88,6 +88,12 @@
         "requested": "Feedback solicitado",
         "completed": "Feedback recebido",
         "disabledTooltip": "Somente o proprietário principal pode solicitar feedback."
+      },
+      "collaboration": {
+        "title": "Colaboração",
+        "description": "{count, plural, =0 {Ninguém tem acesso} one {1 pessoa tem acesso} other {# pessoas têm acesso}}",
+        "manageAccess": "Gerenciar acesso",
+        "viewAccess": "Ver acesso"
       }
     },
     "publishModal": {
@@ -323,6 +329,7 @@
       "includeSectionHeadings": "Incluir os títulos da seção",
       "includeQuestionText": "Incluir o texto da questão",
       "includeUnansweredQuestions": "Incluir perguntas sem resposta",
+      "includeCustomizations": "Incluir perguntas adicionadas pela minha organização",
       "top": "Mais votados",
       "bottom": "Inferior",
       "left": "Esquerda",

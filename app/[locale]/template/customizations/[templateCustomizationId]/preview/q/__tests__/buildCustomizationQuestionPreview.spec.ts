@@ -36,8 +36,6 @@ const section = (
   requirements: null,
   guidance: null,
   customizationGuidance: null,
-  tagIds: [],
-  tagNames: new Map(),
   questions,
 });
 

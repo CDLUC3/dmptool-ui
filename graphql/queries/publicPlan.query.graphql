@@ -80,3 +80,46 @@ query PublicPlanVersionByDMPId($dmpId: String!, $version: String!) {
     }
   }
 }
+query PublicPlansSearch($options: PublicPlanSearchOptions!) {
+  publicPlansSearch(options: $options) {
+    totalCount
+    offset
+    limit
+    items {
+      planId
+      projectId
+      title
+      dmpId
+      featured
+      created
+      language
+      languageCode
+      templateTitle
+      templateOwnerAffiliationName
+      ownerName
+      ownerAffiliationName
+    }
+    facets {
+      funderIds {
+        id
+        name
+        count
+      }
+      affiliationIds {
+        id
+        name
+        count
+      }
+      languages {
+        id
+        name
+        count
+      }
+      subjects {
+        id
+        name
+        count
+      }
+    }
+  }
+}

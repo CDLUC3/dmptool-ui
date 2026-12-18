@@ -1,0 +1,77 @@
+{
+  "QuickStartGuidePage": {
+    "title": "Guia de início rápido para pesquisadores",
+    "contentsHeading": "Conteúdo",
+    "contents": {
+      "whoCanUse": "Quem pode usar a ferramenta?",
+      "dashboard": "Visão geral de Meu painel",
+      "createPlan": "Como criar um plano de gerenciamento de dados?",
+      "getHelp": "Como obter ajuda de alguém da minha instituição?"
+    },
+    "sections": {
+      "whoCanUse": {
+        "heading": "Quem pode usar a ferramenta?",
+        "p1": "O DMP Tool é gratuito para qualquer pessoa criar planos de gerenciamento de dados. Como usuário, você pode:",
+        "list": {
+          "create": "Criar seus próprios planos.",
+          "coAuthor": "Ser coautor de um plano com colaboradores.",
+          "institutional": "Se você é pesquisador de uma das <membership>instituições participantes</membership>, pode fazer login com suas credenciais institucionais. Você poderá então ver orientações específicas da sua instituição e ter a opção de receber feedback de especialistas locais em dados."
+        }
+      },
+      "dashboard": {
+        "heading": "Visão geral de Meu painel",
+        "p1": "Ao fazer login, você será direcionado para “Meu painel”. A partir dele, você pode criar, editar, compartilhar, baixar, copiar ou remover qualquer um dos seus planos. Você também verá os planos que outras pessoas compartilharam com você.",
+        "p2": "Se outras pessoas da sua instituição/organização tiverem optado por compartilhar seus planos internamente, você verá uma segunda tabela com os planos da organização. Assim, você pode baixar um PDF e ver esses planos como exemplos ou descobrir novos dados de pesquisa. Há mais exemplos disponíveis na lista de <publicPlans>planos públicos</publicPlans>.",
+        "screenshotAlt": "Captura de tela da página Meu painel"
+      },
+      "createPlan": {
+        "heading": "Como criar um plano de gerenciamento de dados?",
+        "startHeading": "Iniciar um plano",
+        "p1": "Clique no botão “Criar plano” em Meu painel ou no menu superior para criar um plano. Isso abrirá um assistente que ajuda você a selecionar o modelo adequado:",
+        "screenshotAlt": "Captura de tela da página Criar plano",
+        "steps": {
+          "title": "Informe um título para o seu projeto de pesquisa. Se estiver solicitando financiamento, use o título do projeto como aparece na proposta.",
+          "organization": "Selecione a principal organização de pesquisa. Este campo virá preenchido se você estiver vinculado a uma instituição/organização participante. Você pode limpar o campo e selecionar outra organização da lista. Você verá modelos e orientações específicos da instituição com base na sua seleção. Você também pode marcar a opção “Nenhuma organização está associada a este plano”.",
+          "funder": "Selecione a principal organização financiadora. Se você precisa incluir um plano de gerenciamento de dados em uma proposta de financiamento, selecione seu financiador na lista. Pode aparecer um segundo menu suspenso se o seu financiador tiver requisitos diferentes para programas específicos (por exemplo, NSF, DOE). Veja a lista completa de <funderRequirements>requisitos dos financiadores</funderRequirements> compatíveis com o DMP Tool. Se o seu financiador não estiver na lista ou se você não estiver solicitando financiamento, marque a opção “Nenhum financiador associado a este plano”; essa seleção oferecerá um modelo genérico."
+        },
+        "p2": "Se você estiver apenas testando a ferramenta ou fazendo um curso sobre gerenciamento de dados, marque a opção “Projeto fictício para teste, prática ou fins educacionais”. Marcar seus planos como teste será refletido nas estatísticas de uso e impedirá o compartilhamento público ou com a organização; isso ajuda outros usuários a encontrar exemplos reais de planos com mais facilidade.",
+        "p3": "Depois de fazer suas seleções, clique em “Criar plano”.",
+        "p4": "Você também pode copiar um plano existente (pelo menu Ações ao lado do plano em Meu painel) e atualizá-lo para um novo projeto de pesquisa e proposta de financiamento.",
+        "featuresHeading": "Quais são os diferentes recursos do DMP Tool?",
+        "featuresIntro": "A interface com abas permite navegar pelas diferentes funções ao editar seu plano.",
+        "features": {
+          "projectDetails": "<strong>Detalhes do projeto:</strong> Inclui informações administrativas básicas. No lado direito da página, você pode selecionar até 6 organizações para ver orientações adicionais enquanto escreve seu plano. Quanto mais informações você fornecer aqui, mais valioso será o seu plano para você e para outras pessoas no futuro (por exemplo, para reutilização de dados e atribuição adequada).",
+          "collaborators": "<strong>Colaboradores:</strong> Aqui você indica o(s) pesquisador(es) principal(is) do projeto e os responsáveis pelo gerenciamento de dados. Na seção Colaboradores do PGD, você pode convidar pessoas específicas para ler, editar ou administrar seu plano. Os convidados receberão uma notificação por e-mail informando que têm acesso a este plano.",
+          "writePlan": "<strong>Escrever plano:</strong> Pode haver mais de uma aba se o seu financiador ou instituição fizer conjuntos diferentes de perguntas em etapas diferentes, por exemplo, na solicitação de financiamento e após a concessão. As orientações e os comentários aparecem no painel à direita, ao lado de cada pergunta. Se precisar de mais orientações ou achar que há orientações demais, você pode fazer ajustes na aba “Detalhes do projeto”.",
+          "researchOutputs": "<strong>Resultados de pesquisa:</strong> Gere uma lista dos resultados de pesquisa previstos que estão descritos no seu PGD. Você pode criar quantas entradas forem necessárias.",
+          "finalize": "<strong>Finalizar:</strong> Esta aba tem duas funções importantes.",
+          "finalizeItems": {
+            "visibility": "Você pode definir a visibilidade do seu plano. Por padrão, todos os planos novos e de teste terão visibilidade Privada. As visibilidades Pública e Organizacional são destinadas a planos concluídos. Você precisa responder a pelo menos 50% das perguntas para habilitar essas opções.",
+            "register": "Registrar seu plano e adicioná-lo ao ORCID. É aqui que você pode gerar um DMP ID para o seu plano de gerenciamento de dados. Para registrar seu plano, você precisa ter:"
+          },
+          "registerItems": {
+            "answered": "respondido a pelo menos 50% das perguntas",
+            "funder": "identificado seu financiador",
+            "orcid": "vinculado sua conta do DMP Tool ao seu ORCID pela página de aplicativos de terceiros",
+            "notMock": "O plano não é um projeto fictício para teste, prática ou fins educacionais."
+          },
+          "download": "<strong>Baixar:</strong> Permite baixar seu plano em vários formatos. Você pode ajustar a formatação (tipo de fonte, tamanho e margens) dos arquivos PDF, o que pode ser útil se houver limite de páginas (por exemplo, os planos de gerenciamento de dados da NSF e do NIH são limitados a 2 páginas)."
+        },
+        "shareHeading": "Compartilhar planos",
+        "shareP1": "Você pode compartilhar seu plano com colegas na aba Colaboradores. Informe o(s) endereço(s) de e-mail dos colaboradores que deseja convidar para ler ou editar seu plano. Defina as permissões com os botões de opção e clique em \"Adicionar colaborador\". Ajuste as permissões ou remova colaboradores a qualquer momento pelas opções do menu suspenso na tabela.",
+        "shareP2": "Na aba \"Finalizar\", você pode definir a visibilidade do seu plano.",
+        "visibility": {
+          "private": "Privada: restrita a você e aos seus colaboradores.",
+          "organizational": "Organizacional: qualquer pessoa da sua organização pode ver seu plano.",
+          "public": "Pública: qualquer pessoa pode ver seu plano na lista de <publicPlans>planos públicos</publicPlans>."
+        },
+        "shareP3": "Por padrão, todos os planos novos e de teste terão visibilidade Privada. As visibilidades Pública e Organizacional são destinadas a planos concluídos. Você precisa responder a pelo menos 50% das perguntas para habilitar essas opções."
+      },
+      "getHelp": {
+        "heading": "Como obter ajuda de alguém da minha instituição?",
+        "p1": "Depois de fazer login, você encontrará um endereço de e-mail e um URL de ajuda no topo da página.",
+        "p2": "Também pode haver a opção de solicitar feedback sobre o seu plano. Ela fica disponível quando a equipe de apoio à pesquisa da sua instituição ativa o serviço. Clique em “Solicitar feedback” e os administradores locais serão avisados da sua solicitação. Os comentários deles aparecerão no campo “Comentários” ao lado de cada pergunta. Você receberá uma notificação por e-mail quando um administrador enviar um feedback."
+      }
+    }
+  }
+}

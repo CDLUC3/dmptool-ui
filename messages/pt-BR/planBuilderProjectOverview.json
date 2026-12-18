@@ -10,7 +10,7 @@
     "dates": "Datas",
     "collaborators": "Colaboradores",
     "funding": "Financiamento",
-    "noFunderSelected": "No funder selected",
+    "noFunderSelected": "Nenhum financiador adicionado",
     "grantId": "ID do Financiamento",
     "edit": "Alterar",
     "editProject": "Editar Detalhes do Projeto",
@@ -69,7 +69,8 @@
       "collaboration": {
         "title": "Colaboração",
         "description": "{total, plural, =0 {0 colaboradores} one {1 colaborador} other {{total} colaboradores}}",
-        "link_text": "Gerenciar acesso"
+        "link_text": "Gerenciar acesso",
+        "viewAccess": "Ver acesso"
       },
       "feedback": {
         "title": "Comentarios",
@@ -103,6 +104,7 @@
     "collaboratorsNamed": "Colaboradores: {name}{count, plural, =0 {} one { e 1 outro} other { e # outros}}",
     "collaboratorsNone": "Colaboradores: Nenhum",
     "relatedWorksFound": "{count, plural, =0 {0 trabalhos relacionados encontrados} one {1 trabalho relacionado encontrado} other {# trabalhos relacionados encontrados}}",
+    "relatedWorksStatus": "Trabalhos relacionados: {pending, number} aguardando revisão, {accepted, plural, one {# aceito} other {# aceitos}}",
     "planStatus": {
       "DRAFT": "Rascunho",
       "COMPLETE": "Concluído",
@@ -573,10 +575,10 @@
       "edit": "Editor",
       "comment": "Comentador",
       "own": "Coproprietário",
-      "primaryDescription": "O usuário é capaz de executar todas as ações em um Plano (normalmente restrito ao proprietário/criador), e sua afiliação é a organização associada ao projeto",
-      "editDescription": "Tem direitos de edição para os planos (pode escrever e editar os planos).",
-      "commentDescription": "Tem direitos de leitura do projeto (pode visualizar e comentar nos planos).",
-      "ownDescription": "Tem direitos de administrador para o projeto (pode convidar outros usuários, editar os planos e publicá-los)."
+      "primaryDescription": "O usuário é capaz de executar todas as ações em um Projeto (será sempre o criador original do projeto, a menos que seja transferido).",
+      "editDescription": "Tem direitos de edição para os Planos e direitos de leitura para os detalhes do Projeto (pode escrever e editar os planos).",
+      "commentDescription": "Tem direitos de leitura do Projeto e dos Planos (pode visualizar e comentar nos planos).",
+      "ownDescription": "Tem direitos de administrador para o Projeto (pode convidar outros usuários, editar os detalhes do projeto, criar e editar planos e publicá-los)."
     },
     "buttons": {
       "invite": "Convidar colaboradores",

@@ -1,0 +1,11 @@
+// Mixins only: this file is @use'd by CSS modules, so it must not output any CSS of its own
+
+// A boxed side panel, such as the "Find a plan" filters on /public-plans and the setup progress rail
+// in the create project flow. Keep these panels looking the same across the site.
+@mixin side-panel {
+  padding: var(--space-4);
+  background: var(--gray-50);
+  border: 1.5px solid var(--brand-primary);
+  // There's no radius token between --border-radius-lg (0.5rem) and --border-radius-xl (1rem)
+  border-radius: 0.75rem;
+}

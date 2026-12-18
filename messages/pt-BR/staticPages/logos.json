@@ -1,0 +1,32 @@
+{
+  "LogosPage": {
+    "title": "Divulgue o DMP Tool",
+    "p1": "Ajude a divulgar o DMP Tool! Use os logos do DMP Tool abaixo ao promover a ferramenta. Todos estão disponíveis sob a licença CC-Zero.",
+    "orientations": {
+      "landscape": {
+        "heading": "Logos do DMP Tool - orientação horizontal",
+        "variants": {
+          "blue": "azul, horizontal, sem slogan",
+          "white": "branco, horizontal, sem slogan",
+          "black": "preto, horizontal, sem slogan",
+          "blueTagline": "azul, horizontal, com slogan",
+          "whiteTagline": "branco, horizontal, com slogan",
+          "blackTagline": "preto, horizontal, com slogan"
+        }
+      },
+      "portrait": {
+        "heading": "Logos do DMP Tool - orientação vertical",
+        "variants": {
+          "blue": "azul, vertical, sem slogan",
+          "white": "branco, vertical, sem slogan",
+          "black": "preto, vertical, sem slogan",
+          "blueTagline": "azul, vertical, com slogan",
+          "whiteTagline": "branco, vertical, com slogan",
+          "blackTagline": "preto, vertical, com slogan"
+        }
+      }
+    },
+    "altText": "Logo do DMP Tool {label}",
+    "downloadLink": "{format}<context>, {label}</context>"
+  }
+}

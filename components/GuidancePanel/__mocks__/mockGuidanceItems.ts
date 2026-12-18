@@ -21,7 +21,7 @@ const mockGuidanceItems: GuidanceItemInterface[] = [
     ],
   },
   {
-    type: GuidanceSourceType.UserAffiliation,
+    type: GuidanceSourceType.TemplateCustomizer,
     orgURI: 'https://ror.org/03yrm5c26',
     orgName: 'California Digital Library',
     orgShortname: 'CDL',

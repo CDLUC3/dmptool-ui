@@ -1,0 +1,22 @@
+{
+  "EditorialBoardPage": {
+    "title": "Painel Editorial",
+    "p1": "O Painel Editorial do DMP Tool garante que a ferramenta ofereça informações atualizadas sobre os requisitos de financiamento e as orientações correspondentes. Nosso Painel inclui representantes de diversas disciplinas, com diferentes áreas de especialização, de uma ampla gama de instituições comprometidas em apoiar o gerenciamento eficaz de dados de pesquisa.",
+    "photoAlt": "Foto de {name}",
+    "members": {
+      "barnes": "Bibliotecária de Curadoria Digital, Wake Forest University",
+      "bhardwaj": "Bibliotecário, St Stephen's College, University of Delhi, Índia",
+      "curty": "Curadora de Dados em Ciências Sociais, University of California, Santa Barbara",
+      "doty": "Bibliotecária de Dados de Pesquisa, Emory University",
+      "exner": "Bibliotecária de Dados de Pesquisa, Virginia Commonwealth University",
+      "gunia": "Serviços de Dados, Johns Hopkins University",
+      "hermer": "Bibliotecária de Ligação em Ciências da Saúde, Arizona State University",
+      "odonnell": "Bibliotecária de Serviços de Dados, Iowa State University",
+      "otsuji": "Bibliotecário Especialista em Curadoria de Dados, University of California, San Diego",
+      "ratajeski": "Diretora Assistente de Serviços de Dados e Publicação; Representante junto ao IACUC, Health Sciences Library System, University of Pittsburgh",
+      "ruhs": "Bibliotecário de Gerenciamento de Dados de Pesquisa, Coordenador do STEM Data Fellowship, Florida State University Libraries",
+      "sackmann": "Bibliotecária de Dados Científicos e de Engenharia, University of California, Berkeley",
+      "wham": "Bibliotecária de Dados de Pesquisa, STEM, Penn State University"
+    }
+  }
+}

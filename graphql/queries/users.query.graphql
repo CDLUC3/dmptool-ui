@@ -5,6 +5,7 @@ query Me{
     surName
     languageId
     role
+    orcid
     hasSSO
     ssoEntityId
     emails {

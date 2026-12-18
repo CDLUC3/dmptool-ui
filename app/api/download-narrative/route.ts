@@ -53,8 +53,6 @@ export async function GET(request: NextRequest) {
     logger.info(
       {
         acceptHeader,
-        accessToken,
-        headers,
         narrativeUrl: narrativeUrl.toString(),
       },
       "Making request to narrative service",

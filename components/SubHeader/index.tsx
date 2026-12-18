@@ -1,91 +1,238 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { useQuery } from "@apollo/client/react";
+import { useTranslations } from "next-intl";
+import { Button } from "react-aria-components";
+
+// GraphQL
+import { AffiliationSubHeaderMenuDocument, AffiliationSubHeaderMenuQuery, MeDocument } from "@/generated/graphql";
+
+// Components
+import ExternalLink from "@/components/ExternalLink";
+import { DmpIcon } from "@/components/Icons";
+
+// Utils and other
+import { useAuthContext } from "@/context/AuthContext";
+import { handleApolloError } from "@/utils/index";
 import styles from "./subHeader.module.scss";
 
-function SubHeader() {
+export type SubHeaderOrganization = NonNullable<AffiliationSubHeaderMenuQuery["affiliationByURI"]>;
+
+export interface SubHeaderBarProps {
+  organization: SubHeaderOrganization;
+}
+
+const DESKTOP_VISIBLE_ITEMS = 3;
+
+export function SubHeaderBar({ organization }: SubHeaderBarProps) {
+  const t = useTranslations("SubHeader");
+  const Global = useTranslations("Global");
+  const primaryListId = useId();
+  const overflowListId = useId();
+  const barRef = useRef<HTMLElement>(null);
+  const linksToFocus = useRef<HTMLAnchorElement[]>([]);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  useEffect(() => {
+    if (isExpanded) {
+      linksToFocus.current[0]?.focus();
+      linksToFocus.current = [];
+    }
+  }, [isExpanded]);
+
+  // The API builds logoURI from the CDN base even when there is no logo, so logoName decides
+  const logoURI = organization.logoName ? organization.logoURI : null;
+  const links = organization.subHeaderLinks ?? [];
+  const contactEmail = organization.contactEmail?.trim();
+
+  if (!logoURI && links.length === 0 && !contactEmail) {
+    return null;
+  }
+
+  const itemCount = links.length + (contactEmail ? 1 : 0);
+  const visibleLinkCount = DESKTOP_VISIBLE_ITEMS - (contactEmail ? 1 : 0);
+  const desktopHiddenCount = itemCount > DESKTOP_VISIBLE_ITEMS + 1 ? links.length - visibleLinkCount : 0;
+  const isMobileCollapsible = itemCount > 1;
+
+  const primaryLinks = desktopHiddenCount > 0 ? links.slice(0, visibleLinkCount) : links;
+  const overflowLinks = desktopHiddenCount > 0 ? links.slice(visibleLinkCount) : [];
+  const hasToggle = isMobileCollapsible || desktopHiddenCount > 0;
+
+  const toggleLinks = () => {
+    if (!isExpanded && barRef.current) {
+      // Which links are hidden depends on the breakpoint, so move focus to the first one being revealed
+      linksToFocus.current = Array.from(barRef.current.querySelectorAll<HTMLAnchorElement>("ul a")).filter(
+        (link) => link.getClientRects().length === 0
+      );
+    }
+    setIsExpanded(!isExpanded);
+  };
+
+  const barClasses = [
+    styles.cSubheaderInner,
+    isExpanded ? styles.expanded : styles.collapsed,
+    isMobileCollapsible ? styles.mobileCollapsible : "",
+  ].join(" ");
+
+  const renderLink = (link: (typeof links)[number], index: number) => {
+    const text = link.text?.trim() || link.url;
+    return (
+      <li key={link.id ?? index}>
+        <ExternalLink
+          href={link.url}
+          className={styles.link}
+          title={text}
+        >
+          <span className={styles.linkText}>{text}</span>
+        </ExternalLink>
+      </li>
+    );
+  };
+
+  const toggleLabels = [
+    { className: styles.labelMobile, isActive: true, text: t("linksToggle", { count: itemCount }) },
+    ...(desktopHiddenCount > 0
+      ? [
+          {
+            className: styles.labelDesktop,
+            isActive: !isExpanded,
+            text: (
+              <>
+                {t("more")}
+                <span className="hidden-accessibly"> ({t("hiddenLinks", { count: desktopHiddenCount })})</span>
+              </>
+            ),
+          },
+          { className: styles.labelDesktop, isActive: isExpanded, text: t("less") },
+        ]
+      : []),
+  ];
+
+  const orgName = organization.displayName;
+  const brand = logoURI ? (
+    <img
+      src={logoURI}
+      alt={t("logoAlt", { name: orgName })}
+      className={styles.logo}
+    />
+  ) : (
+    <span
+      className={styles.orgName}
+      title={orgName}
+    >
+      {organization.displayAbbreviation?.trim() || orgName}
+    </span>
+  );
+
   return (
     <div className={styles.cSubheader}>
-      <div className={styles.cSubheaderInner}>
-        <a
-          className={`${styles.cLogoOrg} ${styles.hasNewWindowPopupInfo}`}
-          href="http://cdlib.org/services/uc3"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="University of California, Office of the President - Opens in a new window"
-        >
-          <Image
-            alt="University of California, Office of the President (UCOP) logo"
-            width="104"
-            height="39"
-            src="/images/logo-cdl.png"
-            priority /*to preload large image */
-          />
-          <span className={styles.newWindowPopupInfo}>Opens in a new window</span>
-        </a>
+      <nav
+        ref={barRef}
+        className={barClasses}
+        aria-label={t("navLabel", { name: orgName })}
+      >
+        {organization.homepage ? (
+          <a
+            className={styles.cLogoOrg}
+            href={organization.homepage}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {brand}
+            <span className="hidden-accessibly"> ({Global("opensInNewTab")})</span>
+          </a>
+        ) : (
+          <div className={styles.cLogoOrg}>{brand}</div>
+        )}
 
-        <nav aria-label="Organization links">
-          <ul className={styles.cLinksOrg}>
-            <li>
-              <a
-                href="http://www.ucop.edu/"
-                className={styles.cLinksOrgHomepage}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="UCOP homepage - Opens in a new window"
-              >
-                UCOP Homepage
-              </a>
-            </li>
+        {itemCount > 0 && (
+          <ul
+            id={primaryListId}
+            className={`${styles.cLinksOrg} ${styles.primaryLinks}`}
+          >
+            {primaryLinks.map(renderLink)}
 
-            <li>
-              <a
-                href="http://www.ucop.edu/services/"
-                className={styles.cLinksOrgIntranet}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="UCOP services - Opens in a new window"
-              >
-                Services
-              </a>
-            </li>
-
-            <li>
-              <a
-                href="http://www.ucop.edu/uc-library/"
-                className={styles.cLinksOrgLibrary}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="UCOP library - Opens in a new window"
-              >
-                UC Library
-              </a>
-            </li>
-
-            <li>
-              <a
-                href="mailto:dmptool@ucop.edu"
-                className={styles.cLinksOrgHelpdesk}
-                aria-label="Contact UC3 Helpdesk via email"
-              >
-                Helpdesk
-              </a>
-            </li>
-
-            <li>
-              <a
-                href="http://www.ucop.edu/academic-affairs/"
-                className={styles.cLinksOrgPolicies}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="UCOP Academic Affairs - Opens in a new window"
-              >
-                Academic Affairs
-              </a>
-            </li>
+            {contactEmail && (
+              <li>
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className={styles.link}
+                  title={contactEmail}
+                >
+                  <span className={styles.linkText}>{organization.contactName?.trim() || contactEmail}</span>
+                  <DmpIcon
+                    icon="mail"
+                    fill="currentColor"
+                    classes={styles.linkIcon}
+                  />
+                  <span className="hidden-accessibly"> ({t("emailLinkHint")})</span>
+                </a>
+              </li>
+            )}
           </ul>
-        </nav>
-      </div>
+        )}
+
+        {overflowLinks.length > 0 && (
+          <ul
+            id={overflowListId}
+            className={`${styles.cLinksOrg} ${styles.overflowLinks}`}
+          >
+            {overflowLinks.map((link, index) => renderLink(link, visibleLinkCount + index))}
+          </ul>
+        )}
+
+        {hasToggle && (
+          <Button
+            className={`${styles.toggle} ${desktopHiddenCount > 0 ? "" : styles.toggleMobileOnly}`}
+            aria-expanded={isExpanded}
+            aria-controls={overflowLinks.length > 0 ? `${primaryListId} ${overflowListId}` : primaryListId}
+            onPress={toggleLinks}
+          >
+            <span className={styles.toggleLabels}>
+              {toggleLabels.map(({ className, isActive, text }, index) => (
+                <span
+                  key={index}
+                  className={`${className} ${isActive ? "" : styles.labelInactive}`}
+                >
+                  {text}
+                </span>
+              ))}
+            </span>
+            <DmpIcon
+              icon="keyboard_arrow_down"
+              fill="currentColor"
+              classes={styles.toggleIcon}
+            />
+          </Button>
+        )}
+      </nav>
     </div>
   );
+}
+
+function SubHeader() {
+  const { isAuthenticated } = useAuthContext();
+
+  const { data: meData } = useQuery(MeDocument, { skip: !isAuthenticated });
+  const affiliationURI = meData?.me?.affiliation?.uri;
+  const { data, error } = useQuery(AffiliationSubHeaderMenuDocument, {
+    variables: { uri: affiliationURI ?? "" },
+    skip: !isAuthenticated || !affiliationURI,
+  });
+
+  useEffect(() => {
+    if (error) {
+      handleApolloError(error, "SubHeader.affiliationSubHeaderMenu");
+    }
+  }, [error]);
+
+  const organization = data?.affiliationByURI;
+  if (!isAuthenticated || !organization) {
+    return null;
+  }
+
+  return <SubHeaderBar organization={organization} />;
 }
 
 export default SubHeader;

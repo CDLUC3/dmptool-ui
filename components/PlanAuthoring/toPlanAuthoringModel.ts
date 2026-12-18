@@ -1,4 +1,5 @@
 import { CURRENT_SCHEMA_VERSION } from "@dmptool/types";
+import { createFormatter } from "next-intl";
 import {
   GuidanceSourceType,
   type MeQuery,
@@ -9,13 +10,15 @@ import {
   NUMBER_RANGE_QUESTION_TYPE,
 } from "@/lib/constants";
 import { isValidQuestionType } from "@/components/hooks/getParsedQuestionJSON";
-import { formatRelativeFromTimestamp } from "@/utils/dateUtils";
+import { timeZone } from "@/i18n/formats";
+import { parseApiDate } from "@/utils/dateUtils";
 import {
   deriveCommentActions,
   deriveCommentCapabilities,
   type NewCommentTarget,
 } from "./commentCapabilities";
 import { guidanceBlockHtml } from "./guidanceHtml";
+import { compareGuidanceSources } from "./guidanceSourceOrder";
 import {
   BEST_PRACTICE_GUIDANCE_LABEL,
   computeProgress,
@@ -105,6 +108,7 @@ export function toPlanAuthoringViewer({
       myAccessLevel: plan?.myAccessLevel,
       feedbackRounds: compact(plan?.feedback),
     });
+  const format = createFormatter({ locale, timeZone });
 
   return {
     currentUserId: me?.id ?? 0,
@@ -116,8 +120,10 @@ export function toPlanAuthoringViewer({
     canComment: plan != null,
     canModerateComments,
     newCommentTarget,
-    formatCommentCreated: (created) =>
-      formatRelativeFromTimestamp(created, locale),
+    formatCommentCreated: (created) => {
+      const createdDate = parseApiDate(created);
+      return createdDate ? format.relativeTime(createdDate, Date.now()) : "";
+    },
   };
 }
 
@@ -200,9 +206,9 @@ export function toStoredAnswerJson(
   const answer =
     rangeKeys && isRecord(record.answer)
       ? {
-          start: record.answer[rangeKeys[0]] ?? null,
-          end: record.answer[rangeKeys[1]] ?? null,
-        }
+        start: record.answer[rangeKeys[0]] ?? null,
+        end: record.answer[rangeKeys[1]] ?? null,
+      }
       : (record.answer ?? null);
   return JSON.stringify({
     ...record,
@@ -309,13 +315,16 @@ function toComments(
   );
 }
 
-// Apollo always includes template owner and user affiliation guidance
-// (customizations arrive as USER_AFFILIATION); only USER_SELECTED orgs come
-// from planGuidance rows and can be removed.
+// Apollo always includes the template owner's, the template customizer's and
+// the plan's org's guidance, typed by their role on the plan (TEMPLATE_OWNER,
+// TEMPLATE_CUSTOMIZER, PLAN_AFFILIATION), whoever is viewing it. Only
+// USER_SELECTED orgs, including the user's own org when it's none of those,
+// come from planGuidance rows and can be removed.
 function isAlwaysShownSource(source: PlanAuthoringGuidanceSource): boolean {
   return (
     source.type === GuidanceSourceType.TemplateOwner ||
-    source.type === GuidanceSourceType.UserAffiliation
+    source.type === GuidanceSourceType.TemplateCustomizer ||
+    source.type === GuidanceSourceType.PlanAffiliation
   );
 }
 
@@ -330,15 +339,21 @@ function guidanceHtml(items: PlanAuthoringGuidanceSource["items"]): string[] {
 }
 
 // A custom question belongs to the org that added it. The API files its
-// guidance and sample under that org; with neither, there is no source to
-// name it from.
+// guidance and sample under that org, as the question's first source; with
+// neither, there is no source to name it from. Custom questions in the
+// template's sections also get tag guidance, so best practice and orgs the
+// user selected are skipped, since they never added the question.
 function toOwnerOrg(
   question: PlanAuthoringQuestion,
   sources: PlanAuthoringGuidanceSource[],
   plan: PlanAuthoringPlan
 ): PlanQuestionOwnerOrg | undefined {
   if (question.questionType === "CUSTOM") {
-    const source = sources[0];
+    const source = sources.find(
+      (source) =>
+        source.type !== GuidanceSourceType.BestPractice &&
+        source.type !== GuidanceSourceType.UserSelected
+    );
     return source ? { name: source.label, shortName: source.shortName } : undefined;
   }
   const owner = plan.versionedTemplate?.owner;
@@ -385,9 +400,20 @@ function toGuidanceSources(
     });
   });
   // The resolver attaches every plan source to every question, matched or not.
+  // Orgs the user added keep their tab even without guidance for this question
+  // (e.g. a question with no tags), so the tabs match the orgs listed in the
+  // customize dialog; the tab then says why it's empty.
   return [...byOrg.values()]
-    .filter(({ html }) => html.length > 0)
-    .map(({ source, html }) => ({ ...source, bodyHtml: html.join("") }));
+    .filter(
+      ({ source, html }) =>
+        html.length > 0 || source.type === GuidanceSourceType.UserSelected
+    )
+    .map(({ source, html }) => ({
+      ...source,
+      bodyHtml: html.join(""),
+      ...(html.length === 0 ? { noGuidance: true } : {}),
+    }))
+    .sort(compareGuidanceSources);
 }
 
 // The resolver carries question and customization samples on their guidance items.
@@ -409,15 +435,15 @@ function toQuestionSamples(
   return {
     ...(questionSample
       ? {
-          sampleText: questionSample.sampleText,
-          sampleTextOrgLabel: templateOwnerName || questionSample.label,
-        }
+        sampleText: questionSample.sampleText,
+        sampleTextOrgLabel: templateOwnerName || questionSample.label,
+      }
       : {}),
     ...(customizationSample
       ? {
-          customizationSampleText: customizationSample.sampleText,
-          customizationSampleOrgLabel: customizationSample.label,
-        }
+        customizationSampleText: customizationSample.sampleText,
+        customizationSampleOrgLabel: customizationSample.label,
+      }
       : {}),
   };
 }

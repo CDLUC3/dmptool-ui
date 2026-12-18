@@ -35,7 +35,7 @@ const mockGuidanceSourcesData = {
       orgURI: 'https://ror.org/03yrm5c26',
       label: 'California Digital Library',
       shortName: 'CDL',
-      type: GuidanceSourceType.UserAffiliation,
+      type: GuidanceSourceType.TemplateCustomizer,
       items: [
         {
           id: 1,
@@ -166,7 +166,7 @@ describe('useGuidanceData', () => {
         orgURI: 'https://ror.org/03yrm5c26',
         orgName: 'California Digital Library',
         orgShortname: 'CDL',
-        type: GuidanceSourceType.UserAffiliation,
+        type: GuidanceSourceType.TemplateCustomizer,
       });
       expect(result.current.guidanceItems[1].items).toHaveLength(2);
 

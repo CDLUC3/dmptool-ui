@@ -1,0 +1,40 @@
+{
+  "AboutPage": {
+    "title": "Sobre",
+    "sections": {
+      "whatIs": {
+        "heading": "O que é o DMP Tool?",
+        "p1": "O DMP Tool é uma aplicação gratuita e de código aberto que ajuda pesquisadores a criar planos de gerenciamento de dados (PGDs). Esses planos são exigidos por muitas agências de fomento como parte do processo de submissão de propostas de financiamento. O DMP Tool oferece um assistente passo a passo para criar um PGD que atenda aos requisitos dos financiadores. Ele também oferece links diretos para os sites dos financiadores, textos de ajuda para responder às perguntas e recursos sobre boas práticas de gerenciamento de dados."
+      },
+      "background": {
+        "heading": "Histórico do DMP Tool",
+        "p1": "O DMP Tool original foi uma iniciativa comunitária, iniciada em 2011 com oito instituições parceiras que contribuíram com pessoal e desenvolvimento. A iniciativa foi uma resposta direta às exigências de agências de fomento, como a National Science Foundation e os National Institutes of Health, de que os pesquisadores planejassem o gerenciamento de seus dados de pesquisa. Ao unir forças, as instituições participantes consolidaram conhecimentos e reduziram os custos para atender às necessidades de gerenciamento de dados.",
+        "p2": "As instituições participantes originais foram: <uc3>University of California Curation Center (UC3)</uc3> na <cdl>California Digital Library</cdl>, <dataone>DataONE</dataone>, <dcc>Digital Curation Centre (DCC-UK)</dcc>, <smithsonian>Smithsonian Institution</smithsonian>, <ucla>University of California, Los Angeles Library</ucla>, <ucsd>University of California, San Diego Libraries</ucsd>, <illinois>University of Illinois, Urbana-Champaign Library</illinois> e a <uva>University of Virginia Library</uva>. Com o sucesso da primeira versão do DMP Tool, os parceiros fundadores obtiveram financiamento da <sloan>Alfred P. Sloan Foundation</sloan> para criar uma segunda versão da ferramenta, lançada em 2014.",
+        "p3": "A expansão das políticas de dados abertos em todo o mundo gerou um grande interesse pelo DMP Tool e por sua versão britânica, o DMPonline. Assim, em 2016, a UC3 e o DCC decidiram formalizar a parceria para desenvolver e manter em conjunto uma única plataforma de código aberto. Ao oferecer uma infraestrutura central para PGDs, pudemos ampliar nosso alcance e promover boas práticas, participando de um ecossistema de ciência aberta verdadeiramente global.",
+        "p4": "O DMP Tool continua sendo uma ferramenta de apoio à comunidade. O <editorialBoard>Painel Editorial</editorialBoard> da ferramenta oferece liderança e conhecimento especializado para garantir que os requisitos de financiamento e as boas práticas correspondentes permaneçam atualizados. Nosso Painel inclui representantes de diversas disciplinas, com diferentes áreas de especialização, de uma ampla gama de instituições comprometidas em apoiar o gerenciamento eficaz de dados de pesquisa."
+      },
+      "machineActionable": {
+        "heading": "Planos de gerenciamento de dados acionáveis por máquina",
+        "p1": "Os desenvolvimentos recentes se concentraram em transformar o PGD de um arquivo de texto estático em um centro de informações interoperável e conectado, no qual os detalhes de um projeto de pesquisa podem ser atualizados e consultados ao longo de toda a sua duração. Esse novo PGD acionável por máquina permite que as informações de um PGD circulem entre as partes interessadas, conectando metadados, repositórios e instituições, e possibilitando notificações, verificações e relatórios em tempo real. Um objetivo central desse novo sistema é reduzir a carga sobre os pesquisadores, gerando atualizações automáticas nos planos e facilitando a integração com sistemas e grupos que apoiam a pesquisa.",
+        "p2": "Em 2017, a CDL recebeu uma bolsa de inovação EAGER da National Science Foundation para explorar formas de mapear os resultados de projetos de pesquisa, conforme descritos em um plano de gerenciamento de dados, para o ecossistema mais amplo (NSF 1745675). Esse trabalho inicial levou a CDL a investigar a melhor forma de registrar informações sobre os resultados associados (preprints, conjuntos de dados, protocolos, instrumentos, amostras etc.) e relacioná-los a outros resultados de pesquisa.",
+        "p3": "Após vários anos de consultas com a comunidade de infraestrutura acadêmica e no âmbito da Research Data Alliance (RDA), foi desenvolvido um perfil de aplicação de metadados padronizado e estruturado para comunicar informações sobre esses resultados de pesquisa de forma acionável por máquina. Graças a uma nova bolsa de inovação EAGER da NSF, a CDL fez uma parceria com a DataCite para apoiar a criação de um identificador único para PGDs, o <dmpId>DMP-ID</dmpId>. Com base no lançamento dos DMP-IDs, a <version1>versão 1</version1> do conjunto de recursos de maDMP do DMP Tool foi lançada em abril de 2021, incluindo a geração de DMP-IDs para PGDs.",
+        "p4": "A equipe do DMP Tool continua desenvolvendo novos recursos acionáveis por máquina na aplicação. Em 2023, a CDL iniciou uma colaboração com a Association of Research Libraries (ARL) para testar a integração ou a criação de protótipos e possíveis fluxos de trabalho para planos de gerenciamento e compartilhamento de dados acionáveis por máquina em dez instituições acadêmicas dos EUA. O projeto piloto será realizado de janeiro a dezembro de 2024. Este projeto é financiado por uma <imlsGrant>National Leadership Grant</imlsGrant> do Institute of Museum and Library Services (IMLS). Mais informações sobre o projeto estão disponíveis no <arlProject>site do projeto</arlProject>.",
+        "p5": "Uma <nsfGrant>bolsa EAGER da NSF</nsfGrant> está apoiando atualmente o aprimoramento deste trabalho, com ênfase na integração de metadados estruturados, identificadores persistentes, identificadores de objetos digitais e no acompanhamento de resultados de pesquisa para um gerenciamento de dados e conformidade eficientes. A iniciativa tem duas partes principais: a primeira se concentra no avanço dos maDMSPs por meio de melhorias na ferramenta e de painéis para as partes interessadas, e a segunda explora aplicações de aprendizado de máquina para automatizar a criação de DMSPs e o tratamento de informações sensíveis. Recebemos com satisfação integrações que utilizem este novo sistema. A <api>API do DMP Tool</api> está em conformidade com o <rdaSchema>RDA Common Standard Metadata schema v1.0</rdaSchema>, recomendado para a transferência de metadados de PGDs entre sistemas. Se você tiver um projeto de integração, <contact>entre em contato conosco</contact>."
+      },
+      "participate": {
+        "heading": "Como participar do DMP Tool",
+        "p1": "Os <publicOrgs>participantes do DMP Tool</publicOrgs> são instituições, organizações sem fins lucrativos, pessoas ou outros grupos que utilizam o DMP Tool como uma forma eficaz e eficiente de criar planos de gerenciamento de dados. Nossa comunidade de organizações participantes ajuda a manter e apoiar o DMP Tool das seguintes formas:",
+        "list": {
+          "customize": "Personalizando a ferramenta com recursos, textos de ajuda, respostas sugeridas ou outras informações",
+          "notify": "Ajudando a garantir que o DMP Tool mantenha sua relevância e utilidade, avisando a Central de Ajuda do DMP Tool quando:",
+          "notifyItems": {
+            "requirements": "Financiadores publicarem novos requisitos que não estejam refletidos na ferramenta",
+            "errors": "Forem encontrados erros, equívocos ou informações incorretas na ferramenta",
+            "performance": "O funcionamento da ferramenta estiver comprometido (por exemplo, respostas lentas, baixo desempenho ou falhas de software)"
+          }
+        },
+        "signUp": "Cadastre-se"
+      }
+    }
+  }
+}

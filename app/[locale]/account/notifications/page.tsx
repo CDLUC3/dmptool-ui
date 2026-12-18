@@ -2,14 +2,13 @@
 
 import React, { useState } from "react";
 import PageHeader from "@/components/PageHeader";
-import { ContentContainer, LayoutWithPanel, SidebarPanel } from "@/components/Container";
+import { ContentContainer, LayoutWithPanel } from "@/components/Container";
 import { CheckboxGroupComponent } from "@/components/Form";
 import { Button, Checkbox } from "react-aria-components";
-import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import styles from "./notifications.module.scss";
-import { routePath } from "@/utils/routes";
 import { useToast } from "@/context/ToastContext";
+import AccountSidebarNav, { AccountSidebarNavPagesEnum } from "@/components/AccountSidebarNav";
 
 interface NotificationType {
   id: string;
@@ -108,22 +107,8 @@ const NotificationsPage: React.FC = () => {
           </form>
         </ContentContainer>
 
-        <SidebarPanel>
-          <div>
-            <h2 className={styles.relatedItemsHeading}>{t("headingRelatedActions")}</h2>
-            <ul className={styles.relatedItems}>
-              <li>
-                <Link href={routePath("account.profile")}>{t("linkUpdateProfile")}</Link>
-              </li>
-              <li>
-                <Link href={routePath("account.password")}>{t("linkUpdatePassword")}</Link>
-              </li>
-              <li>
-                <Link href={routePath("account.connections")}>{t("linkUpdateConnections")}</Link>
-              </li>
-            </ul>
-          </div>
-        </SidebarPanel>
+        <AccountSidebarNav currentPage={AccountSidebarNavPagesEnum.NOTIFICATIONS} />
+
       </LayoutWithPanel>
     </>
   );

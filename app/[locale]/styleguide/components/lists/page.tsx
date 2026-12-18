@@ -15,6 +15,7 @@ import AdminSectionEditContainer from "@/components/AdminSectionEditContainer";
 import { mockSections as adminMockSections } from "@/components/AdminSectionEditContainer/mockData";
 import ProjectMemberListItem from "@/components/ProjectMemberListItem";
 import SkeletonListLoading from "@/components/SkeletonListLoading";
+import CollaboratorAvatars from "@/components/CollaboratorAvatars";
 
 import "../../shared/styleguide.scss";
 import {
@@ -95,6 +96,7 @@ export default function ListsDataCardsPage() {
       modified: "12 Aug 2026",
       collaboratorCount: 3,
       relatedWorksCount: 3,
+      relatedWorksPendingCount: 95,
       createPlanLink: "/projects/coastal-ocean-greenland/dmp/start",
       members: [
         { name: "Dr. Erik Lindström", roles: "Principal Investigator" },
@@ -262,6 +264,13 @@ export default function ListsDataCardsPage() {
     },
   ];
 
+  const mockCollaboratorAvatars = [
+    { id: 1, name: "Astrid Regnström" },
+    { id: 2, name: "Linnea Snöberg" },
+    { id: 3, name: "Erik Stormqvist" },
+    { id: 4, name: "freja.dimma@example.com" },
+  ];
+
   const mockProjectMembers = [
     {
       id: 1,
@@ -333,6 +342,9 @@ export default function ListsDataCardsPage() {
                 </li>
                 <li>
                   <a href="#project-members-list">Project Members List</a>
+                </li>
+                <li>
+                  <a href="#collaborator-avatars">Collaborator Avatars</a>
                 </li>
               </ul>
             </SGTocSection>
@@ -488,6 +500,7 @@ const perfectProject = {
   modified: "12 Aug 2026",        // shown in the summary strip
   collaboratorCount: 3,           // "Collaborators: You and 2 others"
   relatedWorksCount: 3,           // "3 related works found" (omit to hide)
+  relatedWorksPendingCount: 95,   // optional: "Related works: 95 pending review, 3 accepted"
   createPlanLink: "/projects/coastal-ocean-greenland/dmp/start",
   members: [
     { name: "Dr. Erik Lindström", roles: "Principal Investigator" },
@@ -744,7 +757,32 @@ const template = {
                 <li>
                   <strong>Status display:</strong> Publication status and visibility information
                 </li>
+                <li>
+                  <strong>Link label:</strong> Without <code>onSelect</code>, the item links to{" "}
+                  <code>item.link</code> with an &quot;Update&quot; button. Pass <code>actionLabel</code> to change
+                  that label, e.g. &quot;View&quot; on the Archived templates page
+                </li>
               </ul>
+
+              <h4>Link with a custom label</h4>
+              <SGComponentExampleDemo>
+                <TemplateSelectListItem
+                  item={{
+                    id: 99,
+                    title: "NSF Generic – 2019 review (superseded)",
+                    funder: "California Digital Library",
+                    lastRevisedBy: "Dr. Jane Smith",
+                    lastUpdated: "2024-01-15",
+                    publishStatus: "Archived",
+                    link: "#",
+                  }}
+                  actionLabel="View"
+                />
+              </SGComponentExampleDemo>
+              <SGCodeBlock>{`<TemplateSelectListItem
+  item={{ ...template, publishStatus: "Archived", link: "/template/99" }}
+  actionLabel="View"
+/>`}</SGCodeBlock>
             </SGComponentExampleContent>
           </SGComponentExample>
         </section>
@@ -807,6 +845,50 @@ const projectMembers = [
     ))}
   </div>
 </section>`}</SGCodeBlock>
+            </SGComponentExampleContent>
+          </SGComponentExample>
+        </section>
+
+        {/* Collaborator Avatars */}
+        <section id="collaborator-avatars">
+          <h2>Collaborator Avatars</h2>
+          <p>
+            Initials of the people who have access to a project, shown next to the Manage access link.
+            After <code>maxVisible</code> (default 3) the rest collapse into a <code>+N</code> circle.
+            Hover a circle to see the name; click to jump to that person on Manage access
+            (the <code>+N</code> circle jumps to the first person it hides).
+          </p>
+
+          <SGComponentExample>
+            <SGComponentExampleHeader title="Collaborator Avatars" />
+            <SGComponentExampleContent>
+              <SGComponentExampleDemo>
+                <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                  <CollaboratorAvatars collaborators={mockCollaboratorAvatars.slice(0, 2)} href="#collaborator-avatars" />
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                    <CollaboratorAvatars
+                      collaborators={mockCollaboratorAvatars}
+                      href="#collaborator-avatars"
+                      summaryId="sg-collaborators-summary"
+                    />
+                    <a href="#collaborator-avatars" aria-describedby="sg-collaborators-summary">Manage access</a>
+                  </div>
+                </div>
+              </SGComponentExampleDemo>
+
+              <h4>Usage</h4>
+              <SGCodeBlock>{`import CollaboratorAvatars, { toCollaboratorAvatarItems } from '@/components/CollaboratorAvatars';
+
+// Hovering a circle shows the name; clicking one goes to that person on href.
+// The circles are mouse-only, so give the Manage access link the summary as its description.
+<CollaboratorAvatars
+  collaborators={toCollaboratorAvatarItems(project.collaborators)}
+  href={routePath("projects.collaboration", { projectId })}
+  summaryId="project-collaborators-summary"
+/>
+<TransitionLink href={...} aria-describedby="project-collaborators-summary">
+  Manage access
+</TransitionLink>`}</SGCodeBlock>
             </SGComponentExampleContent>
           </SGComponentExample>
         </section>

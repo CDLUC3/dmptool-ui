@@ -39,10 +39,12 @@ import {
 } from "@/components/Container";
 import ErrorMessages from '@/components/ErrorMessages';
 import Loading from '@/components/Loading';
+import { getCollaboratorAnchorId } from '@/components/CollaboratorAvatars';
 
 // Utils and other
 import { routePath } from '@/utils/routes';
 import { extractErrors } from '@/utils/errorHandler';
+import { useFormatDate } from '@/hooks/useFormatDate';
 import { useToast } from '@/context/ToastContext';
 import { AccessLevelKey } from "@/app/types";
 
@@ -77,6 +79,7 @@ const ProjectsProjectCollaboration = () => {
   // Localization
   const Global = useTranslations('Global');
   const t = useTranslations('ProjectsProjectCollaboration');
+  const formatDate = useFormatDate();
 
   const [projectCollaborators, setProjectCollaborators] = useState<ProjectCollaborator[]>([]);
   const [hasAccess, setHasAccess] = useState<ProjectCollaborator[]>([]);
@@ -97,6 +100,8 @@ const ProjectsProjectCollaboration = () => {
 
   // Added for accessibility
   const [announcement, setAnnouncement] = useState('');
+
+  const hasScrolledToHash = useRef(false);
 
   // Track whether the project should be in read-only mode based on the "readOnly" field 
   // returned from the backend from ProjectDocument query
@@ -404,6 +409,15 @@ const ProjectsProjectCollaboration = () => {
   }, [projectCollaborators]);
 
   useEffect(() => {
+    if (hasScrolledToHash.current || loading || meLoading || hasAccess.length === 0) return;
+    hasScrolledToHash.current = true;
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    if (hash) {
+      document.getElementById(hash)?.scrollIntoView({ block: 'start' });
+    }
+  }, [hasAccess, loading, meLoading]);
+
+  useEffect(() => {
     const messages = [queryError?.message, meError?.message].filter(Boolean) as string[];
     if (messages.length > 0) {
       setErrorMessages(messages);
@@ -463,8 +477,8 @@ const ProjectsProjectCollaboration = () => {
               <ul>
                 <li><strong>{t('accessLevels.primary')}</strong> — {t('accessLevels.primaryDescription')}</li>
                 <li><strong>{t('accessLevels.own')}</strong> — {t('accessLevels.ownDescription')}</li>
-                <li><strong>{t('accessLevels.comment')}</strong> — {t('accessLevels.commentDescription')}</li>
                 <li><strong>{t('accessLevels.edit')}</strong> — {t('accessLevels.editDescription')}</li>
+                <li><strong>{t('accessLevels.comment')}</strong> — {t('accessLevels.commentDescription')}</li>
               </ul>
             </details>
             <div className={styles.membersList} role="list">
@@ -477,6 +491,7 @@ const ProjectsProjectCollaboration = () => {
                 return (
                   <div
                     key={collaborator.id}
+                    id={getCollaboratorAnchorId(Number(collaborator.id))}
                     data-id={collaborator.id}
                     className={styles.membersListItem}
                     role="listitem"
@@ -558,7 +573,7 @@ const ProjectsProjectCollaboration = () => {
                       <div className={styles.memberInfo}>
                         <h3 className={styles.memberName}>{pendingName ? pendingName : pending.email}</h3>
                         <p className={styles.memberEmail}>{pendingName ? pending.email : null}</p>
-                        <p className={styles.memberRole}>{pending.created}</p>
+                        <p className={styles.memberRole}>{formatDate(pending.created, 'dateTime') || null}</p>
                       </div>
                       <AccessLevelRadioGroup
                         value={pendingAccessLevel}

@@ -847,6 +847,7 @@ const OrganizationDetailsPage: React.FC = () => {
                   type="text"
                   label={OrganizationDetails("fields.contactName.label")}
                   placeholder={OrganizationDetails("fields.contactName.placeholder")}
+                  helpMessage={OrganizationDetails("fields.contactName.helpMessage")}
                   value={organization.contactName || ""}
                   onChange={(e) => updateOrganizationContent("contactName", e.target.value)}
                   isInvalid={fieldErrors.contactName.length > 0}
@@ -859,10 +860,16 @@ const OrganizationDetailsPage: React.FC = () => {
                 />
 
                 {/* Organization Links section */}
-                <fieldset className={styles.organizationLinksGroup}>
+                <fieldset
+                  className={styles.organizationLinksGroup}
+                  aria-describedby="organization-links-help"
+                >
                   <legend className={styles.organizationLinksLegend}>
                     {OrganizationDetails("fields.affiliationLinks.title")}
                   </legend>
+                  <p id="organization-links-help" className="help-text">
+                    {OrganizationDetails("fields.affiliationLinks.helpMessage")}
+                  </p>
                   <div className={styles.organizationLinks}>
                     {organizationLinks.map((link: OrganizationLink) => (
                       <div
@@ -1149,6 +1156,7 @@ const OrganizationDetailsPage: React.FC = () => {
                       </div>
                     )}
                   </div>
+                  <p className={`help-text ${styles.logoHelp}`}>{OrganizationDetails("upload.recommendedSize")}</p>
                 </div>
 
                 <div className={styles.saveButton}>

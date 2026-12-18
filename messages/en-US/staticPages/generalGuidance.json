@@ -1,0 +1,408 @@
+{
+  "GeneralGuidancePage": {
+    "title": "Data management general guidance",
+    "contentsHeading": "Table of Contents",
+    "contents": {
+      "introduction": "Introduction",
+      "typesOfData": "Types of Data",
+      "fileFormats": "File Formats",
+      "organizingFiles": "Organizing Files",
+      "metadataDataDocumentation": "Metadata: Data Documentation",
+      "persistentIdentifiers": "Persistent Identifiers",
+      "securityAndStorage": "Security and Storage",
+      "sharingAndArchiving": "Sharing and Archiving",
+      "citingData": "Citing Data",
+      "copyrightAndPrivacy": "Copyright and Privacy"
+    },
+    "sections": {
+      "introduction": {
+        "heading": "Introduction",
+        "subheading1": "What is a data management plan?",
+        "p1": "A data management plan is a formal document that outlines what you will do with your data during and after a research project. Most researchers collect data with some form of plan in mind, but it's often inadequately documented and incompletely thought out. Many data management issues can be handled easily or avoided entirely by planning ahead. With the right process and framework it doesn't take too long and can pay off enormously in the long run.",
+        "subheading2": "Who requires a plan?",
+        "p2": "In February of 2013, the White House Office of Science and Technology Policy (OSTP) issued a <link1>memorandum</link1> directing Federal agencies that provide significant research funding to develop a plan to expand public access to research. Among other requirements, the plans must:<br></br>\"Ensure that all extramural researchers receiving Federal grants and contracts for scientific research and intramural researchers develop data management plans, as appropriate, describing how they will provide for long-term preservation of, and access to, scientific data in digital formats resulting from federally funded research, or explaining why long-term preservation and access cannot be justified\"",
+        "p3": "Most US Federally funded grants and many private foundations require some form of a data management plan. In the United States, most data management plans are 2-page documents submitted as part of the funding proposal process.",
+        "subheading3": "We can help",
+        "p4": "We have been working with internal and external partners to make data management plan development less complicated. By getting to know your research and data, we can match your specific needs with data management best practices in your field to develop a data management plan that works for you. If you do this work at the beginning of your research process, you will have a far easier time following through and complying with funding agency and publisher requirements.",
+        "p5": "We recommend that those applying for funding from US Federal agencies, such as the NSF or NIH, use the DMP Tool. The DMP Tool provides guidance for many of the Federal agencies’ requirements, along with links to additional resources, services, and help."
+      },
+      "typesOfData": {
+        "heading": "Types of Data",
+        "p1": "Research projects generate and collect countless varieties of data. To formulate a data management plan, it's useful to categorize your data in four ways: by source, format, stability, and volume.",
+        "subheading1": "What's the source of the data?",
+        "p2": "Although data comes from many different sources, they can be grouped into four main categories. The category(ies) your data comes from will affect the choices that you make throughout your data management plan.",
+        "p3": "<strong>Observational</strong>",
+        "list1": {
+          "i1": "Captured in real-time, typically outside the lab",
+          "i2": "Usually irreplaceable and therefore the most important to safeguard",
+          "i3": "Examples: Sensor readings, telemetry, survey results, images"
+        },
+        "p4": "<strong>Experimental</strong>",
+        "list2": {
+          "i1": "Typically generated in the lab or under controlled conditions",
+          "i2": "Often reproducible, but can be expensive or time-consuming",
+          "i3": "Examples: gene sequences, chromatograms, magnetic field readings"
+        },
+        "p5": "<strong>Simulation</strong>",
+        "list3": {
+          "i1": "Machine generated from test models",
+          "i2": "Likely to be reproducible if the model and inputs are preserved",
+          "i3": "Examples: climate models, economic models"
+        },
+        "p6": "<strong>Derived / Compiled</strong>",
+        "list4": {
+          "i1": "Generated from existing datasets",
+          "i2": "Reproducible, but can be very expensive and time-consuming",
+          "i3": "Examples: text and data mining, compiled database, 3D models"
+        },
+        "subheading2": "What's the form of the data?",
+        "p7": "Data can come in many forms, including:",
+        "list5": {
+          "i1": "<strong>Text</strong>: field or laboratory notes, survey responses",
+          "i2": "<strong>Numeric</strong>: tables, counts, measurements",
+          "i3": "<strong>Audiovisual</strong>: images, sound recordings, video",
+          "i4": "<strong>Models, computer code</strong>",
+          "i5": "<strong>Discipline-specific</strong>: FITS in astronomy, CIF in chemistry",
+          "i6": "<strong>Instrument-specific</strong>: equipment outputs"
+        },
+        "subheading3": "How stable is the data?",
+        "p8": "Data can also be fixed or changing over the course of the project (and perhaps beyond the project's end). Do the data ever change? Do they grow? Is previously recorded data subject to correction? Will you need to keep track of data versions? With respect to time, the common categories of dataset are:",
+        "list6": {
+          "i1": "<strong>Fixed datasets</strong>: never change after being collected or generated",
+          "i2": "<strong>Growing datasets</strong>: new data may be added, but the old data is never changed or deleted",
+          "i3": "<strong>Revisable datasets</strong>: new data may be added, and old data may be changed or deleted"
+        },
+        "p9": "The answer to this question affects how you organize the data as well as the level of versioning you will need to undertake. Keeping track of rapidly changing datasets can be a challenge so it is imperative that you begin with a plan to carry you through the entire data management process.",
+        "subheading4": "How much data will the project produce?",
+        "p10": "For instance, image data typically requires a lot of storage space, so you'll want to decide whether to retain all your images (and, if not, how you will decide which to discard) and where such large data can be housed. Be sure to know your archiving organization's capacity for storage and backups.",
+        "p11": "To avoid being under-prepared, estimate the growth rate of your data. Some questions to consider are:",
+        "list7": {
+          "i1": "Are you manually collecting and recording data?",
+          "i2": "Are you using observational instruments and computers to collect data?",
+          "i3": "Is your data collection highly iterative?",
+          "i4": "How much data will you accumluate every month or every 90 days?",
+          "i5": "How much data do you anticipate collecting and generating by the end of your project?"
+        }
+      },
+      "fileFormats": {
+        "heading": "File Formats",
+        "p1": "The file format you choose for your data is a primary factor in someone else's ability to access it in the future. Think carefully about what file format will be best to manage, share, and preserve your data. Technology continually changes and all contemporary hardware and software should be expected to become obsolete. Consider how your data will be read if the software used to produce it becomes unavailable. Although any file format you choose today may become unreadable in the future, some formats are more likely to be readable than others.",
+        "subheading1": "Formats likely to be accessible in the future are:",
+        "list1": {
+          "i1": "Non-proprietary",
+          "i2": "Open, with documented standards",
+          "i3": "In common usage by the research community",
+          "i4": "Using standard character encodings (i.e., ASCII, UTF-8)",
+          "i5": "Uncompressed (space permitting)"
+        },
+        "subheading2": "Examples of preferred format choices:",
+        "list2": {
+          "i1": "Image: JPEG, JPG-2000, PNG, TIFF",
+          "i2": "Text: plain text (TXT), HTML, XML, PDF/A",
+          "i3": "Audio: AIFF, WAVE",
+          "i4": "Containers: TAR, GZIP, ZIP",
+          "i5": "Databases: prefer XML or CSV to native binary formats"
+        },
+        "p2": "If you find it necessary or convenient to work with data in a proprietary/discouraged file format, do so, but consider saving your work in a more archival format when you are finished.",
+        "p3": "For more information on recommended formats, see the <link1>UK Data Service guidance on recommended formats</link1>.",
+        "subheading3": "Tabular data",
+        "p4": "Tabular data warrants special mention because it is so common across disciplines, mostly as Excel spreadsheets. If you do your analysis in Excel, you should use the \"Save As...\" command to export your work to .csv format when you are done. Your spreadsheets will be easier to understand and to export if you follow best practices when you set them up, such as:",
+        "list3": {
+          "i1": "Don't put more than one table on a worksheet",
+          "i2": "Include a header row with understandable title for each column",
+          "i3": "Create charts on new sheets- don't embed them in the worksheet with the data"
+        },
+        "subheading4": "Other risks to accessibility",
+        "list4": {
+          "i1": "Encrypted data may be effectively lost if it was encrypted with a key that has been lost (e.g., a forgotten password). For this reason, encrypted data representations are strongly discouraged.",
+          "i2": "Data that is legally encumbered may also be considered lost. So may data bound by ambiguous or unknown access and archiving rights, because the cost of clarifying the rights situation is often prohibitive. See data rights and licensing for guidance."
+        }
+      },
+      "organizingFiles": {
+        "heading": "Organizing Files",
+        "subheading1": "Basic Directory and File Naming Conventions",
+        "p1": "These are rough guidelines to follow to help manage your data files in case you don't already have your own internal conventions. When organizing files, the top-level directory/folder should include:",
+        "list1": {
+          "i1": "Project title",
+          "i2": "Unique identifier (Guidance on persistent external identifiers is available below)",
+          "i3": "Date (yyyy or yyyy.mm.dd)"
+        },
+        "p2": "The sub-directory structure should have clear, documented naming conventions. Separate files or directories could apply, for example, to each run of an experiment, each version of a dataset, and/or each person in the group.",
+        "list2": {
+          "i1": "Reserve the 3-letter file extension for the file format, such as .txt, .pdf, or .csv.",
+          "i2": "Identify the activity or project in the file name.",
+          "i3": "Identify separate versions of files and datasets using file or directory naming conventions. It can quickly become difficult to identify the \"correct\" version of a file.",
+          "i4": "Record all changes to a file no matter how small. Discard obsolete versions after making backups."
+        },
+        "subheading2": "File Renaming",
+        "p3": "Tools to help you:",
+        "list3": {
+          "i1": "<link1>Bulk Rename Utility</link1> (Windows; free)",
+          "i2": "<link1>Renamer</link1> (Mac; free trial)",
+          "i3": "<link1>PSRenamer</link1> (Linux, Mac, Windows; free)"
+        }
+      },
+      "metadataDataDocumentation": {
+        "heading": "Metadata: Data Documentation",
+        "subheading1": "Why document data?",
+        "p1": "Clear and detailed documentation is essential for data to be understood, interpreted, and used. Data documentation describes the content, formats, and internal relationships of your data in detail and will enable other researchers to find, use, and properly cite your data.",
+        "p2": "Begin to document your data at the very beginning of your research project and continue throughout the project. Doing so will make the process much easier. If you have to construct the documentation at the end of the project, the process will be painful and important details will have been lost or forgotten. Don't wait to document your data!",
+        "subheading2": "What to document?",
+        "p3": "<strong>Research Project Documentation</strong>",
+        "list1": {
+          "i1": "Rationale and context for data collection",
+          "i2": "Data collection methods",
+          "i3": "Structure and organization of data files",
+          "i4": "Data sources used (see citing data)",
+          "i5": "Data validation and quality assurance",
+          "i6": "Transformations of data from the sanitized data through analysis",
+          "i7": "Information on confidentiality, access and use conditions"
+        },
+        "p4": "<strong>Dataset documentation</strong>",
+        "list2": {
+          "i1": "Variable names and descriptions",
+          "i2": "Explanation of codes and classification schemes used",
+          "i3": "Algorithms used to transform data (may include computer code)",
+          "i4": "File format and software (including version) used"
+        },
+        "subheading3": "How will you document your data?",
+        "p5": "Data documentation is commonly called metadata – \"data about data\". Researchers can document their data according to various metadata standards. Some metadata standards are designed for the purpose of documenting the contents of files, others for documenting the technical characteristics of files, and yet others for expressing relationships between files within a set of data. If you want to be able to share or publish your data, the <link1>DataCite metadata standard</link1> is of particular signficiance.",
+        "p6": "Below are some general aspects of your data that you should document, regardless of your discipline. At a minimum, store this documentation in a \"readme.txt\" file, or the equivalent, with the data itself.",
+        "p7": "General Overview",
+        "list3": {
+          "i1": "<strong>Title</strong>: Name of the dataset or research project that produced it",
+          "i2": "<strong>Creator</strong>: Names and addresses of the organizations or people who created the data; preferred format for personal names is surname first (e.g., Smith, Jane)",
+          "i3": "<strong>Identifier</strong>: Unique number used to identify the data, even if it is just an internal project reference number",
+          "i4": "<strong>Date</strong>: Key dates associated with the data, including: project start and end date; release date; time period covered by the data; and other dates associated with the data lifespan, such as maintenance cycle, update schedule; preferred format is yyyy-mm-dd, or yyyy.mm.dd-yyyy.mm.dd for a range",
+          "i5": "<strong>Method</strong>: How the data were generated, listing equipment and software used (including model and version numbers), formulae, algorithms, experimental protocols, and other things one might include in a lab notebook",
+          "i6": "<strong>Processing</strong>: How the data have been altered or processed (e.g., normalized)",
+          "i7": "<strong>Source</strong>: Citations to data derived from other sources, including details of where the source data is held and how it was accessed",
+          "i8": "<strong>Funder</strong>: Organizations or agencies who funded the research"
+        },
+        "p8": "Content Description",
+        "list4": {
+          "i1": "<strong>Subject</strong>: Keywords or phrases describing the subject or content of the data",
+          "i2": "<strong>Place</strong>: All applicable physical locations",
+          "i3": "<strong>Language</strong>: All languages used in the dataset",
+          "i4": "<strong>Variable list</strong>: All variables in the data files, where applicable",
+          "i5": "<strong>Code list</strong>: Explanation of codes or abbreviations used in either the file names or the variables in the data files (e.g. \"999 indicates a missing value in the data\")"
+        },
+        "p9": "Technical Description",
+        "list5": {
+          "i1": "<strong>File inventory</strong>: All files associated with the project, including extensions (e.g. \"NWPalaceTR.WRL\", \"stone.mov\")",
+          "i2": "<strong>File formats</strong>: Formats of the data, e.g., FITS, SPSS, HTML, JPEG, etc.",
+          "i3": "<strong>File structure</strong>: Organization of the data file(s) and layout of the variables, where applicable",
+          "i4": "<strong>Version</strong>: Unique date/time stamp and identifier for each version",
+          "i5": "<strong>Checksum</strong>: A digest value computed for each file that can be used to detect changes; if a recomputed digest differs from the stored digest, the file must have changed",
+          "i6": "<strong>Necessary software</strong>: Names of any special-purpose software packages required to create, view, analyze, or otherwise use the data"
+        },
+        "p10": "Access",
+        "list6": {
+          "i1": "<strong>Rights</strong>: Any known intellectual property rights, statutory rights, licenses, or restrictions on use of the data",
+          "i2": "<strong>Access information</strong>: Where and how your data can be accessed by other researchers"
+        }
+      },
+      "persistentIdentifiers": {
+        "heading": "Persistent Identifiers",
+        "p1": "If you want to be able to share or cite your dataset, you'll want to assign a public persistent unique identifier to it. There are a variety of public identifier schemes, but common properties of good schemes are that they are:",
+        "list1": {
+          "i1": "Actionable (you can \"click\" on them in a web browser)",
+          "i2": "Globally unique across the internet",
+          "i3": "Persistent for at least the life of your data"
+        },
+        "p2": "Here are some identifier schemes:",
+        "list2": {
+          "i1": "<link1>ARK (Archival Resource Key)</link1> – a URL with extra features allowing you to ask for descriptive and archival metadata and to recognize certain kinds of relationships between identifiers. ARKs are used by memory organizations such as libraries, archives, and museums. They are resolved at \"http://www.nt2.net\". Resolution depends on HTTP redirection and can be managed through an API or a user interface.",
+          "i2": "<link1>DOI (Digital Object Identifier)</link1> – an identifier that becomes actionable when embedded in a URL. DOIs are very popular in academic journal publishing. They are resolved at \"http://dx.doi.org\". Resolution depends on HTTP redirection and the Handle identifier protocol, and can be managed through an API or a user interface.",
+          "i3": "<link1>Handle</link1> – an identifier that becomes actionable when embedded in a URL. Handles are resolved at \"http://www.handle.net/\". Resolution depends on HTTP redirection and the Handle protocol, and can be managed through an API or a user interface.",
+          "i4": "<link1>InChI (IUPAC International Chemical Identifier)</link1> – a non-actionable identifier for chemical substances that can be used in printed and electronic data sources, thus enabling easier linking of diverse data compilations.",
+          "i5": "<link1>LSID (Life Sciences Identifier)</link1> – a kind of URN that identifies a biologically significant resources, including species names, concepts, occurrences, and genes or proteins, or data objects that encode information about them. Like other URNs, it becomes actionable when embedded in a URL.",
+          "i6": "<link1>NCBI (National Center for Biotechnology Information) ACCESSION</link1>",
+          "i7": "a non-actionable number in use by NCBI.",
+          "i8": "<link1>PURL (Persistent Uniform Resource Locator)</link1> – a URL that is always redirected through a hostname (often purl.org). Resolution depends on HTTP redirection and can be managed through an API or a user interface.",
+          "i9": "<strong>URL (Uniform Resource Locator)</strong> – the typical \"address\" of web content. It is a kind of URI (Uniform Resource Identifier) that begins with \"http://\" and consists of a string of characters used to identify or name a resource on the Internet. Such identification enables interaction with representations of the resource over a network, typically the World Wide Web, using the HTTP protocol. Well-managed URL redirection can make URLs as persistent as any identifier. Resolution depends on HTTP redirection and can be managed through an API or a user interface.",
+          "i10": "<strong>URN (Uniform Resource Name)</strong> – an identifier that becomes actionable when embedded in a URL. Resolution depends on HTTP redirection and the DDDS protocol, and can be managed through an API or a user interface. A browser plug-in can save you from typing a hostname in front of it."
+        }
+      },
+      "securityAndStorage": {
+        "heading": "Security and Storage",
+        "subheading1": "Data Security",
+        "p1": "Data security is the protection of data from unauthorized access, use, change, disclosure, and destruction. Make sure your data is safe in regards to:",
+        "list1": {
+          "i1": "Network security",
+          "i1Items": {
+            "i1": "Keep confidential data off the Internet",
+            "i2": "In extreme cases, put sensitive materials on computers not connected to the internet"
+          },
+          "i2": "Physical security",
+          "i2Items": {
+            "i1": "Restrict access to buildings and rooms where computers or media are kept",
+            "i2": "Only let trusted individuals troubleshoot computer problems"
+          },
+          "i3": "Computer systems and files",
+          "i3Items": {
+            "i1": "Keep virus protection up to date",
+            "i2": "Don't send confidential data via e-mail or FTP (or, if you must, use encryption)",
+            "i3": "Set passwords on files and computers",
+            "i4": "React with skepticism to phone calls and emails that claim to be from your institution's IT department"
+          }
+        },
+        "subheading2": "Encryption and Compression",
+        "p2": "Unencrypted data will be more easily read by you and others in the future, but you may need to encrypt sensitive data.",
+        "list2": {
+          "i1": "Use mainstream encryption tools (e.g., PGP)",
+          "i2": "Don't rely on third-party encryption alone",
+          "i3": "Keep passwords and keys on paper (2 copies)"
+        },
+        "p3": "Uncompressed data will be also be easier to read in the future, but you may need to compress files to conserve disk space.",
+        "list3": {
+          "i1": "Use a mainstream compression tool (e.g., ZIP, GZIP, TAR)",
+          "i2": "Limit compression to the 3rd backup copy"
+        },
+        "subheading3": "Backups and storage",
+        "p4": "Making regular backups is an integral part of data management. You can backup data to your personal computer, external hard drives, or departmental or university servers. Software that makes backups for you automatically can simplify this process considerably. The UK Data Archive provides additional <link1>guidelines on data storage, backup, and security</link1>.",
+        "p5": "Backup Your Data",
+        "list4": {
+          "i1": "Good practice is to have three copies in at least two locations (e.g. original + external/local backup + external/remote backup)",
+          "i2": "Geographically distribute your local and remote copies to reduce risk of calamity at the same location (power outage, flood, fire, etc.)"
+        },
+        "p6": "Test your backup system",
+        "list5": {
+          "i1": "To be sure that your backup system is working, periodically retrieve your data files and confirm that you can read them. You should do this when you initially set up the system and on a regular schedule thereafter."
+        },
+        "subheading4": "Other data preservation considerations",
+        "p7": "Who is responsible for managing and controlling the data?",
+        "list6": {
+          "i1": "Who controls the data (e.g., the PI, a student, your lab, your university, your funder)? Before you spend a lot of time figuring out how to store the data, to share it, to name it, etc. you should make sure you have the authority to do so."
+        },
+        "p8": "For what or whom are the data intended?",
+        "list7": {
+          "i1": "Who is your intended audience for the data? How do you expect they will use the data? The answer to these questions will help inform structuring and distributing the data."
+        },
+        "p9": "How long should the data be retained?",
+        "list8": {
+          "i1": "Is there any requirement that the data be retained? If so, for how long? 3-5 years, 10-20 years, permanently? Not all data need to be retained, and some data required to be retained need not be retained indefinitely. Have a good understanding of your obligation for the data's retention."
+        },
+        "p10": "Beyond any externally imposed requirments, think about the long-term usefulness of the data. If the data is from an experiment that you anticipate will be repeatable more quickly, inexpensively, and accurately as technology progresses, you may want to store it for a relatively brief period. If the data consists of observations made outside the laborartory that can never be repeated, you may wish to store it indefinitely."
+      },
+      "sharingAndArchiving": {
+        "heading": "Sharing and Archiving",
+        "subheading1": "Why share your data?",
+        "list1": {
+          "i1": "Required by publishers (e.g., Cell, Nature, Science)",
+          "i2": "Required by government funding agencies (e.g., NIH, NSF)",
+          "i3": "Allows data to be used to answer new questions",
+          "i4": "Makes research more open",
+          "i5": "Makes your papers more useful and citable by other researchers"
+        },
+        "subheading2": "Considerations when preparing to share data",
+        "list2": {
+          "i1": "<strong>File Formats for Long Term Access</strong>: The file format in which you keep your data is a primary factor in one's ability to use your data in the future. Plan for both hardware and software obsolescence. See file formats and organization for details on long-term storage formats.",
+          "i2": "<strong>Don't Forget the Documentation</strong>: Document your research and data so others can interpret the data. Begin to document your data at the very beginning of your research project and continue throughout the project. See data documentation and metadata for details.",
+          "i3": "<strong>Ownership and Privacy</strong>: Make sure that you have considered the implications of sharing data in terms of copyright, IP ownership, and subject confidentiality. See copyright and confidentiality for details."
+        },
+        "subheading3": "What does it mean to share data? (<link1>adapted from the Support Your Data project</link1>)",
+        "p1": "Sharing data means making your data available so that they can be accessed and used—by yourself or by others—in the future. Here are three factors to consider when sharing data.",
+        "subheading4": "Format",
+        "p2": "Data should be shared in a usable format. This may mean sharing raw data instead of prepared data (or vice versa) or ensuring that data is saved in common or open file formats.",
+        "subheading5": "Completeness",
+        "p3": "Remember that notes, documentation, and other information about your data are part of your data. To ensure that your shared data is useful, make sure these elements are included.",
+        "subheading6": "Location",
+        "p4": "When choosing a method for sharing your data, consider how other researchers will find and use it. The storage options you use to save your data as you work on it will probably be different than the options you use to share it, especially over the longer term.",
+        "subheading7": "Requirements and how to meet them",
+        "p5": "Many research funders, publishers, institutions, and research communities have formal expectations about how data should be shared.",
+        "subheading8": "Things to think about",
+        "list3": {
+          "i1": "Though it is very likely that you’ll share your data only at the conclusion of a research project, data sharing should be incorporated into your data management practices from the beginning.",
+          "i2": "Data sharing is about showing your work. Though many current data sharing requirements focus on the data underlying journal articles and other scholarly works, you should be prepared to share all of your data. All of it has potential value.",
+          "i3": "There are limits on how data containing sensitive or personally-identifying information can be shared, but you should be prepared to share enough information about your work so that others can evaluate, potentially replicate, and otherwise make use of what you’ve done."
+        },
+        "subheading9": "Finding a data repository",
+        "p6": "You should select a repository or archive for your data based on the long-term security offered and the ease of discovery and access by colleagues in your field. There are two common types of a repository to look for:",
+        "list4": {
+          "i1": "<strong>Discipline-specific:</strong> accepts data in a particular field or of a particular type (e.g., GenBank accepts nucleotide sequence data)",
+          "i2": "<strong>Generalist:</strong> accepts data of any type produced within the institution that maintains it (e.g., <link1>Dryad</link1>)"
+        },
+        "p7": "A searchable and browsable list of repositories can be found at these websites:",
+        "list5": {
+          "i1": "<strong><link1>https://www.re3data.org/</link1>:</strong> a REgistry of REsearch data REpositories",
+          "i2": "<strong><link1>Data Repositories in the Open Access Directory</link1>:</strong> a list of repositories hosted by Simmons College",
+          "i3": "<strong><link1>FAIRSharing</link1>:</strong> a directory of life sciences databases and reporting standards, now expanded to include all disciplines"
+        }
+      },
+      "citingData": {
+        "heading": "Citing Data",
+        "p1": "Citing data is important in order to:",
+        "list1": {
+          "i1": "Give the data producer appropriate credit",
+          "i2": "Allow easier access to the data for repurposing or reuse",
+          "i3": "Enable readers to verify your results"
+        },
+        "subheading1": "Citation Elements",
+        "p2": "A dataset should be cited formally in an article's reference list, not just informally in the text. Many data repositories and publishers provide explicit instructions for citing their contents. If no citation information is provided, you can still construct a citation following generally agreed-upon guidelines from sources such as the <link1>Force 11 Joint Declaration of Data Citation Principles</link1> and the current <link2>DataCite Metadata Schema</link2>.",
+        "p3": "Core elements",
+        "list2": {
+          "i1": "There are 5 core elements usually included in a dataset citation, with additional elements added as appropriate.",
+          "i1Items": {
+            "i1": "<strong>Creator(s)</strong> – may be individuals or organizations",
+            "i2": "<strong>Title</strong>",
+            "i3": "<strong>Publication year</strong> when the dataset was released (may be different from the Access date)",
+            "i4": "<strong>Publisher</strong> – the data center, archive, or repository",
+            "i5": "<strong>Identifier</strong> – a unique public identifier (e.g., an ARK or DOI)"
+          },
+          "i2": "Creator names in non-Roman scripts should be transliterated using the <link1>ALA-LC Romanization Tables</link1>."
+        },
+        "p4": "Common additional elements",
+        "list3": {
+          "i1": "Although the core elements are sufficient in the simplest case – citation to the entirety of a static dataset – additional elements may be needed if you wish to cite a dynamic dataset or a subset of a larger dataset.",
+          "i1Items": {
+            "i1": "<strong>Version</strong> of the dataset analyzed in the citing paper",
+            "i2": "<strong>Access date</strong> when the data was accessed for analysis in the citing paper",
+            "i3": "<strong>Subset</strong> of the dataset analyzed (e.g., a range of dates or record numbers, a list of variables)",
+            "i4": "<strong>Verifier</strong> that the dataset or subset accessed by a reader is identical to the one analyzed by the author (e.g., a Checksum)",
+            "i5": "<strong>Location</strong> of the dataset on the internet, needed if the identifier is not \"actionable\" (convertable to a web address)"
+          }
+        },
+        "p5": "Example citations",
+        "list4": {
+          "i1": "Kumar, Sujai (2012): 20 Nematode Proteomes. figshare. https://doi.org/10.6084/m9.figshare.96035.v2 (Accessed 2016-09-06).",
+          "i2": "Morran LT, Parrish II RC, Gelarden IA, Lively CM (2012) Data from: Temporal dynamics of outcrossing and host mortality rates in host-pathogen experimental coevolution. Dryad Digital Repository. https://doi.org/10.5061/dryad.c3gh6",
+          "i3": "Donna Strahan. \"08-B-1 from Jordan/Petra Great Temple/Upper Temenos/Trench 94/Locus 41\". (2009) In Petra Great Temple Excavations. Martha Sharp Joukowsky (Ed.) Releases: 2009-10-26. Open Context. https://opencontext.org/subjects/30C3F340-5D14-497A-B9D0-7A0DA2C019F1 ARK (Archive): http://n2t.net/ark:/28722/k2125xk7p",
+          "i4": "OECD (2008), Social Expenditures aggregates, OECD Social Expenditure Statistics (database). https://doi.org/10.1787/000530172303 (Accessed on 2008-12-02).",
+          "i5": "Denhard, Michael (2009): dphase_mpeps: MicroPEPS LAF-Ensemble run by DWD for the MAP D-PHASE project. World Data Center for Climate. https://doi.org/10.1594/WDCC/dphase_mpeps",
+          "i6": "Manoug, J L (1882): Useful data on the rise of the Nile. Alexandria : Printing-Office V Penasson. http://n2t.net/ark:/13960/t44q88124"
+        }
+      },
+      "copyrightAndPrivacy": {
+        "heading": "Copyright and Privacy",
+        "subheading1": "Sharing data that you produced/collected yourself",
+        "list1": {
+          "i1": "<strong>Much data is not copyrightable in the United States</strong> because facts are not copyrightable. However, a presentation of data (such as a chart or table) may be.",
+          "i2": "<strong>Data can be licensed.</strong> Some data providers apply licenses that limit how the data can be used to protect the privacy of study participants or to guide downstream uses of the data (e.g., requiring attribution or forbidding for-profit use).",
+          "i3": "If you want to promote sharing and unlimited use of your data, you can make your data available under a <link1>Creative Commons CC0 Declaration</link1> to make your wishes explicit."
+        },
+        "subheading2": "Sharing data that you have collected from other sources",
+        "list2": {
+          "i1": "You may or may not have the right to do so, depending upon whether that data were accessed under a license with terms of use.",
+          "i2": "Most databases to which the UC Libraries subscribe are licensed and prohibit redistribution of data outside of UC."
+        },
+        "p1": "If you are uncertain as to your rights to disseminate data, UC researchers can consult with your campus Office of General Council. Note: Laws about data vary outside the U.S.",
+        "p2": "For a general discussion about publishing your data, applicable to many disciplines, see the <link1>ICPSR Guide to Social Science Data Preparation and Archiving</link1>.",
+        "subheading3": "Confidentiality and Ethical Concerns",
+        "p3": "It is vital to maintain the confidentiality of research subjects both as an ethical matter and to ensure continuing participation in research. Researchers need to understand and manage tensions between confidentiality requirements and the potential benefits of archiving and publishing the data.",
+        "list3": {
+          "i1": "<strong>Evaluate the anonymity of your data.</strong> Consider to what extent your data contains direct or indirect identifiers that could be combined with other public information to identify research participants.",
+          "i2": "<strong>Obtain a confidentiality review.</strong> A benefit of depositing your data with <link1>ICPSR</link1> is that their staff offers a Disclosure review service to check your data for confidential information.",
+          "i3": "<strong>Comply with UC regulations.</strong> Researchers concerned about confidentiality issues with their data should consult the <link1>UC policy for Protection of Human Subjects in Research</link1>.",
+          "i4": "<strong>Comply with regulations for health research</strong> set forth in the <link1>Health Insurance Portability and Accountability Act (HIPPA)</link1>."
+        },
+        "p4": "To ethically share confidential data, you may be able to:",
+        "list4": {
+          "i1": "<strong>Gain informed consent</strong> for data sharing (e.g. deposit in a repository or archive)",
+          "i2": "<strong>Anonymize</strong> the data by removing identifying information. Be aware, however, that any dataset that contains enough information to be useful will always present some risk.",
+          "i3": "<strong>Restrict the use of your data.</strong> ICPSR provides a sample <link1>Restricted Data Use Contract</link1> and <link2>Restricted-Use Data Management Guidance</link2>."
+        }
+      }
+    }
+  }
+}

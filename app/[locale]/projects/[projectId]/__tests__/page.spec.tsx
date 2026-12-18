@@ -399,6 +399,46 @@ describe('ProjectOverviewPage', () => {
     });
   });
 
+  it('should show collaborator avatars and a Manage access link in the page header instead of a sidebar', () => {
+    setupMocks(null, {
+      ...mockProjectData,
+      collaborators: [
+        { id: 1, email: 'astrid@example.com', accessLevel: 'PRIMARY', user: { id: 'default-user-id', givenName: 'Astrid', surName: 'Regnström' } },
+        { id: 2, email: 'linnea@example.com', accessLevel: 'EDIT', user: { id: 'u2', givenName: 'Linnea', surName: 'Snöberg' } },
+        { id: 3, email: 'erik@example.com', accessLevel: 'COMMENT', user: { id: 'u3', givenName: 'Erik', surName: 'Stormqvist' } },
+        { id: 4, email: 'sven@example.com', accessLevel: 'EDIT', user: { id: 'u4', givenName: 'Sven', surName: 'Molnfors' } },
+        { id: 5, email: 'freja.dimma@example.com', accessLevel: 'EDIT', user: null },
+      ],
+    } as unknown as typeof mockProjectData);
+
+    render(<ProjectOverviewPage />);
+
+    const avatars = screen.getByTestId('collaborator-avatars');
+    const circles = Array.from(avatars.children);
+    expect(circles[0]).toHaveAttribute('href', '/projects/123/collaboration#collaborator-1');
+    expect(circles.map((circle) => circle.getAttribute('data-name'))).toEqual([
+      'Astrid Regnström',
+      'Linnea Snöberg',
+      'Erik Stormqvist',
+      'Sven Molnfors',
+    ]);
+    expect(circles[3]).toHaveTextContent('+1');
+
+    const manageAccess = screen.getByRole('link', { name: 'status.collaboration.link_text' });
+    expect(manageAccess).toHaveAttribute('href', '/projects/123/collaboration');
+    expect(manageAccess).toHaveAttribute('aria-describedby', 'project-collaborators-summary');
+    expect(document.getElementById('project-collaborators-summary')).toBeInTheDocument();
+    expect(screen.queryByTestId('sidebar-panel')).not.toBeInTheDocument();
+  });
+
+  it('should still show the Manage access link when there are no named collaborators', () => {
+    render(<ProjectOverviewPage />);
+
+    expect(screen.queryByTestId('collaborator-avatars')).not.toBeInTheDocument();
+    const manageAccess = screen.getByRole('link', { name: 'status.collaboration.link_text' });
+    expect(manageAccess).not.toHaveAttribute('aria-describedby');
+  });
+
   it('should pass accessibility tests', async () => {
     const { container } = render(<ProjectOverviewPage />);
     const results = await axe(container);
@@ -484,6 +524,13 @@ describe('Read-only mode', () => {
     await waitFor(() => {
       expect(screen.getByRole('link', { name: 'actionWithTitle' })).toHaveTextContent('update');
     });
+  });
+
+  it('should show View access instead of Manage access when isReadOnly', () => {
+    render(<ProjectOverviewPage />);
+
+    expect(screen.getByRole('link', { name: 'status.collaboration.viewAccess' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'status.collaboration.link_text' })).not.toBeInTheDocument();
   });
 
   it('should render active Upload and Create New links when isReadOnly is false', () => {

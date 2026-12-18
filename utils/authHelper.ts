@@ -36,7 +36,7 @@ export class AuthError extends Error {
   }
 }
 
-export const refreshAuthTokens = async (cookies?: string) => {
+const performTokenRefresh = async (cookies?: string) => {
   // Use AUTH_ENDPOINT for server-side (middleware), NEXT_PUBLIC_AUTH_ENDPOINT for client-side
   const endpoint = cookies ? process.env.AUTH_ENDPOINT : process.env.NEXT_PUBLIC_AUTH_ENDPOINT;
   try {
@@ -106,6 +106,21 @@ export const refreshAuthTokens = async (cookies?: string) => {
     // Return redirect for any auth-related errors
     return { shouldRedirect: true, redirectTo: '/login' };
   }
+};
+
+let pendingBrowserRefresh: ReturnType<typeof performTokenRefresh> | null = null;
+
+export const refreshAuthTokens = (cookies?: string): ReturnType<typeof performTokenRefresh> => {
+  if (cookies || typeof window === 'undefined') {
+    return performTokenRefresh(cookies);
+  }
+
+  if (!pendingBrowserRefresh) {
+    pendingBrowserRefresh = performTokenRefresh().finally(() => {
+      pendingBrowserRefresh = null;
+    });
+  }
+  return pendingBrowserRefresh;
 };
 
 

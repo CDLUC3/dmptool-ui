@@ -58,7 +58,9 @@
       "resizeHint": "Drag to resize · double-click to reset",
       "answeredAria": "Answered",
       "requiredByFunder": "Required by funder",
-      "requirementsBy": "Requirements by {funder}"
+      "requirementsBy": "Requirements by {funder}",
+      "requiredByOrganization": "Required by organization",
+      "requiredByOrganizationInfo": "The organization that customized this template added this question and marked it as required. You can leave it blank in the tool but should complete it before submitting your grant."
     },
     "answer": {
       "notAnsweredYet": "Not answered yet.",
@@ -77,7 +79,8 @@
     },
     "sidebar": {
       "ariaLabel": "Question guidance and comments",
-      "selectGuidanceSource": "Select a guidance source.",
+      "noQuestionGuidance": "No guidance for this question yet. Use Customize to add guidance from other organizations.",
+      "noTemplateGuidance": "There is no guidance available on this template.",
       "comments": "Comments",
       "showComments": "Show comments",
       "hideComments": "Hide comments",
@@ -85,7 +88,8 @@
     },
     "guidance": {
       "sourcesAria": "Guidance sources",
-      "customize": "+ Customize"
+      "customize": "+ Customize",
+      "noGuidanceForQuestion": "{org} has no guidance for this question."
     },
     "comments": {
       "empty": "No comments yet.",

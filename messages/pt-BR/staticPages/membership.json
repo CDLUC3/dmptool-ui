@@ -1,0 +1,19 @@
+{
+  "MembershipPage": {
+    "title": "Junte-se a nós",
+    "p1": "O DMP Tool é gratuito tanto para usuários individuais quanto para contas institucionais. As instituições participantes podem incluir informações sobre seus recursos e serviços para ajudar os pesquisadores. Além disso, os administradores do DMP Tool podem oferecer ajuda personalizada e sugerir respostas para os modelos de financiadores disponíveis na ferramenta.",
+    "p2": "Entre os participantes do DMP Tool estão instituições acadêmicas, centros médicos, laboratórios de pesquisa, organizações sem fins lucrativos e outros grupos que usam o DMP Tool para criar planos de gerenciamento de dados de acordo com as boas práticas.",
+    "p3": "Nossa comunidade de organizações participantes ajuda a manter e apoiar o DMP Tool das seguintes formas:",
+    "list": {
+      "customize": "Personalizando a ferramenta com recursos, textos de ajuda, respostas sugeridas ou outras informações",
+      "contribute": "Contribuindo para a manutenção e o aprimoramento do código-fonte do DMP Tool",
+      "notify": "Ajudando a garantir que o DMP Tool mantenha sua relevância e utilidade, avisando a Central de Ajuda do DMP Tool quando:",
+      "notifyItems": {
+        "requirements": "Financiadores publicarem novos requisitos que não estejam refletidos na ferramenta",
+        "errors": "Forem encontrados erros, equívocos ou informações incorretas na ferramenta",
+        "performance": "O funcionamento da ferramenta estiver comprometido (por exemplo, respostas lentas, baixo desempenho ou falhas de software)"
+      }
+    },
+    "signUp": "Cadastre sua organização como participante."
+  }
+}

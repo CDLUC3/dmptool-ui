@@ -13,7 +13,7 @@ import {
 
 jest.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
-  useNow: () => new Date('2026-06-14T00:00:00.000Z'),
+  useNow: () => new Date('2026-06-14T09:00:00.000Z'),
 }));
 
 jest.mock('@/utils/index', () => ({
@@ -23,6 +23,8 @@ jest.mock('@/utils/index', () => ({
 
 jest.mock('@/hooks/useFormatDate', () => ({
   useFormatDate: () => (date: string) => `formatted:${date}`,
+  useFormatRelativeDate: () => (date: number, { now, unit }: { now: number; unit: string }) =>
+    `relative:${(date - now) / (24 * 60 * 60 * 1000)}:${unit}`,
 }));
 
 jest.mock('@/components/PageHeader', () => ({
@@ -57,6 +59,8 @@ jest.mock('@/components/Admin/NotificationCard', () => ({
       {sections.map((s: any) => (
         <div key={s.id} data-testid={`notification-item-${s.id}`}>
           <span>{s.planTitle}</span>
+          <span>{s.date}</span>
+          {s.viewLink && <a href={s.viewLink}>view-{s.id}</a>}
           <button onClick={onToggleRead}>toggle-read-{s.id}</button>
         </div>
       ))}
@@ -96,7 +100,7 @@ const mockReadItem = {
   feedback: null,
 };
 
-const createUnreadMock = (items = [mockUnreadItem], nextCursor: string | null = null, totalCount = 1) => ({
+const createUnreadMock = (items: any[] = [mockUnreadItem], nextCursor: string | null = null, totalCount = 1) => ({
   request: {
     query: AdminNotificationsUnreadDocument,
     variables: { paginationOptions: { type: 'CURSOR', limit: 5 } },
@@ -180,12 +184,52 @@ describe('AdminNotificationsPage', () => {
       });
     });
 
+    it('should show today, days ago, or the date depending on when the notification was created', async () => {
+      const items = [
+        { ...mockUnreadItem, id: 21, created: String(Date.parse('2026-06-14T01:00:00Z')) },
+        { ...mockUnreadItem, id: 22, created: String(Date.parse('2026-06-12T23:00:00Z')) },
+        { ...mockUnreadItem, id: 23, created: '1718323200000' },
+      ];
+      renderComponent([createUnreadMock(items, null, 3), createReadMock()]);
+      await waitFor(() => {
+        expect(screen.getByTestId('notification-item-21')).toHaveTextContent('messages.today');
+      });
+      expect(screen.getByTestId('notification-item-22')).toHaveTextContent('relative:-2:day');
+      expect(screen.getByTestId('notification-item-23')).toHaveTextContent('formatted:1718323200000');
+    });
+
     it('should render read notification items after data loads', async () => {
       renderComponent();
       await waitFor(() => {
         expect(screen.getByTestId('notification-item-4')).toBeInTheDocument();
         expect(screen.getByText('New Funder Template')).toBeInTheDocument();
       });
+    });
+
+    it('should link each notification to its own plan, template or customization', async () => {
+      const customizationChanged = {
+        ...mockUnreadItem,
+        id: 7,
+        notificationType: AdminNotificationType.TemplateCustomizationChanged,
+        plan: null,
+        feedback: null,
+        templateCustomization: { id: 42, templateName: 'NSF-GEN: Generic' },
+      };
+      const noCustomizationId = { ...customizationChanged, id: 8, templateCustomization: { id: null, templateName: 'Gone' } };
+      // The unread and read queries resolve independently, so wait for each
+      // one's links. The read query is delayed so this test always covers
+      // the read query resolving last.
+      renderComponent([
+        createUnreadMock([mockUnreadItem, customizationChanged, noCustomizationId], null, 3),
+        { ...createReadMock(), delay: 300 },
+      ]);
+
+      await waitFor(() => {
+        expect(screen.getByText('view-7')).toHaveAttribute('href', '/template.customize/{"templateCustomizationId":42}');
+      });
+      expect(screen.getByText('view-1')).toHaveAttribute('href', '/projects.dmp.show/{"projectId":5,"dmpId":2}');
+      expect(await screen.findByText('view-4')).toHaveAttribute('href', '/template.show/{"templateId":6}');
+      expect(screen.queryByText('view-8')).not.toBeInTheDocument();
     });
 
     it('should show empty unread message when no unread notifications', async () => {

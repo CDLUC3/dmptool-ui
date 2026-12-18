@@ -4,6 +4,10 @@
   overflow: visible;
 }
 
+.collaboratorAvatars {
+  margin-top: var(--space-2);
+}
+
 .tooltip {
   background-color: var(--gray-500);
   color: var(--gray-50);

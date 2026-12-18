@@ -1,35 +1,4 @@
 {
-  "HomePage": {
-    "title": "Página inicial",
-    "createAndManage": {
-      "title": "Criar & Gerenciar",
-      "description": "Criar novos modelos e projetos"
-    },
-    "accountAndAdmin": {
-      "title": "Conta e Administração",
-      "description": "Gerencie sua conta e acesse as funções de administrador"
-    },
-    "sections": {
-      "templateManagement": {
-        "title": "Gerenciamento de modelos",
-        "description": "Criar e gerenciar modelos (Deve ser Administrador para acessar)"
-      },
-      "planDashboard": {
-        "title": "Painel de planos",
-        "description": "Crie e gerencie projetos e planos"
-      },
-      "accountSettings": {
-        "title": "Configurações de Conta",
-        "description": "Visualizar e gerenciar sua conta"
-      },
-      "adminOverview": {
-        "title": "Visão Geral do Administrador",
-        "description": "Acessar funções administrativas"
-      }
-    },
-    "linkText": "Ir para a página de conexões",
-    "content": "É um fato estabelecido há muito tempo que um leitor se distrairá com o conteúdo legível de uma página ao observar sua disposição."
-  },
   "About": {
     "title": "Bem-vindo à Ferramenta DMP"
   },
@@ -37,7 +6,7 @@
     "menuDashboard": "Painel de controle",
     "menuUpload": "Carregar plano",
     "menuCreatePlan": "Criar plano",
-    "menuProjectsPlans": "Painel de planos",
+    "menuProjectsPlans": "Planos",
     "menuPublicPlans": "Planos públicos",
     "menuFunderRequirements": "Requisitos dos Financiadores",
     "menuAbout": "Sobre",
@@ -62,22 +31,61 @@
     "subMenuNotifications": "Notificações",
     "subMenuEditProfile": "Editar perfil",
     "subMenu3rdParty": "Apps de terceiros",
-    "subMenuDevTools": "Ferramentas para desenvolvedor",
-    "subMenuEnglish": "Portuguese (Brazil)",
+    "subMenuDevTools": "Chaves de API",
+    "subMenuEnglish": "English (US)",
     "subMenuPortuguese": "Português (Brasil)",
     "btnLogout": "Sair",
     "btnSignup": "Cadastre-se",
-    "btnLogin": "Entrar"
+    "btnLogin": "Entrar",
+    "menuAccount": "Conta",
+    "menuTemplates": "Modelos",
+    "subMenuAccountOverview": "Visão geral da conta",
+    "menuMainNavigation": "Principal",
+    "subMenuAdminOverview": "Visão geral da administração",
+    "logoHomeLink": "Página inicial do DMP Tool",
+    "btnOpenMenu": "Abrir menu",
+    "btnCloseMenu": "Fechar menu"
   },
   "SubHeader": {
-    "ucopHomepage": "Página inicial do UCOP",
-    "uc3Helpdesk": "UC3 Helpdesk"
+    "navLabel": "Links de {name}",
+    "logoAlt": "Logotipo de {name}",
+    "emailLinkHint": "abre seu aplicativo de e-mail",
+    "more": "Mais",
+    "hiddenLinks": "{count, plural, one {# link} other {# links}}",
+    "linksToggle": "Links ({count})",
+    "less": "Menos"
+  },
+  "Footer": {
+    "logoAlt": "DMP Tool",
+    "getStarted": "Comece agora",
+    "quickLinks": "Links rápidos",
+    "funderRequirements": "Requisitos dos Financiadores",
+    "publicPlans": "Planos públicos",
+    "help": "Ajuda",
+    "termsAndPrivacy": "Termos e privacidade",
+    "contact": "Contato",
+    "login": "Entrar",
+    "externalLinks": "Links externos",
+    "github": "GitHub",
+    "blog": "Blog",
+    "accessibility": "Acessibilidade",
+    "cdlLogoLink": "Site da California Digital Library",
+    "serviceOf": "O DMP Tool é um serviço da California Digital Library, uma divisão do Escritório do Presidente da Universidade da Califórnia.",
+    "copyright": "Copyright © {year} The Regents of the University of California"
   },
   "AffiliationSearchQuestion": {
     "label": "Instituição",
     "helpText": "Procurar sua instituição",
     "otherLabel": "Outra instituição",
     "otherPlaceholder": "Digite o nome de outra instituição"
+  },
+  "AccountLinks": {
+    "relatedLinks": "Ações relacionadas",
+    "updateProfile": "Perfil do usuário",
+    "updatePassword": "Atualizar senha",
+    "updateConnections": "Gerenciar conexões",
+    "updateNotifications": "Gerenciar notificações",
+    "updateDevTools": "Gerenciar chaves de API"
   },
   "UserProfile": {
     "breadcrumbHome": "Home",
@@ -121,9 +129,6 @@
     "btnDelete": "Apagar",
     "btnResendVerification": "Reenviar link de verificação",
     "btnResendingVerification": "Enviando...",
-    "linkUpdatePassword": "Atualizar senha",
-    "linkUpdateConnections": "Atualizar conexão?",
-    "linkManageNotifications": "Atualizar conexão?",
     "messages": {
       "profileUpdateSuccess": "Formulário de perfil atualizado com sucesso.",
       "emailAddressUpdateSuccess": "Um link de verificação foi enviado para {email}. Ele aparecerá como não confirmado até que você clique no link.",
@@ -173,8 +178,47 @@
       }
     }
   },
+  "DeveloperTools": {
+    "title": "Ferramentas de desenvolvimento",
+    "description": "Gere, gerencie e rotacione suas chaves de API.",
+    "helpTextResearcher": "Você pode usar suas chaves de API para criar e gerenciar seus DMPs programaticamente.",
+    "helpTextAdmin": "Você pode usar suas chaves de API para criar e gerenciar os DMPs de seus usuários programaticamente.",
+    "securityWarning": "Mantenha suas chaves seguras. Nunca as envie para repositórios públicos ou as exponha em código executado no lado do cliente!",
+    "instructions": "Consulte nosso {link} para obter instruções sobre como usar a API.",
+    "instructionsAuthCode": "Interessado em criar uma integração com a API do DMP Tool? Por favor, {link} e nos diga sobre seu caso de uso.",
+    "instructionsLink": "Documentação da API",
+    "contactUsLink": "contatar",
+    "clientName": "Nome do cliente",
+    "clientNameHelp": "O nome do cliente é o nome do seu aplicativo. Isso é usado para fins de identificação e gerenciamento.",
+    "contactName": "Nome do contato",
+    "contactNameHelp": "O contato é a pessoa responsável por gerenciar esta chave de API (geralmente o mesmo que o nome do cliente).",
+    "contactEmail": "E-mail do contato",
+    "contactEmailHelp": "Este e-mail será notificado quando novas versões da API forem lançadas.",
+    "btnUpdate": "Salvar alterações",
+    "btnUpdating": "Salvando...",
+    "clientId": "ID do cliente",
+    "clientIdHelp": "O Client ID é um identificador exclusivo para sua chave de API. Ele é utilizado para identificar sua aplicação ao realizar solicitações à API.",
+    "clientSecret": "Segredo do cliente",
+    "clientSecretHelp": "O segredo do cliente é uma string confidencial que é usada para autenticar sua aplicação com a API.",
+    "btnGenerate": "Gerar chave de API",
+    "btnRegenerate": "Regenerar segredo do cliente",
+    "btnSubmitting": "Gerando...",
+    "credentialsGenerated": "Suas credenciais de API foram geradas com sucesso.",
+    "credentialsRegenerated": "Seu segredo do cliente foi regenerado com sucesso.",
+    "errorGeneratingCredentials": "Erro ao gerar credenciais de API",
+    "errorRegeneratingCredentials": "Erro ao regenerar segredo do cliente",
+    "clientNameValidation": "O nome do cliente deve ter pelo menos 2 caracteres",
+    "contactNameValidation": "O nome do contato deve ter pelo menos 2 caracteres",
+    "contactEmailValidation": "O e-mail do contato não é válido",
+    "clientIdValidation": "O ID do cliente é obrigatório. Clique no botão 'Gerar chave de API' para criar uma.",
+    "clientSecretValidation": "O segredo do cliente é obrigatório.",
+    "clientRegistered": "Sua chave de API foi registrada com sucesso.",
+    "errorRegistering": "Erro ao registrar chave de API",
+    "clientUpdated": "Suas informações foram atualizadas com sucesso.",
+    "errorUpdating": "Erro ao atualizar informações"
+  },
   "UpdatePassword": {
-    "breadcrumbHome": "Home",
+    "breadcrumbHome": "Início",
     "breadcrumbProfile": "Perfil",
     "title": "Atualize sua senha",
     "headingPasswordRequirements": "Senhas necessárias:",
@@ -188,9 +232,6 @@
     "confirmPassword": "Confirme a nova senha",
     "btnChangePassword": "Mudar Senha",
     "btnChangingPassword": "Alterando a senha...",
-    "headingRelatedActions": "Ações relacionadas",
-    "linkUpdateConnections": "Atualizar conexões",
-    "linkManageNotifications": "Gerenciar notificações",
     "messages": {
       "passwordUpdateSuccess": "Sua senha foi atualizada com sucesso.",
       "errors": {
@@ -219,7 +260,13 @@
       "title": "ORCID iD",
       "content": "O ORCID fornece um identificador persistente — um ORCID iD — que distingue você de outros usuários. Saiba mais em <link>ORCID.org</link>.",
       "btnText": "Conecte seu ORCID iD",
-      "connectSuccess": "Seu ID ORCID foi conectado."
+      "connectSuccess": "Seu ID ORCID foi conectado.",
+      "connectError": "Houve um erro ao conectar seu ORCID iD. Por favor, tente novamente mais tarde."
+    },
+    "oauthGrants": {
+      "errorFetchingGrants": "Houve um erro ao buscar suas conexões com parceiros externos. Por favor, tente novamente mais tarde.",
+      "grantDisconnectSuccess": "Desconectado com sucesso de {clientName}.",
+      "grantDisconnectError": "Houve um erro ao desconectar de {clientName}. Por favor, tente novamente mais tarde."
     },
     "orcidConnectionConnected": {
       "connectedBadge": "Conectado",
@@ -251,11 +298,7 @@
     "previewOrcidNotConnected": "ORCID — Não conectado",
     "previewOrcidConnected": "ORCID - Conectado",
     "previewSsoNotConnected": "Logon único — Não conectado",
-    "previewSsoConnected": "Logon único — Conectado",
-    "headingRelatedActions": "Ações relacionadas",
-    "linkUpdatePassword": "Atualizar senha",
-    "linkUpdateConnections": "Atualizar conexão?",
-    "linkManageNotifications": "Atualizar conexão?"
+    "previewSsoConnected": "Logon único — Conectado"
   },
   "FunderSearch": {
     "headerTitle": "Procurar por fragmentos",
@@ -308,6 +351,28 @@
   },
   "Admin": {
     "headingRelatedActions": "Ações relacionadas",
+    "title": "Administração",
+    "needsAttention": {
+      "heading": "Precisa da sua atenção",
+      "intro": "Solicitações de feedback e alterações de modelos que precisam da sua revisão.",
+      "tableLabel": "Solicitações de feedback e alterações de modelos",
+      "columns": {
+        "title": "Título",
+        "from": "De",
+        "date": "Data",
+        "action": "Ação"
+      },
+      "types": {
+        "feedbackRequest": "Solicitação de feedback",
+        "templateUpdate": "Modelo atualizado"
+      },
+      "review": "Revisar",
+      "empty": "Nada precisa da sua atenção no momento.",
+      "showing": "Mostrando {count, plural, one {o último item} other {os últimos # itens}}",
+      "showingOf": "Mostrando os últimos {count} de {total} itens",
+      "allNotifications": "Ver todas as notificações",
+      "loadFailed": "Algo deu errado ao carregar os itens que precisam da sua atenção. Por favor, tente novamente mais tarde."
+    },
     "sections": {
       "organisationTemplatesAndPlans": {
         "title": "Modelos e planos de organização",
@@ -478,7 +543,6 @@
     "feedbackRequested": "Feedback solicitado",
     "funderTemplateAdd": "Modelo de barbatana adicionado",
     "funderTemplateCustomizationChanged": "Customização de modelo Funder alterada",
-    "daysAgo": "{diffDays} dia{s} atrás",
     "headings": {
       "unread": "Gerenciar notificações",
       "previousNotifications": "Notificações anteriores"
@@ -552,10 +616,12 @@
       },
       "contactName": {
         "label": "Contato texto de e-mail",
-        "placeholder": "Inserir texto do link"
+        "placeholder": "Inserir texto do link",
+        "helpMessage": "Mantenha este texto curto (por exemplo, \"Suporte\" ou \"Central de ajuda\"), pois textos longos são cortados na barra no topo da página."
       },
       "affiliationLinks": {
         "title": "Vínculos de Organizações",
+        "helpMessage": "Mantenha o texto dos links curto (por exemplo, \"Guia da biblioteca\" ou \"Repositório de dados\"), pois textos longos são cortados na barra no topo da página.",
         "order": {
           "label": "Ordem",
           "placeholder": "Digite a ordem para este link"
@@ -629,7 +695,8 @@
       },
       "title": "Envie o logotipo da sua organização",
       "description": "Arraste e solte seu logotipo aqui, ou clique para procurar",
-      "fileTypes": "Suporte: PNG, JPG, SVG (Max 5MB)",
+      "fileTypes": "Suporte: PNG, JPG, SVG (Máx. 2 MB)",
+      "recommendedSize": "Para melhores resultados, use um logotipo horizontal de cerca de 400 × 100 pixels (4:1), ou um SVG, com fundo transparente ou branco. Os logotipos são exibidos com até 192 × 48 pixels na barra no topo da página, então um logotipo muito alto ou muito largo ficará pequeno.",
       "browseButton": "Navegar pelos Arquivos"
     },
     "messages": {
@@ -648,7 +715,7 @@
         "logoFileSelect": {
           "format": "As imagens devem estar em formato PNG, JPG ou SVG",
           "select": "Não foi possível carregar o arquivo no momento. Por favor, selecione um arquivo diferente e tente novamente.",
-          "size": "A imagem deve ter menos de 5 MB"
+          "size": "A imagem deve ter menos de 2 MB"
         },
         "logoFileUploadPartOne": "Não é possível processar seu logotipo neste momento. Por favor, tente novamente mais tarde.",
         "logoFileUploadPartTwo": "Não é possível carregar seu logotipo neste momento. Por favor, tente novamente mais tarde.",
@@ -684,8 +751,9 @@
     }
   },
   "OrganizationProjects": {
-    "title": "Projeto da organização",
+    "title": "Projetos e planos da organização",
     "intro": "Gerencie projetos e planos para DMSP em toda a sua organização",
+    "featureIntro": "Destaque um plano para exibi-lo em Planos públicos. Um plano pode ser destacado depois de publicado e público.",
     "messages": {
       "info": {
         "noProjectsHeading": "Os projetos da organização aparecerão aqui",
@@ -693,10 +761,79 @@
       },
       "errors": {
         "errorRetrievingProjects": "Algo deu errado ao recuperar projetos. Por favor, tente novamente mais tarde.",
-        "failedToLoadMore": "Falha ao carregar mais projetos"
+        "failedToLoadMore": "Falha ao carregar mais projetos",
+        "errorRetrievingPlans": "Algo deu errado ao recuperar planos. Por favor, tente novamente mais tarde."
       }
     },
-    "projectsList": "Projetos da organização"
+    "projectsList": "Projetos da organização",
+    "tabs": {
+      "ariaLabel": "Planos e projetos da organização",
+      "plans": "Planos",
+      "plansWithCount": "Planos ({count})",
+      "projects": "Projetos",
+      "projectsWithCount": "Projetos ({count})",
+      "plansHeading": "Planos da organização",
+      "projectsHeading": "Projetos da organização"
+    },
+    "plans": {
+      "searchLabel": "Pesquisar",
+      "searchHelp": "Pesquise pelo título do plano, título do projeto, modelo ou proprietário",
+      "statusLabel": "Status",
+      "visibilityLabel": "Visibilidade",
+      "updatedLabel": "Última atualização",
+      "all": "Todos",
+      "updatedWithin": {
+        "any": "Qualquer data",
+        "30d": "Últimos 30 dias",
+        "3m": "Últimos 3 meses",
+        "1y": "Último ano"
+      },
+      "visibility": {
+        "PUBLIC": "Público",
+        "ORGANIZATIONAL": "Organizacional",
+        "PRIVATE": "Privado"
+      },
+      "columns": {
+        "plan": "Plano",
+        "project": "Projeto",
+        "owner": "Proprietário",
+        "status": "Status",
+        "visibility": "Visibilidade",
+        "lastUpdated": "Última atualização",
+        "dmpId": "DMP ID",
+        "template": "Modelo",
+        "featured": "Destaque",
+        "feedbackRequested": "Feedback solicitado"
+      },
+      "projectLabel": "Projeto: {title}",
+      "tableLabel": "Planos da organização",
+      "resultsCount": "Mostrando {start}–{end} de {total, plural, one {# plano} other {# planos}}",
+      "clearFilters": "Limpar filtros",
+      "downloadCsv": "Baixar como CSV",
+      "noPlans": "Os planos criados em sua organização aparecerão aqui.",
+      "noMatches": "Nenhum plano corresponde aos seus filtros.",
+      "truncated": "Esta lista inclui apenas planos dos primeiros {count} projetos.",
+      "templateLabel": "Modelo",
+      "allTemplates": "Todos os modelos",
+      "featuredLabel": "Destaque",
+      "featuredFilter": {
+        "featured": "Em destaque",
+        "notFeatured": "Sem destaque",
+        "notEligible": "Ainda não elegível"
+      },
+      "published": "Publicado",
+      "feedbackRequested": "Feedback solicitado",
+      "featureCheckbox": "Destacar {title} em Planos públicos",
+      "featureHint": {
+        "publish": "Publique e marque como público para destacar",
+        "makePublic": "Marque como público para destacar"
+      },
+      "messages": {
+        "featured": "\"{title}\" agora está em destaque em Planos públicos.",
+        "unfeatured": "\"{title}\" não está mais em destaque em Planos públicos.",
+        "featureFailed": "Algo deu errado ao atualizar \"{title}\". Por favor, tente novamente."
+      }
+    }
   },
   "Departments": {
     "title": "Escolas/Departamentos",
@@ -796,6 +933,10 @@
           "notifications": {
             "title": "Notificações",
             "description": "Configure suas preferências de notificação e configurações de e-mail"
+          },
+          "developerTools": {
+            "title": "Chaves de API",
+            "description": "Gere, gerencie e rotacione suas chaves de API"
           }
         }
       }
@@ -1145,7 +1286,8 @@
       },
       "numDisplaying": "Mostrando {num} de {total}",
       "unsavedChangesWarning": "Você tem alterações não salvas. Tem certeza que deseja sair desta página?",
-      "detailsToggleAria": "{action} detalhes de {title}"
+      "detailsToggleAria": "{action} detalhes de {title}",
+      "newNotifications": "{count, plural, one {# nova notificação} other {# novas notificações}}"
     },
     "tabs": {
       "editQuestion": "Editar pergunta",
@@ -1288,5 +1430,68 @@
         "loadFailed": "Ocorreu um erro ao carregar os modelos dos financiadores. Tente novamente mais tarde."
       }
     }
+  },
+  "CollaboratorAvatars": {
+    "summary": "Pessoas com acesso: {names}",
+    "more": "e mais {count}"
+  },
+  "PublicPlans": {
+    "title": "Planos públicos",
+    "description": "Planos públicos são planos criados com o serviço DMP Tool e compartilhados publicamente por seus proprietários. Eles não são avaliados quanto à qualidade, completude ou conformidade com as diretrizes dos financiadores.",
+    "findAPlan": "Encontrar um plano",
+    "search": {
+      "label": "Pesquisar",
+      "submit": "Pesquisar planos",
+      "help": "Use apenas letras e números.",
+      "showingResultsFor": "Mostrando resultados para \"{term}\""
+    },
+    "clearSearch": "Limpar pesquisa",
+    "clearFilters": "Limpar filtros",
+    "filtersApplied": "{count, plural, =0 {Nenhum filtro aplicado} one {# filtro aplicado} other {# filtros aplicados}}",
+    "facets": {
+      "funder": "Financiador",
+      "institution": "Instituição",
+      "language": "Idioma",
+      "subject": "Assunto",
+      "heading": "{label} ({count})",
+      "count": "({count})",
+      "showMore": "Mostrar mais",
+      "showLess": "Mostrar menos",
+      "none": "Nenhuma opção para os resultados atuais",
+      "headingLabel": "{label}, {count, plural, one {# opção} other {# opções}}",
+      "optionLabel": "{name}, {count, plural, one {# plano} other {# planos}}"
+    },
+    "plans": "Planos ({count})",
+    "plansList": "Planos públicos",
+    "sort": {
+      "label": "Ordenar por",
+      "options": {
+        "featured": "Destaques",
+        "newest": "Mais recentes",
+        "oldest": "Mais antigos",
+        "titleAsc": "Título (A–Z)"
+      }
+    },
+    "card": {
+      "featured": "Destaque",
+      "dmpId": "ID do DMP",
+      "created": "Data de criação",
+      "language": "Idioma",
+      "downloadPdf": "Baixar PDF",
+      "downloading": "Baixando PDF"
+    },
+    "noResults": "Nenhum plano público corresponde à sua pesquisa.",
+    "noResultsHint": "Tente outros termos de pesquisa ou remova alguns filtros.",
+    "noPlans": "No momento, não há planos públicos.",
+    "resultsAnnouncement": "{count, plural, =0 {Nenhum plano encontrado} one {# plano encontrado} other {# planos encontrados}}",
+    "messages": {
+      "errors": {
+        "loadFailed": "Ocorreu um erro ao carregar os planos públicos. Tente novamente mais tarde.",
+        "downloadFailed": "Ocorreu um erro ao baixar o plano. Tente novamente mais tarde."
+      }
+    }
+  },
+  "ComingSoon": {
+    "message": "Esta página estará disponível em breve."
   }
 }

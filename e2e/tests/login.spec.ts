@@ -9,11 +9,17 @@ test.use(loggedOut);
 // These tests type a password, so never record a trace
 test.use(NO_TRACE);
 
-test('logging in with email and password goes to the home page and shows the logged-in header', async ({ page }) => {
+test('logging in as a researcher goes to the projects page and shows the logged-in header', async ({ page }) => {
   await login(page, credentialsFor('researcher'));
 
-  await expect(page).toHaveURL(new RegExp(`/${LOCALE}/?$`));
-  await expect(page.getByTestId('logoutButtonDesktop')).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/${LOCALE}/projects$`));
+  await expect(page.getByTestId('accountMenuDesktop')).toBeVisible();
+});
+
+test('logging in as an org admin goes to the admin projects page', async ({ page }) => {
+  await login(page, credentialsFor('admin'));
+
+  await expect(page).toHaveURL(new RegExp(`/${LOCALE}/admin/projects$`));
 });
 
 test('logging in sets the http-only access and refresh token cookies', async ({ page }) => {
@@ -30,6 +36,6 @@ test('logging in sets the http-only access and refresh token cookies', async ({ 
 test('a logged-out user sees the Login button in the header', async ({ page }) => {
   await page.goto(`/${LOCALE}`);
 
-  await expect(page.getByTestId('logoutButtonDesktop')).toBeHidden();
+  await expect(page.getByTestId('accountMenuDesktop')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Login', exact: true }).first()).toBeVisible();
 });

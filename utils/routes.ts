@@ -44,10 +44,23 @@ export type SupportedLocale = typeof supportedLocales[number];
 const routes = {
   // Home route
   "app.home": "/",
+  "app.dashboard": "/dashboard",
   "app.login": "/login",
   "app.signup": "/signup",
   "app.contact": "/contact",
   "app.funderRequirements": "/funder-requirements",
+  "app.publicPlans": "/public-plans",
+  "app.about": "/about",
+  "app.membership": "/membership",
+  "app.faq": "/faq",
+  "app.editorialBoard": "/editorial-board",
+  "app.logos": "/logos",
+  "app.help": "/help",
+  "app.terms": "/terms",
+  "app.privacy": "/privacy",
+  "app.publicOrgs": "/public-orgs",
+  "app.quickStartGuide": "/quick-start-guide",
+  "app.generalGuidance": "/general-guidance",
 
   // DMP Landing page route
   "dmp.landing": "/dmps/:slug",
@@ -113,6 +126,7 @@ const routes = {
 
   // Template
   "template.index": "/template",
+  "template.archived": "/template/archived",
   "template.show": "/template/:templateId",
   "template.access": "/template/:templateId/access",
   "template.history": "/template/:templateId/history",
@@ -148,6 +162,7 @@ const routes = {
   "account.password": "/account/update-password",
   "account.connections": "/account/connections",
   "account.notifications": "/account/notifications",
+  "account.dev-tools": "/account/dev-tools",
 
   // Admin routes
   "admin.index": "/admin",

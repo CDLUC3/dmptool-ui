@@ -15,21 +15,30 @@
     "linkCollapse": "Retrair",
     "details": "Detalhes",
     "additionalInfo": "Informações adicionais vão aqui...",
-    "templateList": "Lista de templates"
+    "templateList": "Lista de templates",
+    "viewArchivedTemplates": "Ver modelos arquivados ({count})"
+  },
+  "ArchivedTemplates": {
+    "title": "Modelos arquivados",
+    "description": "Modelos arquivados não podem ser escolhidos para novos planos. Os planos que já os usam continuam funcionando. Abra um modelo para editá-lo ou desarquivá-lo.",
+    "templateList": "Lista de modelos arquivados",
+    "status": "Arquivado",
+    "view": "Ver",
+    "noArchivedTemplates": "Nenhum modelo arquivado."
   },
   "CustomizableTemplates": {
     "title": "Modelos personalizáveis",
-    "description": "Selecione um modelo que possa personalizar com orientação adicional ou perguntas.",
+    "description": "Adicione as orientações e os requisitos da sua organização a modelos de financiadores e outros modelos públicos. Encontre personalizações que você já iniciou ou publicou, ou navegue pelos modelos que ainda não personalizou.",
     "templateStatus": {
       "hasChanged": "Modelo de falsa mudou",
       "notCustomized": "Não personalizado",
       "published": "Publicado",
-      "unPublished": "Inédito",
+      "unPublished": "Alterações não publicadas",
       "notCustomizable": "Não personalizável",
-      "lastCustomized": "Última data personalizada",
-      "lastCustomizedBy": "Última personalização por",
+      "lastEdited": "Última edição em {date}",
       "customizationStatus": "Status da personalização",
-      "templateLastUpdated": "Modelo atualizado recentemente"
+      "templateLastUpdated": "Modelo original atualizado em {date}",
+      "draft": "Rascunho"
     },
     "heading": {
       "deleteCustomization": "Excluir personalização"
@@ -55,7 +64,8 @@
         "deleteCustomizationError": "Erro ao excluir personalizações de templates",
         "saveCustomizationError": "Erro ao salvar personalizações de templates",
         "updatingSectionMoveError": "Erro ao reordenar as seções",
-        "unpublishCustomizationError": "Erro ao despublicar personalizações de template"
+        "unpublishCustomizationError": "Erro ao despublicar personalizações de template",
+        "loadTemplatesError": "Ocorreu um erro ao carregar os modelos. Tente novamente."
       }
     },
     "status": {
@@ -63,7 +73,36 @@
       "notCompleted": "Não concluído",
       "added": "Adicionado",
       "notAdded": "Não adicionado"
-    }
+    },
+    "actions": {
+      "continueDraft": "Continuar rascunho"
+    },
+    "tabs": {
+      "ariaLabel": "Personalizações de modelos",
+      "yours": "Suas personalizações ({count})",
+      "all": "Todos os modelos ({count})",
+      "yoursHeading": "Suas personalizações",
+      "allHeading": "Todos os modelos",
+      "yoursIntro": "Personalizações em rascunho e publicadas da sua organização. Abra uma para continuar editando ou publicar alterações.",
+      "allIntro": "Modelos de financiadores e outros modelos públicos que sua organização pode personalizar."
+    },
+    "filters": {
+      "searchLabel": "Pesquisar",
+      "searchPlaceholder": "Modelo ou organização…",
+      "statusLabel": "Status",
+      "allStatuses": "Todos os status",
+      "clearFilters": "Limpar filtros"
+    },
+    "results": {
+      "customizationsCount": "Mostrando {shown} de {total, plural, one {# personalização} other {# personalizações}}",
+      "templatesCount": "Mostrando {shown} de {total, plural, one {# modelo} other {# modelos}}",
+      "noCustomizations": "Sua organização ainda não personalizou nenhum modelo.",
+      "browseAllTemplates": "Ver todos os modelos",
+      "noMatches": "Nenhum modelo corresponde à sua pesquisa ou filtro.",
+      "listLabelYours": "Suas personalizações",
+      "listLabelAll": "Todos os modelos personalizáveis"
+    },
+    "organizationTemplatesPrompt": "Procurando modelos criados pela sua organização? <link>Modelos da organização</link>"
   },
   "EditTemplates": {
     "title": "Editar modelo",
@@ -74,7 +113,24 @@
     "published": "Publicada",
     "allowAccess": "Permitir que as pessoas acessem, editem ou comentem este plano",
     "description": {
-      "archiveTemplate": "Este modelo não será mais visível para os criadores de planos. Os planos pré-existentes que usam este modelo não serão afetados. Isto não é reversível."
+      "archiveTemplate": "Remove este modelo dos modelos da sua organização para que ele não possa ser escolhido para novos planos. Os planos que já o usam continuam funcionando, e você pode desarquivá-lo depois."
+    },
+    "archived": {
+      "status": "Arquivado",
+      "banner": "Este modelo está arquivado. Ele está oculto dos modelos da sua organização e não pode ser escolhido para novos planos. Os planos que já o usam não são afetados.",
+      "visibility": "Arquivado: os criadores de planos não podem escolher este modelo."
+    },
+    "archiveDialog": {
+      "heading": "Arquivar este modelo?",
+      "intro": "Ao arquivar “{name}”:",
+      "plansKeepWorking": "Os planos já iniciados com este modelo continuarão funcionando.",
+      "removedFromOrganization": "Ele será removido dos modelos da sua organização, então não poderá ser escolhido para novos planos.",
+      "unpublished": "Ele também deixará de ser publicado.",
+      "recoverable": "Você pode recuperá-lo depois, desarquivando-o em Modelos arquivados."
+    },
+    "unarchiveDialog": {
+      "heading": "Desarquivar este modelo?",
+      "description": "Isso moverá o modelo de volta para os modelos da sua organização como rascunho. Os criadores de planos não poderão escolhê-lo até que você o publique."
     },
     "links": {
       "addSection": "Adicionar seção",
@@ -86,6 +142,8 @@
     "button": {
       "archiveTemplate": "Template de arquivo",
       "archiving": "Arquivando modelo...",
+      "unarchiveTemplate": "Desarquivar modelo",
+      "unarchiving": "Desarquivando modelo...",
       "saveAsDraft": "Salvar como rascunho",
       "savingDraft": "Salvando rascunho...",
       "previewTemplate": "Pré-visualizar template",
@@ -100,6 +158,7 @@
     },
     "errors": {
       "archiveTemplateError": "Erro ao arquivar template",
+      "unarchiveTemplateError": "Erro ao desarquivar o modelo",
       "saveTemplateError": "Erro ao salvar modelo",
       "getTemplatesError": "Erro ao obter modelos",
       "updateTemplateError": "Erro ao obter modelos",
@@ -111,7 +170,9 @@
       "displayLogicOrderConflict": "Remova a(s) condição(ões) de lógica de exibição antes de mover esta seção. A seção deve aparecer antes de quaisquer perguntas que ela exiba ou oculte."
     },
     "messages": {
-      "successfullyArchived": "Modelo arquivado com sucesso",
+      "successfullyArchived": "“{name}” foi arquivado. Você pode encontrá-lo em Modelos arquivados.",
+      "successfullyUnarchived": "Modelo desarquivado. Ele voltou a ser um rascunho: publique-o quando estiver pronto.",
+      "returningToTemplates": "Modelo arquivado. Voltando aos modelos...",
       "sectionMoved": "Seção movida para a posição {displayOrder}",
       "successfullyUpdatedTitle": "Título do modelo atualizado com sucesso"
     }

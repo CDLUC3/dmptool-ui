@@ -5,6 +5,12 @@ import PageLinkCard, { PageLinkSection } from '../index';
 
 expect.extend(toHaveNoViolations);
 
+jest.mock('next-intl', () => ({
+  useTranslations: jest.fn(() => (key: string, values?: Record<string, unknown>) =>
+    values ? `${key} ${JSON.stringify(values)}` : key
+  ),
+}));
+
 jest.mock('@/i18n/routing', () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>{children}</a>
@@ -49,6 +55,30 @@ const mockSections: PageLinkSection[] = [
 ];
 
 describe('PageLinkCard', () => {
+  it('opens external items in a new tab and says so to screen readers', () => {
+    render(
+      <PageLinkCard
+        sections={[{
+          title: "Help",
+          items: [
+            { title: "Internal", href: "/internal" },
+            { title: "Wiki", href: "https://example.com/wiki", isExternal: true },
+          ],
+        }]}
+      />
+    );
+
+    const external = screen.getByRole('link', { name: /Wiki/ });
+    expect(external).toHaveAttribute('href', 'https://example.com/wiki');
+    expect(external).toHaveAttribute('target', '_blank');
+    expect(external).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(external).toHaveAccessibleName('Wiki (opensInNewTab)');
+
+    const internal = screen.getByRole('link', { name: 'Internal' });
+    expect(internal).toHaveAttribute('href', '/internal');
+    expect(internal).not.toHaveAttribute('target');
+  });
+
   it('renders all sections and items', () => {
     render(<PageLinkCard sections={mockSections} />);
 
@@ -70,7 +100,17 @@ describe('PageLinkCard', () => {
   it('renders notification badge when hasNotification is true', () => {
     render(<PageLinkCard sections={mockSections} />);
 
-    expect(screen.getByText('5 new notifications')).toBeInTheDocument();
+    expect(screen.getByText('messaging.newNotifications {"count":5}')).toBeInTheDocument();
+  });
+
+  it('stacks the cards by default and can lay them out as a grid', () => {
+    const { rerender } = render(<PageLinkCard sections={mockSections} />);
+    const cardGroup = () => screen.getByRole('link', { name: /Test Item 1/ }).parentElement;
+    expect(cardGroup()).toHaveClass('sectionGrid');
+    expect(cardGroup()).not.toHaveClass('gridLayout');
+
+    rerender(<PageLinkCard sections={mockSections} layout="grid" />);
+    expect(cardGroup()).toHaveClass('sectionGrid', 'gridLayout');
   });
 
   it('does not render notification badge when hasNotification is false', () => {
@@ -89,7 +129,7 @@ describe('PageLinkCard', () => {
 
     render(<PageLinkCard sections={sectionsWithoutNotification} />);
 
-    expect(screen.queryByText(/new notifications/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/newNotifications/)).not.toBeInTheDocument();
   });
 
   it('renders section description when provided', () => {

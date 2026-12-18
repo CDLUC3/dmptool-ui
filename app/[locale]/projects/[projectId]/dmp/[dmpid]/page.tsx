@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { useRouter, Link as NextLink } from "@/i18n/routing";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   Breadcrumb,
   Breadcrumbs,
@@ -29,6 +29,7 @@ import {
   PlanVisibility,
   PlanDocument,
   PlanFeedbackStatusDocument,
+  ProjectCollaboratorsDocument,
   RelatedWorksByPlanStatsDocument,
 } from "@/generated/graphql";
 import {
@@ -47,6 +48,7 @@ import { FormSelect, RadioGroupComponent, TransitionLink } from "@/components/Fo
 import PageHeaderWithTitleChange from "@/components/PageHeaderWithTitleChange";
 import OverviewSection from "@/components/OverviewSection";
 import NotificationHeader from "@/components/Notification";
+import CollaboratorAvatars, { toCollaboratorAvatarItems } from "@/components/CollaboratorAvatars";
 
 // Utils and other
 import { routePath } from "@/utils/routes";
@@ -59,8 +61,9 @@ import {
 } from "@/app/types";
 import { DOI_REGEX } from "@/lib/constants";
 import styles from "./PlanOverviewPage.module.scss";
-import { logECS } from "@/utils/index";
+import { handleApolloError, logECS } from "@/utils/index";
 import { useIsOrgAdmin } from "@/app/hooks/useIsOrgAdmin";
+import { useFormatDate } from "@/hooks/useFormatDate";
 
 const PUBLISHED = "Published";
 const UNPUBLISHED = "Unpublished";
@@ -98,51 +101,8 @@ function extractDOI(value: string): string {
   return match ? match[1] : "";
 }
 
-// Construct the narrative URL based on environment - moved outside component to prevent recreation
-// When running narrative generator locally, it uses port 3030, so we need a separate domain for that
-const getNarrativeUrl = (dmpId: string): string => {
-  let narrativeUrl = "";
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-  const localBaseUrl = process.env.NEXT_PUBLIC_NARRATIVE_ENDPOINT || "http://localhost:3030";
-  const isLocalhost = baseUrl?.includes("localhost");
-
-  narrativeUrl = isLocalhost ? localBaseUrl || "" : baseUrl || "";
-
-  return `${narrativeUrl}/dmps/${dmpId}/narrative.html?includeCoverSheet=false&includeResearchOutputs=false&includeRelatedWorks=false`;
-};
-
-// Format date utility - moved outside component to prevent recreation
-const formatPublishDate = (date: string | null, formatter: ReturnType<typeof useFormatter>): string | null => {
-  if (!date) return null;
-
-  let dateObj: Date;
-
-  // Check if date is a timestamp (numeric string) or ISO string
-  if (/^\d+$/.test(date)) {
-    // It's a timestamp, convert to number
-    dateObj = new Date(Number(date));
-  } else {
-    // It's likely an ISO string or other format
-    dateObj = new Date(date);
-  }
-
-  // Check if the date is valid
-  if (isNaN(dateObj.getTime())) {
-    return date; // Return original if invalid
-  }
-
-  const formattedDate = formatter.dateTime(dateObj, {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-
-  // Replace slashes with hyphens
-  return formattedDate.replace(/\//g, "-");
-};
-
 const PlanOverviewPage: React.FC = () => {
-  const formatter = useFormatter();
+  const formatDate = useFormatDate();
   // State hooks
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -229,6 +189,24 @@ const PlanOverviewPage: React.FC = () => {
   // Run me query to get user's name
   const { data: me } = useQuery(MeDocument);
 
+  const { data: collaboratorsData, error: collaboratorsError } = useQuery(ProjectCollaboratorsDocument, {
+    variables: { projectId: Number(projectId) },
+    skip: isNaN(Number(projectId)),
+    fetchPolicy: "cache-and-network",
+  });
+
+  const collaboratorAvatars = useMemo(
+    () => toCollaboratorAvatarItems(collaboratorsData?.projectCollaborators),
+    [collaboratorsData?.projectCollaborators]
+  );
+
+  // The collaboration summary is non-blocking, so a failure only hides the avatars
+  useEffect(() => {
+    if (collaboratorsError) {
+      handleApolloError(collaboratorsError, "PlanOverviewPage.projectCollaborators");
+    }
+  }, [collaboratorsError]);
+
   // Initialize completed feedbackmutation
   const [completeFeedbackMutation, { error: completeFeedbackError }] = useMutation(CompleteFeedbackDocument);
 
@@ -250,6 +228,7 @@ const PlanOverviewPage: React.FC = () => {
     FEEDBACK_URL: routePath("projects.dmp.feedback", { projectId, dmpId: planId }),
     CHANGE_PRIMARY_CONTACT_URL: routePath("projects.dmp.members", { projectId, dmpId: planId }),
     RELATED_WORKS_URL: routePath("projects.dmp.related-works", { projectId, dmpId: planId }),
+    COLLABORATION_URL: routePath("projects.collaboration", { projectId }),
   }), [projectId, planId]);
 
   const isPrimaryCollaborator = useMemo(() => {
@@ -270,10 +249,10 @@ const PlanOverviewPage: React.FC = () => {
   );
 
 
-  const { FUNDINGS_URL, MEMBERS_URL, DOWNLOAD_URL, FEEDBACK_URL, CHANGE_PRIMARY_CONTACT_URL, RELATED_WORKS_URL } = urls;
+  const { FUNDINGS_URL, MEMBERS_URL, DOWNLOAD_URL, FEEDBACK_URL, CHANGE_PRIMARY_CONTACT_URL, RELATED_WORKS_URL, COLLABORATION_URL } = urls;
 
   // Format the publish date - no memoization needed since date doesn't change after load
-  const formattedPublishDate = formatPublishDate(planData?.templatePublished ?? null, formatter);
+  const formattedPublishDate = formatDate(planData?.templatePublished);
 
   // Handle changes from RadioGroup
   const handleRadioChange = (value: string) => {
@@ -826,17 +805,7 @@ const PlanOverviewPage: React.FC = () => {
 
               <SidebarPanel>
                 <div className="status-panel-content side-panel">
-                  <div className={`buttonContainer withBorder  mb-5`}>
-                    {planData.dmpId && (
-                      <NextLink
-                        href={getNarrativeUrl(planData.dmpId)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="button-secondary"
-                      >
-                        {Global("buttons.preview")}
-                      </NextLink>
-                    )}
+                  <div className="buttonContainer withBorder mb-5 centered">
                     {!isReadOnly ? (
                       <Button
                         onPress={openPublishModal}
@@ -861,6 +830,27 @@ const PlanOverviewPage: React.FC = () => {
                     )}
                   </div>
                   <div className="side-panel-content">
+                    <div className={`panelRow mb-5`}>
+                      <div>
+                        <h3>{t("status.collaboration.title")}</h3>
+                        {collaboratorsData?.projectCollaborators && (
+                          <p>{t("status.collaboration.description", { count: collaboratorAvatars.length })}</p>
+                        )}
+                        <CollaboratorAvatars
+                          collaborators={collaboratorAvatars}
+                          href={COLLABORATION_URL}
+                          summaryId="plan-collaborators-summary"
+                          className={styles.collaboratorAvatars}
+                        />
+                      </div>
+                      <TransitionLink
+                        href={COLLABORATION_URL}
+                        className="side-panel-link"
+                        aria-describedby={collaboratorAvatars.length > 0 ? "plan-collaborators-summary" : undefined}
+                      >
+                        {isReadOnly ? t("status.collaboration.viewAccess") : t("status.collaboration.manageAccess")}
+                      </TransitionLink>
+                    </div>
                     <div className={`panelRow mb-5`}>
                       <div>
                         <h3>{t("status.feedback.title")}</h3>

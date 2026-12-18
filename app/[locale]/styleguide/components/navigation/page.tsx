@@ -48,6 +48,12 @@ export default function NavigationPage() {
         description: "Create and customize templates for consistent data collection",
         href: "/templates",
       },
+      {
+        title: "Administrator Wiki",
+        description: "External documentation, opened in a new tab",
+        href: "https://github.com/CDLUC3/dmptool/wiki/Help-for-Administrators",
+        isExternal: true,
+      },
     ],
   };
 
@@ -187,6 +193,12 @@ const sections = [
         title: "User Management", 
         description: "Manage users and permissions",
         href: "/user-management"
+      },
+      {
+        // Links outside the DMP Tool open in a new tab with an external link icon
+        title: "Administrator Wiki",
+        href: "https://github.com/CDLUC3/dmptool/wiki/Help-for-Administrators",
+        isExternal: true
       }
     ]
   }
@@ -204,8 +216,14 @@ const sections = [
               </ul>
 
               <h4>Layout Patterns</h4>
-              <SGCodeBlock>{`// PageLinkCard handles its own grid layout
-const sections = [
+              <p>
+                Cards stack in a list by default. Set <code>layout=&quot;grid&quot;</code> to show them as a grid:
+                three per row on wide screens, two on tablets and one on phones. The admin dashboard uses the grid.
+              </p>
+              <SGComponentExampleDemo>
+                <PageLinkCard sections={[sampleLinkSection]} layout="grid" />
+              </SGComponentExampleDemo>
+              <SGCodeBlock>{`const sections = [
   {
     title: "Navigation Section",
     description: "Links to important areas",
@@ -213,7 +231,11 @@ const sections = [
   }
 ];
 
-<PageLinkCard sections={sections} />`}</SGCodeBlock>
+// Default: one card per row
+<PageLinkCard sections={sections} />
+
+// Grid: up to three cards per row
+<PageLinkCard sections={sections} layout="grid" />`}</SGCodeBlock>
             </SGComponentExampleContent>
           </SGComponentExample>
         </section>

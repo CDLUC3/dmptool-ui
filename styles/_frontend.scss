@@ -1,0 +1,73 @@
+// Colours are also set for :visited and :hover because the global `a` rules for those states outrank a single class
+
+@mixin button {
+  display: inline-block;
+  padding: var(--space-2) var(--space-5);
+  border-width: 2px;
+  border-style: solid;
+  border-radius: 2rem;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-normal);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--blue-900);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@mixin button-primary {
+  &,
+  &:visited {
+    border-color: var(--blue-900);
+    background-color: var(--blue-900);
+    color: var(--white);
+  }
+
+  &:hover {
+    border-color: var(--blue-500);
+    background-color: var(--blue-500);
+    color: var(--white);
+  }
+}
+
+@mixin button-secondary {
+  &,
+  &:visited {
+    border-color: var(--blue-900);
+    background-color: var(--white);
+    color: var(--blue-900);
+  }
+
+  &:hover {
+    border-color: var(--blue-300);
+    background-color: var(--blue-300);
+    color: var(--blue-900);
+  }
+}
+
+@mixin button-arrow($image) {
+  & {
+    padding-right: 5rem;
+    background-image: url($image);
+    background-size: 30px;
+    background-repeat: no-repeat;
+    background-position: 90% center;
+  }
+
+  &:hover {
+    background-position: 95% center;
+  }
+}

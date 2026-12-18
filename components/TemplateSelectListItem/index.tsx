@@ -10,8 +10,9 @@ import { toTitleCase } from "@/utils/general";
 import { DmpIcon } from "@/components/Icons";
 import SafeHtml from "@/components/SafeHtml";
 
-interface TemplateSelectListItemProps {
+export interface TemplateSelectListItemProps {
   onSelect?: (versionedTemplateId: number, startTransition: TransitionStartFunction) => Promise<void>;
+  actionLabel?: string;
   item: {
     id?: number | null;
     link?: string | null;
@@ -32,11 +33,12 @@ interface TemplateSelectListItemProps {
   };
 }
 
-function TemplateSelectListItem({ item, onSelect }: TemplateSelectListItemProps) {
+function TemplateSelectListItem({ item, onSelect, actionLabel }: TemplateSelectListItemProps) {
   const toastState = useToast();
   //Localization keys
   const SelectListItem = useTranslations("TemplateSelectListItem");
   const Global = useTranslations("Global");
+  const linkLabel = actionLabel ?? Global("links.update");
 
   const bestPracticeTooltip = SelectListItem("messages.bestPracticeTooltip");
   const bestPracticeInfoAria = SelectListItem("messages.bestPracticeInfoAria");
@@ -68,7 +70,7 @@ function TemplateSelectListItem({ item, onSelect }: TemplateSelectListItemProps)
             <Button className={styles.bpLink}>
               {SelectListItem("messages.bestPracticeLabel")}
             </Button>
-            <Popover placement="bottom start" className={styles.bpPopover}>
+            <Popover placement="top start" className={styles.bpPopover}>
               <Dialog className={styles.bpPopoverContent} aria-label={bestPracticeInfoAria}>
                 {bestPracticeTooltip}
               </Dialog>
@@ -95,7 +97,7 @@ function TemplateSelectListItem({ item, onSelect }: TemplateSelectListItemProps)
               ) : item.link ? (
                 <Link
                   href={item.link}
-                  aria-label={`${Global("links.update")} ${item.title}`}
+                  aria-label={`${linkLabel} ${item.title}`}
                   className={styles.titleLink}
                 >
                   {item.title}
@@ -157,10 +159,10 @@ function TemplateSelectListItem({ item, onSelect }: TemplateSelectListItemProps)
               {item.link && (
                 <TransitionLink
                   href={item.link}
-                  aria-label={`${Global("links.update")} ${item.title}`}
+                  aria-label={`${linkLabel} ${item.title}`}
                   className="button-link button--primary"
                 >
-                  {Global("links.update")}
+                  {linkLabel}
                 </TransitionLink>
               )}
             </div>

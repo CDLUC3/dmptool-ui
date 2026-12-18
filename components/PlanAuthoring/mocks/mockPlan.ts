@@ -54,7 +54,7 @@ const GUIDANCE: PlanAuthoringGuidanceSource[] = [
   },
   {
     id: `affiliation-${CDL}`,
-    type: GuidanceSourceType.UserAffiliation,
+    type: GuidanceSourceType.TemplateCustomizer,
     label: "California Digital Library",
     shortName: "CDL",
     orgURI: CDL,
@@ -86,7 +86,7 @@ const GUIDANCE: PlanAuthoringGuidanceSource[] = [
 
 const CDL_CUSTOMIZATION: PlanAuthoringGuidanceSource = {
   id: `customization-${CDL}`,
-  type: GuidanceSourceType.UserAffiliation,
+  type: GuidanceSourceType.TemplateCustomizer,
   label: "California Digital Library",
   shortName: "CDL",
   orgURI: CDL,

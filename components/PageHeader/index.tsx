@@ -5,6 +5,20 @@ import BackButton from "@/components/BackButton";
 import './pageheader.scss';
 import { stripHtml } from "@/utils/general";
 
+const ESCAPED_CHARACTERS: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&#x27;': "'",
+};
+
+// stripHtml (sanitize-html) escapes characters such as "&" in its output. The title is shown as text, not HTML,
+// so turn them back into the characters, or React shows "&amp;"
+const toPlainText = (title: string): string =>
+  (stripHtml(title) ?? '').replace(/&(?:amp|lt|gt|quot|#39|#x27);/g, (entity) => ESCAPED_CHARACTERS[entity]);
+
 interface PageHeaderProps {
   /** The main title of the page */
   title: string;
@@ -30,7 +44,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
 }: PageHeaderProps) => {
 
 
-  const plainTitle = stripHtml(title);
+  const plainTitle = toPlainText(title);
 
   useEffect(() => {
     // Don't set document.title if plainTitle is empty or undefined

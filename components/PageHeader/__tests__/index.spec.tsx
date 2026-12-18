@@ -32,6 +32,13 @@ describe("PageHeader", () => {
     expect(document.title).toBe("Research outputs | DMP Tool");
   });
 
+  it("should show special characters in the title as written, not as HTML entities", () => {
+    render(<PageHeader title={`Terms of use & "Privacy" policy`} />);
+
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(`Terms of use & "Privacy" policy`);
+    expect(document.title).toBe(`Terms of use & "Privacy" policy | DMP Tool`);
+  });
+
   it("should not change the document title while the title is empty", () => {
     document.title = "Previous page | DMP Tool";
     render(<PageHeader title="  " />);

@@ -6,6 +6,7 @@ import { axe, toHaveNoViolations } from "jest-axe";
 import ProjectsListPage from "../page";
 import { useFormatter, useTranslations } from "next-intl";
 import { mockScrollIntoView, mockScrollTo } from "@/__mocks__/common";
+import { useProjectRelatedWorksCounts } from "@/app/hooks/useProjectRelatedWorksCounts";
 
 expect.extend(toHaveNoViolations);
 
@@ -15,6 +16,11 @@ jest.mock('@/i18n/routing', () => ({
   ),
   useRouter: jest.fn(() => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() })),
   usePathname: jest.fn(() => '/projects'),
+}));
+
+jest.mock("@/app/hooks/useProjectRelatedWorksCounts", () => ({
+  ...jest.requireActual("@/app/hooks/useProjectRelatedWorksCounts"),
+  useProjectRelatedWorksCounts: jest.fn(() => ({})),
 }));
 
 // Mock next-intl hooks
@@ -1155,6 +1161,7 @@ describe("ProjectsListPage", () => {
   beforeEach(() => {
     HTMLElement.prototype.scrollIntoView = mockScrollIntoView;
     mockScrollTo();
+    (useProjectRelatedWorksCounts as jest.Mock).mockReturnValue({});
 
     (useFormatter as jest.Mock).mockReturnValue({
       dateTime: jest.fn((date) => date.toLocaleDateString()),
@@ -1746,15 +1753,15 @@ describe("ProjectsListPage", () => {
                 endDate: "2027-12-31",
                 fundings: [],
                 members: [],
-              modified: "1785236348000",
-              collaborators: [
-                {
-                  name: "Test User",
-                  accessLevel: "Primary",
-                  orcid: null,
-                },
-              ],
-              plans: [],
+                modified: "1785236348000",
+                collaborators: [
+                  {
+                    name: "Test User",
+                    accessLevel: "Primary",
+                    orcid: null,
+                  },
+                ],
+                plans: [],
                 errors: null,
               },
             ],
@@ -1884,5 +1891,28 @@ describe("ProjectsListPage", () => {
       expect(screen.getByText("Global.messaging.noItemsFound")).toBeInTheDocument();
     });
     expect(screen.queryByText(/messages.info.noProjectsHeading/)).not.toBeInTheDocument();
+  });
+
+  it("shows pending and accepted related works once a project's counts arrive", async () => {
+    (useProjectRelatedWorksCounts as jest.Mock).mockReturnValue({ 1: { pending: 4, accepted: 38 } });
+    (useTranslations as jest.Mock).mockImplementation((namespace) =>
+      (key: string, values?: Record<string, unknown>) =>
+        values ? `${namespace}.${key} ${JSON.stringify(values)}` : `${namespace}.${key}`
+    );
+
+    await act(async () => {
+      render(
+        <MockedProvider mocks={mocks}>
+          <ProjectsListPage />
+        </MockedProvider>,
+      );
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: /Reef Havens/i })).toBeInTheDocument();
+    });
+    expect(useProjectRelatedWorksCounts).toHaveBeenLastCalledWith([1, 2, 3]);
+    expect(screen.getAllByText(/ProjectOverview\.relatedWorksStatus/)).toHaveLength(1);
+    expect(screen.getByText('ProjectOverview.relatedWorksStatus {"pending":4,"accepted":38}')).toBeInTheDocument();
   });
 });

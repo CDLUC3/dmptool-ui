@@ -75,6 +75,13 @@
   }
 }
 
+.templateModified {
+  margin: var(--space-1) 0 0;
+  color: var(--text-color-base);
+  font-size: var(--fs-small);
+  line-height: var(--lh-normal);
+}
+
 .titleLink {
   color: var(--link-color) !important;
   text-decoration: none;
@@ -105,6 +112,53 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+.templateItem .badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: 0;
+}
+
+.templateItem .badge {
+  display: inline-block;
+  margin-bottom: 0;
+  padding: 2px var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-sm);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  line-height: 1.3;
+}
+
+.templateItem .badgeNotCustomized {
+  border-color: var(--gray-300);
+  color: var(--gray-500);
+  background: var(--white);
+}
+
+.templateItem .badgeDraft {
+  color: var(--white);
+  background: var(--gray-400);
+}
+
+.templateItem .badgePublished {
+  color: var(--white);
+  background: var(--green-600);
+}
+
+.templateItem .badgeUnpublishedChanges {
+  border-color: var(--yellow-400);
+  color: var(--blue-900);
+  background: var(--white);
+  background: color-mix(in srgb, var(--yellow-400) 30%, var(--white));
+}
+
+.templateItem .badgeHasChanged {
+  color: var(--white);
+  background: var(--red-500);
 }
 
 .unpublishedChangesIcon {

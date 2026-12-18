@@ -92,7 +92,7 @@ describe("PlanAuthoring model helpers", () => {
               },
               {
                 id: "uci",
-                type: GuidanceSourceType.UserAffiliation,
+                type: GuidanceSourceType.UserSelected,
                 label: "UCI",
                 shortName: "UCI",
                 locked: false,

@@ -3,39 +3,78 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@apollo/client/react";
+import { Breadcrumb, Breadcrumbs, Link } from "react-aria-components";
 
 // GraphQL
 import {
-  AdminNotificationsDocument,
+  AdminFeedbackRequestNotificationsDocument,
+  MeDocument,
+  PaginationType,
+  TemplateCustomizationsNeedingReviewDocument,
 } from "@/generated/graphql";
 
 // Components
 import PageHeader from "@/components/PageHeader";
 import PageLinkCard, { PageLinkSection } from "@/components/PageLinkCard";
-import { ContentContainer, LayoutWithPanel, SidebarPanel } from "@/components/Container";
+import NeedsAttention from "@/components/Admin/NeedsAttention";
+import {
+  feedbackRequestItems,
+  latestAttentionItems,
+  templateUpdateItems,
+} from "@/components/Admin/NeedsAttention/attentionItems";
+import { ContentContainer, LayoutContainer } from "@/components/Container";
 import ErrorMessages from '@/components/ErrorMessages';
 
+// Utils and other
 import { routePath } from "@/utils/routes";
-
-import styles from "./admin.module.scss";
 import { handleApolloError } from "@/utils/index";
+
+// TODO(api): open feedback requests are picked out of the most recent notifications, read or unread, until
+// there's an organization-level open feedback requests query (#657 Gap 9)
+const NOTIFICATIONS_TO_CHECK = 100;
 
 const AdminOverviewPage: React.FC = () => {
   const errorRef = useRef<HTMLDivElement | null>(null);
   const t = useTranslations("Admin");
+  const Global = useTranslations("Global");
   const [errors, setErrors] = useState<string[]>([]);
-  const { data: notificationsData, error: notificationsError } = useQuery(AdminNotificationsDocument);
+
+  const { data: meData } = useQuery(MeDocument);
+  const feedbackQuery = useQuery(AdminFeedbackRequestNotificationsDocument, {
+    variables: { paginationOptions: { type: PaginationType.Cursor, limit: NOTIFICATIONS_TO_CHECK } },
+    fetchPolicy: "cache-and-network",
+  });
+  const customizationsQuery = useQuery(TemplateCustomizationsNeedingReviewDocument, {
+    fetchPolicy: "cache-and-network",
+  });
+
+  const affiliation = meData?.me?.affiliation;
+  const organizationName = affiliation?.displayName || affiliation?.name || "";
+
+  const openItems = [
+    ...feedbackRequestItems(feedbackQuery.data?.adminNotifications?.items ?? []),
+    ...templateUpdateItems(
+      (customizationsQuery.data?.customizableTemplates?.items ?? []).filter((item) => item != null)
+    ),
+  ];
+  const attentionItems = latestAttentionItems(openItems);
+  const attentionLoading =
+    (feedbackQuery.loading && !feedbackQuery.data) || (customizationsQuery.loading && !customizationsQuery.data);
+  const attentionError = feedbackQuery.error ?? customizationsQuery.error;
 
   const adminSections: PageLinkSection[] = [
     {
       title: t("sections.organisationTemplatesAndPlans.title"),
       items: [
         {
+          title: t("sections.organisationTemplatesAndPlans.items.projectAndPlans.title"),
+          description: t("sections.organisationTemplatesAndPlans.items.projectAndPlans.description"),
+          href: routePath("admin.projects"),
+        },
+        {
           title: t("sections.organisationTemplatesAndPlans.items.notifications.title"),
           description: t("sections.organisationTemplatesAndPlans.items.notifications.description"),
           href: routePath("admin.notifications"),
-          hasNotification: !!(notificationsData?.adminNotifications?.totalCount && notificationsData.adminNotifications.totalCount > 0),
-          notificationCount: notificationsData?.adminNotifications?.totalCount || 0,
         },
         {
           title: t("sections.organisationTemplatesAndPlans.items.organizationTemplates.title"),
@@ -51,11 +90,6 @@ const AdminOverviewPage: React.FC = () => {
           title: t("sections.organisationTemplatesAndPlans.items.guidance.title"),
           description: t("sections.organisationTemplatesAndPlans.items.guidance.description"),
           href: routePath("admin.guidance.index"),
-        },
-        {
-          title: t("sections.organisationTemplatesAndPlans.items.projectAndPlans.title"),
-          description: t("sections.organisationTemplatesAndPlans.items.projectAndPlans.description"),
-          href: routePath("admin.projects"),
         },
       ],
     },
@@ -102,34 +136,33 @@ const AdminOverviewPage: React.FC = () => {
   ];
 
   useEffect(() => {
-    if (notificationsError) {
-      const { wasRealError, message } = handleApolloError(notificationsError, 'AdminOverviewPage.notifications');
-      if (wasRealError) setErrors([message]);
+    if (attentionError) {
+      const { wasRealError } = handleApolloError(attentionError, 'AdminOverviewPage.needsAttention');
+      if (wasRealError) setErrors([t("needsAttention.loadFailed")]);
     }
-  }, [notificationsError]);
-
+  }, [attentionError]);
 
   return (
     <>
       <PageHeader
-        title="Admin"
-        description="University of California, Office of the President (UCOP)"
-        showBackButton={true}
+        title={t("title")}
+        description={organizationName || undefined}
+        showBackButton={false}
+        breadcrumbs={
+          <Breadcrumbs>
+            <Breadcrumb><Link href={routePath("app.home")}>{Global("breadcrumbs.home")}</Link></Breadcrumb>
+            <Breadcrumb>{t("title")}</Breadcrumb>
+          </Breadcrumbs>
+        }
         className="page-template-list"
       />
-      <div className={styles.main}>
-        <div className={styles.mainContent}>
-          <LayoutWithPanel>
-            <ContentContainer className={styles.layoutContentContainer}>
-              <ErrorMessages errors={errors} ref={errorRef} />
-              <PageLinkCard sections={adminSections} />
-            </ContentContainer>
-            <SidebarPanel className={styles.layoutSidebarPanel}>
-              <div>{/* TODO: Add sidebar content */}</div>
-            </SidebarPanel>
-          </LayoutWithPanel>
-        </div>
-      </div>
+      <ErrorMessages errors={errors} ref={errorRef} />
+      <LayoutContainer>
+        <ContentContainer>
+          {!attentionError && <NeedsAttention items={attentionItems} totalCount={openItems.length} isLoading={attentionLoading} />}
+          <PageLinkCard sections={adminSections} layout="grid" />
+        </ContentContainer>
+      </LayoutContainer>
     </>
   );
 };

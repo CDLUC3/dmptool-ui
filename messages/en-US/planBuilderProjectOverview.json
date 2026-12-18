@@ -10,7 +10,7 @@
     "dates": "Dates",
     "collaborators": "Collaborators",
     "funding": "Funding",
-    "noFunderSelected": "No funder selected",
+    "noFunderSelected": "No funder added",
     "grantId": "Grant ID",
     "edit": "Edit",
     "editProject": "Edit project details",
@@ -69,7 +69,8 @@
       "collaboration": {
         "title": "Collaboration",
         "description": "{total, plural, =0 {0 collaborators} one {1 collaborator} other {{total} collaborators}}",
-        "link_text": "Manage access"
+        "link_text": "Manage access",
+        "viewAccess": "View access"
       },
       "feedback": {
         "title": "Feedback",
@@ -103,6 +104,7 @@
     "collaboratorsNamed": "Collaborators: {name}{count, plural, =0 {} one { and 1 other} other { and # others}}",
     "collaboratorsNone": "Collaborators: None",
     "relatedWorksFound": "{count, plural, =0 {0 related works found} one {1 related work found} other {# related works found}}",
+    "relatedWorksStatus": "Related works: {pending, number} pending review, {accepted, number} accepted",
     "planStatus": {
       "DRAFT": "Draft",
       "COMPLETE": "Complete",
@@ -572,10 +574,10 @@
       "edit": "Editor",
       "comment": "Commenter",
       "own": "Co-Owner",
-      "primaryDescription": "The user is able to perform all actions on a Plan (typically restricted to the owner/creator), and their affiliation is the organization associated with the project",
-      "editDescription": "Has edit-rights to the plans (can write and edit the plans).",
-      "commentDescription": "Has read-rights to the project (can view and comment on the plans).",
-      "ownDescription": "Has admin-rights to the project (can invite other users, edit the plans, and publish them)."
+      "primaryDescription": "The user is able to perform all actions on a Project (will always be the original creator of the project unless transferred).",
+      "editDescription": "Has edit-rights to the Plans and read-rights to the Project details (can write and edit the plans).",
+      "commentDescription": "Has read-rights to the Project and Plans (can view and comment on the plans).",
+      "ownDescription": "Has admin-rights to the Project (can invite other users, edit project details, create and edit plans, and publish them)."
     },
     "buttons": {
       "invite": "Invite Collaborators",

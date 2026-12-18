@@ -5,7 +5,9 @@ import { CustomizedTemplatesProps } from '@/app/types';
 
 // Mock next-intl
 jest.mock('next-intl', () => ({
-  useTranslations: jest.fn(() => jest.fn((key) => key)),
+  useTranslations: jest.fn(() => jest.fn((key: string, values?: Record<string, string>) =>
+    values ? `${key} ${JSON.stringify(values)}` : key
+  )),
 }));
 
 // Mock DmpIcon
@@ -24,6 +26,7 @@ describe('CustomizedTemplateListItem', () => {
     lastCustomized: '02-08-2026',
     lastCustomizedByName: 'John Doe',
     customizationStatus: 'templateStatus.published',
+    customizationState: 'published',
     defaultExpanded: false,
     templateModified: '02-08-2026',
   };
@@ -64,10 +67,42 @@ describe('CustomizedTemplateListItem', () => {
 
     const metadata = screen.getByTestId('template-metadata');
 
-    expect(within(metadata).getByText(/templateStatus.lastCustomizedBy.*John Doe/)).toBeInTheDocument();
-    expect(within(metadata).getByText(/templateStatus.lastCustomized.*02-08-2026/)).toBeInTheDocument();
-    expect(within(metadata).getByText(/templateStatus.customizationStatus.*templateStatus.published/)).toBeInTheDocument();
-    expect(within(metadata).getByText(/templateStatus.templateLastUpdated.*02-08-2026/)).toBeInTheDocument();
+    expect(within(metadata).getByText('templateStatus.lastEdited {"date":"02-08-2026"}')).toBeInTheDocument();
+    expect(within(metadata).queryByText(/John Doe/)).not.toBeInTheDocument();
+    expect(within(metadata).getByText(/templateStatus.customizationStatus/)).toHaveClass('hidden-accessibly');
+    expect(within(metadata).getByTestId('customization-status-badge')).toHaveTextContent('templateStatus.published');
+    // The original template's date is on its own line, below the customization details
+    expect(within(metadata).queryByText(/templateStatus.templateLastUpdated/)).not.toBeInTheDocument();
+    expect(screen.getByTestId('template-modified')).toHaveTextContent(
+      'templateStatus.templateLastUpdated {"date":"02-08-2026"}'
+    );
+  });
+
+  it('should style the status badge for the customization state', () => {
+    const { rerender } = render(<CustomizedTemplateListItem
+      item={baseItem}
+      handleAddCustomization={mockHandleAddCustomization}
+    />);
+    expect(screen.getByTestId('customization-status-badge')).toHaveClass('badge', 'badgePublished');
+
+    rerender(<CustomizedTemplateListItem
+      item={{ ...baseItem, customizationStatus: 'templateStatus.draft', customizationState: 'draft' }}
+      handleAddCustomization={mockHandleAddCustomization}
+    />);
+    expect(screen.getByTestId('customization-status-badge')).toHaveClass('badgeDraft');
+    expect(screen.getByTestId('customization-status-badge')).toHaveTextContent('templateStatus.draft');
+  });
+
+  it('should label the action Continue draft for a draft customization', () => {
+    render(<CustomizedTemplateListItem
+      item={{ ...baseItem, customizationStatus: 'templateStatus.draft', customizationState: 'draft' }}
+      handleAddCustomization={mockHandleAddCustomization}
+    />);
+
+    const links = screen.getAllByRole('link', { name: 'actions.continueDraft NSF-DMS: Mathematical Sciences' });
+    expect(links).toHaveLength(2);
+    expect(links[1]).toHaveTextContent('actions.continueDraft');
+    expect(links[1]).toHaveClass('button-link', 'button--primary');
   });
 
   it('should render minimal metadata for non-customized template', () => {
@@ -78,6 +113,7 @@ describe('CustomizedTemplateListItem', () => {
       funder: 'National Science Foundation',
       lastCustomized: null,
       customizationStatus: 'templateStatus.notCustomized',
+      customizationState: 'notCustomized',
       defaultExpanded: false,
       templateModified: '02-08-2026',
     };
@@ -89,19 +125,22 @@ describe('CustomizedTemplateListItem', () => {
 
     const metadata = screen.getByTestId('template-metadata');
 
-    // Should NOT show lastCustomizedBy and lastCustomized
-    expect(within(metadata).queryByText(/templateStatus.lastCustomizedBy/)).not.toBeInTheDocument();
-    expect(within(metadata).queryByText(/templateStatus.lastCustomized/)).not.toBeInTheDocument();
+    // Should NOT show when it was last edited
+    expect(within(metadata).queryByText(/templateStatus.lastEdited/)).not.toBeInTheDocument();
 
     // Should show customization status and template modified
-    expect(within(metadata).getByText(/templateStatus.customizationStatus.*templateStatus.notCustomized/)).toBeInTheDocument();
-    expect(within(metadata).getByText(/templateStatus.templateLastUpdated.*02-08-2026/)).toBeInTheDocument();
+    expect(within(metadata).getByTestId('customization-status-badge')).toHaveTextContent('templateStatus.notCustomized');
+    expect(within(metadata).getByTestId('customization-status-badge')).toHaveClass('badgeNotCustomized');
+    expect(screen.getByTestId('template-modified')).toHaveTextContent(
+      'templateStatus.templateLastUpdated {"date":"02-08-2026"}'
+    );
   });
 
   it('should show warning icon when status is hasChanged', () => {
     const hasChangedItem = {
       ...baseItem,
       customizationStatus: 'templateStatus.hasChanged',
+      customizationState: 'hasChanged' as const,
     };
     render(<CustomizedTemplateListItem
       item={hasChangedItem}
@@ -111,17 +150,38 @@ describe('CustomizedTemplateListItem', () => {
     expect(screen.getByTestId('icon-warning')).toBeInTheDocument();
   });
 
-  it('should show edit icon when status is unPublished', () => {
+  it('should show Published and Unpublished changes badges, with no icon, when there are unpublished changes', () => {
     const unpublishedItem = {
       ...baseItem,
       customizationStatus: 'templateStatus.unPublished',
+      customizationState: 'unpublishedChanges' as const,
     };
     render(<CustomizedTemplateListItem
       item={unpublishedItem}
       handleAddCustomization={mockHandleAddCustomization}
     />);
 
-    expect(screen.getByTestId('icon-edit-square')).toBeInTheDocument();
+    const [published, unpublished] = screen.getAllByTestId('customization-status-badge');
+    expect(published).toHaveTextContent('templateStatus.published');
+    expect(published).toHaveClass('badgePublished');
+    expect(unpublished).toHaveTextContent('templateStatus.unPublished');
+    expect(unpublished).toHaveClass('badgeUnpublishedChanges');
+    expect(screen.getByTestId('template-metadata')).toHaveTextContent(
+      'templateStatus.customizationStatus: templateStatus.published, templateStatus.unPublished'
+    );
+    expect(screen.queryByTestId('icon-edit-square')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('icon-warning')).not.toBeInTheDocument();
+  });
+
+  it('should show when a customization with unpublished changes was last edited', () => {
+    render(<CustomizedTemplateListItem
+      item={{ ...baseItem, customizationStatus: 'templateStatus.unPublished', customizationState: 'unpublishedChanges' }}
+      handleAddCustomization={mockHandleAddCustomization}
+    />);
+
+    const metadata = screen.getByTestId('template-metadata');
+    expect(within(metadata).getByText('templateStatus.lastEdited {"date":"02-08-2026"}')).toBeInTheDocument();
+    expect(metadata.querySelector('.badges')).toHaveClass('separator');
   });
 
   it('should not show icon when status is published', () => {
@@ -157,12 +217,10 @@ describe('CustomizedTemplateListItem', () => {
 
     const metadata = screen.getByTestId('template-metadata');
 
-    // Find the lastCustomized span using regex
-    const lastCustomizedText = within(metadata).getByText(/templateStatus\.lastCustomized/);
-    const lastCustomizedSpan = lastCustomizedText.closest('span');
+    const lastEditedSpan = within(metadata).getByText(/templateStatus\.lastEdited/).closest('span');
 
     // It should NOT have the separator class since there's no preceding content
-    expect(lastCustomizedSpan).not.toHaveClass('separator');
+    expect(lastEditedSpan).not.toHaveClass('separator');
   });
 
 
@@ -183,7 +241,7 @@ describe('CustomizedTemplateListItem', () => {
   });
 
 
-  it('should start a customization from the title and the update button when the template is not customized yet', async () => {
+  it('should start a customization from the title and the Customize button when the template is not customized yet', async () => {
     const notCustomizedItem: CustomizedTemplatesProps = {
       ...baseItem,
       id: undefined,
@@ -191,18 +249,21 @@ describe('CustomizedTemplateListItem', () => {
       lastCustomized: null,
       lastCustomizedByName: undefined,
       customizationStatus: 'templateStatus.notCustomized',
+      customizationState: 'notCustomized',
     };
     render(<CustomizedTemplateListItem
       item={notCustomizedItem}
       handleAddCustomization={mockHandleAddCustomization}
     />);
 
-    const links = screen.getAllByRole('link', { name: 'links.update NSF-DMS: Mathematical Sciences' });
-    // Both the title and the update button, and neither goes to a customization page that doesn't exist yet
+    const links = screen.getAllByRole('link', { name: 'buttons.customize NSF-DMS: Mathematical Sciences' });
+    // Both the title and the Customize button, and neither goes to a customization page that doesn't exist yet
     expect(links).toHaveLength(2);
     for (const link of links) {
       expect(link).not.toHaveAttribute('href');
     }
+    // A secondary button, so it stands apart from the customizations' actions
+    expect(links[1]).toHaveClass('button-link', 'secondary');
 
     fireEvent.click(links[0]);
     await waitFor(() => {
@@ -259,7 +320,7 @@ describe('CustomizedTemplateListItem', () => {
       handleAddCustomization={mockHandleAddCustomization}
     />);
 
-    const metadata = screen.getByTestId('template-metadata');
-    expect(within(metadata).queryByText(/templateStatus.templateLastUpdated/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('template-modified')).not.toBeInTheDocument();
+    expect(screen.queryByText(/templateStatus.templateLastUpdated/)).not.toBeInTheDocument();
   });
 });

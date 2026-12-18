@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Breadcrumb, Breadcrumbs, Button, Form } from "react-aria-components";
 import PageHeader from "@/components/PageHeader";
 import { FormInput } from "@/components/Form";
-import { ContentContainer, LayoutWithPanel, SidebarPanel } from "@/components/Container";
+import { ContentContainer, LayoutWithPanel } from "@/components/Container";
 import ErrorMessages from "@/components/ErrorMessages";
 import PasswordRequirementsList from "@/components/PasswordRequirementsList";
 
@@ -16,6 +16,8 @@ import { getPasswordRequirements } from "@/utils/validation";
 import logECS from "@/utils/clientLogger";
 import { useToast } from "@/context/ToastContext";
 import { useCsrf } from "@/context/CsrfContext";
+import AccountSidebarNav, { AccountSidebarNavPagesEnum } from "@/components/AccountSidebarNav";
+import { authRequest } from "@/utils/authRequest";
 
 type PasswordFields = {
   currentPassword: string;
@@ -135,11 +137,16 @@ const UpdatePasswordPage: React.FC = () => {
     };
 
     try {
-      let response = await changePasswordRequest(await getCsrfToken());
-      // CSRF tokens are single-use, so retry once with a fresh token if this one was rejected
-      if (response.status === 403) {
-        response = await changePasswordRequest(await getCsrfToken());
-      }
+      const response = await authRequest(async () => {
+        let result = await changePasswordRequest(await getCsrfToken());
+        if (result.status === 403) {
+          result = await changePasswordRequest(await getCsrfToken());
+        }
+        return result;
+      }, {
+        shouldRefresh: async (result) =>
+          (await getResponseMessage(result.clone())) !== "Invalid current password",
+      });
 
       if (!response.ok) {
         const message = await getResponseMessage(response);
@@ -260,19 +267,8 @@ const UpdatePasswordPage: React.FC = () => {
           </Form>
         </ContentContainer>
 
-        <SidebarPanel>
-          <div>
-            <h2 className={styles.relatedItemsHeading}>{t("headingRelatedActions")}</h2>
-            <ul className={styles.relatedItems}>
-              <li>
-                <Link href={routePath("account.connections")}>{t("linkUpdateConnections")}</Link>
-              </li>
-              <li>
-                <Link href={routePath("account.notifications")}>{t("linkManageNotifications")}</Link>
-              </li>
-            </ul>
-          </div>
-        </SidebarPanel>
+        <AccountSidebarNav currentPage={AccountSidebarNavPagesEnum.UPDATE_PASSWORD} />
+
       </LayoutWithPanel>
     </>
   );

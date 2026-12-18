@@ -7,6 +7,8 @@ import { routing } from './i18n/routing';
 import { verifyJwtToken } from './lib/server/auth';
 import logECS from '@/utils/clientLogger';
 import { ACCESS_TOKEN_NAME, REFRESH_TOKEN_NAME, refreshAuthTokens } from "@/utils/authHelper";
+import { routePath } from "@/utils/routes";
+import { UserRole } from "@/generated/graphql";
 import { locales, defaultLocale } from './config/i18nConfig';
 
 interface JWTAccessToken extends JwtPayload {
@@ -22,6 +24,7 @@ interface JWTAccessToken extends JwtPayload {
 
 // TODO: These routes will need to be updated.
 const excludedPaths = [
+  "/",
   "/email",
   "/favicon.ico",
   "/_next",
@@ -32,17 +35,51 @@ const excludedPaths = [
   "/contact",
   "/dmps",
   "/funder-requirements",
+  "/public-plans",
   "/healthcheck",
+  "/about",
+  "/membership",
+  "/faq",
+  "/editorial-board",
+  "/logos",
+  "/help",
+  "/terms",
+  "/privacy",
+  "/public-orgs",
+  "/quick-start-guide",
+  "/general-guidance",
 ];
 
-// Check if the first path segment (after any locale prefix) is an excluded path. Matching whole
-// segments prevents e.g. "/email" from also excluding "/admin/email-preferences"
-function isExcludedPath(pathname: string): boolean {
+function pathSegmentsWithoutLocale(pathname: string): string[] {
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length > 0 && locales.includes(segments[0])) {
     segments.shift();
   }
+  return segments;
+}
+
+// Check if the first path segment (after any locale prefix) is an excluded path. Matching whole
+// segments prevents e.g. "/email" from also excluding "/admin/email-preferences"
+function isExcludedPath(pathname: string): boolean {
+  const segments = pathSegmentsWithoutLocale(pathname);
   return excludedPaths.includes(`/${segments[0] ?? ""}`);
+}
+
+// /dashboard has no page. Login and SSO send users there so we can pick the page for their role, which is only
+// in the http-only access token
+function isDashboardPath(pathname: string): boolean {
+  return `/${pathSegmentsWithoutLocale(pathname).join("/")}` === routePath("app.dashboard");
+}
+
+function dashboardPathForRole(role: string | undefined): string {
+  switch (role) {
+    case UserRole.Superadmin:
+      return routePath("admin.index");
+    case UserRole.Admin:
+      return routePath("admin.projects");
+    default:
+      return routePath("projects.index");
+  }
 }
 
 // Check if the request is for a server action
@@ -185,6 +222,10 @@ export async function proxy(request: NextRequest) {
         return redirectResponse;
       }
     }
+  }
+
+  if (isDashboardPath(pathname)) {
+    return NextResponse.redirect(new URL(`/${locale}${dashboardPathForRole(jwtResult.user?.role)}`, request.url));
   }
 
   if (!urlLocale) {

@@ -1,0 +1,47 @@
+{
+  "TermsPage": {
+    "title": "Termos de uso e Política de privacidade",
+    "intro": "A <cdl>California Digital Library (CDL)</cdl> é mantida pela University of California (UC). Nosso público principal é a comunidade de pesquisa da UC; além disso, prestamos serviços ao setor de ensino superior dos Estados Unidos e de outros países.",
+    "sections": {
+      "dmpTool": {
+        "heading": "DMP Tool",
+        "p1": "O DMP Tool ('a ferramenta', 'o sistema') é uma ferramenta desenvolvida pela CDL e pelo <dcc>Digital Curation Centre (DCC)</dcc> como um recurso compartilhado para a comunidade de pesquisa. Ele é hospedado na CDL pelo University of California Curation Center (UC3)."
+      },
+      "personalDetails": {
+        "heading": "Seus dados pessoais",
+        "p1": "Para ajudar a identificar e administrar sua conta no DMP Tool, precisamos armazenar seu endereço de e-mail. Também poderemos usá-lo para entrar em contato com você e obter feedback sobre o uso da ferramenta, ou para informar sobre as novidades e versões mais recentes. As informações podem ser transferidas entre a CDL e as organizações parceiras do DCC, mas somente para fins legítimos da CDL. Não venderemos, alugaremos nem trocaremos nenhuma informação pessoal que você nos fornecer."
+      },
+      "privacyStatement": {
+        "heading": "Declaração de privacidade",
+        "p1": "As informações que você insere neste sistema podem ser vistas por você, pelas pessoas com quem você escolheu compartilhar o acesso e — exclusivamente para fins de manutenção do serviço — pelos administradores de sistema da CDL. Compilamos informações anonimizadas, automatizadas e agregadas a partir dos planos, mas não acessaremos diretamente, usaremos nem compartilharemos seu conteúdo com ninguém além da CDL e da sua instituição de origem sem a sua permissão. Usuários autorizados da sua instituição de origem podem acessar seus planos para fins específicos — por exemplo, para acompanhar o cumprimento de requisitos de financiadores ou institucionais, calcular necessidades de armazenamento ou avaliar a demanda por serviços de gerenciamento de dados entre as disciplinas. Para uma descrição detalhada de quais informações (além dos planos) coletamos dos visitantes deste site e de como elas são usadas e gerenciadas, consulte a Declaração de Privacidade e as Práticas de Apoio Básicas da CDL, disponíveis em <cdlPrivacy>https://cdlib.org/about/policies-and-guidelines/privacy-statement/</cdlPrivacy>",
+        "p2": "Para saber como tratamos seus dados pessoais, consulte a <privacy>declaração de privacidade do DMP Tool</privacy>."
+      },
+      "foi": {
+        "heading": "Liberdade de informação",
+        "p1": "A CDL mantém seus planos em seu nome, mas eles são de sua propriedade e responsabilidade. Quaisquer solicitações com base na FOIA serão encaminhadas à sua instituição de origem."
+      },
+      "sharing": {
+        "heading": "Compartilhamento e reutilização",
+        "p1": "<strong>Os usuários que escolhem a visibilidade Pública para seus planos</strong> concedem à California Digital Library, em nome de The Regents of the University of California, o direito não exclusivo, irrevogável e isento de royalties de publicar, reproduzir, exibir publicamente, adaptar e distribuir seus planos perpetuamente, em todo o mundo, por qualquer método ou meio conhecido atualmente ou desenvolvido no futuro.",
+        "p2": "<strong>Os usuários que optam por usar o DMP Tool para criar um DOI (Digital Object Identifier, também chamado de DMP ID) para seus planos</strong> concedem à California Digital Library, em nome de The Regents of the University of California, o direito não exclusivo, irrevogável e isento de royalties de publicar, reproduzir, exibir publicamente, adaptar e distribuir partes de seus planos perpetuamente, em todo o mundo, por qualquer método ou meio conhecido atualmente ou desenvolvido no futuro. As partes publicadas serão aquelas necessárias para fornecer informações suficientes sobre o plano associado ao DOI, incluindo a descrição do projeto e as descrições dos resultados planejados, mas não incluem o texto completo do plano, a menos que o usuário tenha escolhido a visibilidade pública para o plano.",
+        "p3": "<strong>Todos os usuários</strong> concedem à California Digital Library, em nome de The Regents of the University of California, permissão para: 1) <strong>preservar</strong> o material fornecido ao DMP Tool e realizar qualquer cópia ou distribuição apropriada para manter esse material, incluindo, entre outras, a migração de formatos e as adaptações necessárias para a correção de acessibilidade; 2) <strong>distribuir</strong> seus planos aos administradores ou a outras pessoas da sua organização, conforme a visibilidade do plano definida pelo usuário; e 3) <strong>usar seu material em pesquisas</strong> sobre melhorias no DMP Tool ou em práticas de gerenciamento de dados, incluindo o uso no treinamento de inteligência artificial dentro do ambiente local da California Digital Library."
+      },
+      "passwords": {
+        "heading": "Senhas",
+        "p1": "Sua senha é armazenada de forma criptografada e não pode ser recuperada. Se você a esquecer, será necessário redefini-la."
+      },
+      "analytics": {
+        "heading": "Uso de ferramentas de análise",
+        "p1": "Este site usa o Matomo Analytics para coletar e analisar estatísticas de uso. O Matomo nos permite entender melhor como nossos usuários interagem com o nosso serviço. Para saber como o Matomo coleta e processa dados, bem como controlar as informações enviadas ao Matomo, consulte o site do Matomo, <matomo>Personal data Matomo analytics collects and why.</matomo>"
+      },
+      "thirdParty": {
+        "heading": "APIs de terceiros",
+        "p1": "Alguns recursos deste site utilizam serviços e APIs de terceiros, como o InCommon/Shibboleth, ou a hospedagem por terceiros de bibliotecas JavaScript comuns ou fontes para a web. As informações usadas por um serviço externo são regidas pela política de privacidade desse serviço. A CDL não controla como as informações podem ser usadas por esses serviços."
+      },
+      "revisions": {
+        "heading": "Revisões",
+        "p1": "Esta declaração foi revisada pela última vez em 19 de dezembro de 2023 e pode ser revisada a qualquer momento. O uso da ferramenta indica que você compreende e concorda com estes termos e condições."
+      }
+    }
+  }
+}

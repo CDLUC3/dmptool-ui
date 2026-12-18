@@ -1,58 +1,42 @@
-import { useFormatter } from 'next-intl';
+import { useCallback } from 'react';
+import { useFormatter, useNow, type RelativeTimeFormatOptions } from 'next-intl';
+import { DateFormat, dateFormats } from '@/i18n/formats';
+import { parseApiDate } from '@/utils/dateUtils';
 
+type ApiDate = string | number | null | undefined;
+
+// Format a date from the API for the current locale, in one of the styles in `@/i18n/formats`.
+// Short dates use dashes: 12-01-2026 in en-US, 01-12-2026 in pt-BR.
+// Returns an empty string for a missing or invalid date.
 export const useFormatDate = () => {
-  const formatter = useFormatter();
+  const format = useFormatter();
 
-  return (date: string | null | undefined) => {
-    let formattedDate = '';
-    if (date) {
-      let dateObj: Date | null = null;
-      // Try to parse as number (timestamp)
-      if (!isNaN(Number(date)) && date.trim() !== '') {
-        dateObj = new Date(Number(date));
-      } else {
-        // Try to parse as ISO or other string
-        dateObj = new Date(date);
-      }
-      if (dateObj instanceof Date && !isNaN(dateObj.getTime())) {
-        formattedDate = formatter.dateTime(dateObj, {
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-        });
-        return formattedDate.replace(/\//g, '-');
-      } else {
-        console.warn('Invalid date value passed to useFormatDate:', date);
-        return '';
-      }
-    }
-    return '';
-  };
+  return useCallback(
+    (date: ApiDate, style: DateFormat = 'short'): string => {
+      const parsedDate = parseApiDate(date);
+      if (!parsedDate) return '';
+
+      const formatted = format.dateTime(parsedDate, dateFormats[style]);
+      return style === 'short' ? formatted.replace(/[/.]/g, '-') : formatted;
+    },
+    [format]
+  );
 };
 
-export const useFormatDateWithMonth = () => {
-  const formatter = useFormatter();
+// Format how long ago a date from the API was for the current locale: "2 days ago" in en-US, "há 2 dias" in pt-BR.
+// Picks the unit (minutes, days, weeks, ...) unless `options.unit` is given.
+// Returns an empty string for a missing or invalid date.
+export const useFormatRelativeDate = () => {
+  const format = useFormatter();
+  const now = useNow();
 
-  return (date: string | null | undefined, includeTime = false): string => {
-    if (!date) return '';
+  return useCallback(
+    (date: ApiDate, options?: RelativeTimeFormatOptions): string => {
+      const parsedDate = parseApiDate(date);
+      if (!parsedDate) return '';
 
-    let dateObj: Date | null = null;
-    if (!isNaN(Number(date)) && date.trim() !== '') {
-      dateObj = new Date(Number(date));
-    } else {
-      dateObj = new Date(date);
-    }
-
-    if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) {
-      console.warn('Invalid date value passed to useFormatDateWithMonth:', date);
-      return '';
-    }
-
-    return formatter.dateTime(dateObj, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      ...(includeTime && { hour: '2-digit', minute: '2-digit' }),
-    });
-  };
+      return format.relativeTime(parsedDate, { ...options, now: options?.now ?? now });
+    },
+    [format, now]
+  );
 };

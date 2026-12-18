@@ -13,7 +13,7 @@ h6, .h6 {
 // Base heading styles with mobile-first approach
 h1,
 .h1 {
-  font-size: calc(var(--fs-2xl) * var(--scale-mobile));
+  font-size: var(--fs-2xl);
   color: var(--heading-color);
 
   @include device(md) {
@@ -23,7 +23,7 @@ h1,
 
 h2,
 .h2 {
-  font-size: calc(var(--fs-xl) * var(--scale-mobile));
+  font-size: var(--fs-xl);
   color: var(--heading-color);
 
   @include device(md) {
@@ -32,7 +32,7 @@ h2,
 }
 
 h3,.h3 {
-  font-size: calc(var(--fs-lg) * var(--scale-mobile));
+  font-size: var(--fs-lg);
   color: var(--heading-color);
   padding: var(--space-0) var(--space-0) var(--space-1);
 
@@ -44,7 +44,7 @@ h3,.h3 {
 
 // Sometimes we need to apply heading 3 styles to an <h2> element
 .heading-3 {
-  font-size: calc(var(--fs-lg) * var(--scale-mobile));
+  font-size: var(--fs-lg);
   color: var(--heading-color);
   padding: 5px 10px 5px 3px;
 
@@ -54,7 +54,7 @@ h3,.h3 {
 }
 
 h4,.h4 {
-  font-size: calc(var(--fs-base) * var(--scale-mobile));
+  font-size: var(--fs-base);
   color: var(--heading-color);
 
   @include device(md) {
@@ -63,7 +63,7 @@ h4,.h4 {
 }
 
 h5,.h5 {
-  font-size: calc(var(--fs-small) * var(--scale-mobile));
+  font-size: var(--fs-small);
   color: var(--heading-color);
 
   @include device(md) {
@@ -73,12 +73,8 @@ h5,.h5 {
 
 p, dd, li {
   font-family: var(--font-family-body), sans-serif;
-  font-size: calc(var(--fs-base) * var(--scale-mobile));
+  font-size: var(--fs-base);
   line-height: var(--lh-normal);
-
-  @include device(md) {
-    font-size: var(--fs-base);
-  }
 }
 
 a,
@@ -118,5 +114,5 @@ code {
 }
 
 .font-large {
-  font-size: var(--fs-large);
+  font-size: var(--fs-lg);
 }
