@@ -71,6 +71,12 @@ type ResearchOutputAnswerComponentProps = {
   isNewEntry?: boolean; // Determines if this is a new entry or editing existing
   hasOtherRows?: boolean; // Indicates if there are other rows in the list so we know whether to show back to list button
   isDisabled?: boolean; // Whether the form fields should be disabled (e.g., for preview mode or if question is disabled)
+  helpOrg?: HelpOrg; // The org that wrote the field help text, shown before each help message
+};
+
+type HelpOrg = {
+  name: string;
+  shortName?: string;
 };
 
 // Use the answer type directly from @dmptool/types
@@ -86,6 +92,7 @@ const SingleResearchOutputComponent = ({
   isNewEntry = false,
   hasOtherRows = false,
   isDisabled = false,
+  helpOrg,
 }: ResearchOutputAnswerComponentProps) => {
 
   const textAreaFirstUpdate = useRef<{ [key: number]: boolean }>({});
@@ -116,6 +123,33 @@ const SingleResearchOutputComponent = ({
   });
 
   const { data: defaultResearchOutputTypesData } = useQuery(DefaultResearchOutputTypesDocument);
+
+  // The org's own help text is in content.attributes.help. column.help is the
+  // stock default from @dmptool/types, saved on every column, so the org
+  // didn't write it and it gets no prefix.
+  const fieldHelp = (col: typeof columns[0]): React.ReactNode => {
+    const orgHelp = col.content.attributes?.help;
+    if (!orgHelp || orgHelp === col.help) {
+      return col.help;
+    }
+    return withHelpOrg(orgHelp);
+  };
+
+  const withHelpOrg = (help: string): React.ReactNode => {
+    if (!helpOrg) {
+      return help;
+    }
+    return Global.rich("helpText.fromOrg", {
+      org: (chunks) => (
+        <>
+          <span aria-hidden="true">{chunks}</span>
+          <span className="hidden-accessibly">{helpOrg.name}</span>
+        </>
+      ),
+      shortName: helpOrg.shortName || helpOrg.name,
+      help,
+    });
+  };
 
   // Helper function to get translated label from column
   const getTranslatedLabel = (col: typeof columns[0]): string => {
@@ -425,6 +459,7 @@ const SingleResearchOutputComponent = ({
         const name = col.heading.replace(/\s+/g, '_').toLowerCase();
         const fieldError = errors[`col-${colIndex}`];
         const translatedLabel = getTranslatedLabel(col);
+        const helpMessage = fieldHelp(col);
 
         switch (col.commonStandardId) {
           case ResearchOutputTableColumnsEnum.enum.title:
@@ -444,7 +479,7 @@ const SingleResearchOutputComponent = ({
                   defaultValue={col?.content?.attributes?.defaultValue || ""}
                   isInvalid={!!fieldError}
                   errorMessage={fieldError ?? ""}
-                  helpMessage={col?.content?.attributes?.help || col?.help}
+                  helpMessage={helpMessage}
                   maxLength={col.content.attributes?.maxLength}
                   minLength={col.content.attributes?.minLength}
                   onChange={(e) => {
@@ -470,7 +505,7 @@ const SingleResearchOutputComponent = ({
                   errorMessage={fieldError ?? ""}
                   richText={true}
                   label={translatedLabel}
-                  helpMessage={col?.content?.attributes?.help || col?.help}
+                  helpMessage={helpMessage}
                   value={value as string}
                   onChange={(newContent) => {
                     if (!textAreaFirstUpdate.current[colIndex]) {
@@ -527,7 +562,7 @@ const SingleResearchOutputComponent = ({
                     options={tooltipSelectItems}
                     defaultSelectedKey={String(value)}
                     errorMessage={fieldError}
-                    helpMessage={col.content.attributes?.help || col?.help}
+                    helpMessage={helpMessage}
                     onSelectionChange={(val: Key | null) => {
                       if (val !== null) handleCellChange(col.commonStandardId, colIndex, val);
                     }}
@@ -542,7 +577,7 @@ const SingleResearchOutputComponent = ({
                     selectedKey={String(value)}
                     isInvalid={!!fieldError}
                     errorMessage={fieldError}
-                    helpMessage={col.content.attributes?.help || col?.help}
+                    helpMessage={helpMessage}
                     onChange={(val) => handleCellChange(col.commonStandardId, colIndex, val)}
                   />
                 )}
@@ -578,7 +613,7 @@ const SingleResearchOutputComponent = ({
                   selectedKey={String(value)}
                   isInvalid={!!fieldError}
                   errorMessage={fieldError}
-                  helpMessage={col.content.attributes?.help || col?.help}
+                  helpMessage={helpMessage}
                   onChange={(val) => handleCellChange(col.commonStandardId, colIndex, val)}
                   isDisabled={isDisabled}
                 />
@@ -665,7 +700,6 @@ const SingleResearchOutputComponent = ({
           case ResearchOutputTableColumnsEnum.enum.host:
             const colRepoPreferences =
               "preferences" in col && Array.isArray(col.preferences) ? col.preferences : undefined;
-            const repoHelpText = col?.content?.attributes?.help || col?.help;
 
             // Check if we have an explicit answer (even if empty) vs no answer at all
             const hasExplicitRepoAnswer = Array.isArray(value);
@@ -729,7 +763,7 @@ const SingleResearchOutputComponent = ({
                 }}
               >
                 <h3 className={`${styles.customHeading} h2`}>{translatedLabel}</h3>
-                {repoHelpText && <p className={styles.helpText}>{repoHelpText}</p>}
+                {helpMessage && <p className={styles.helpText}>{helpMessage}</p>}
 
                 <RepoSelectorForAnswer
                   value={existingRepos}
@@ -753,7 +787,6 @@ const SingleResearchOutputComponent = ({
           case ResearchOutputTableColumnsEnum.enum.metadata:
             const colStdPreferences =
               "preferences" in col && Array.isArray(col.preferences) ? col.preferences : undefined;
-            const stdHelpText = col?.content?.attributes?.help || col?.help;
 
             // Check if we have an explicit answer (even if empty) vs no answer at all
             const hasExplicitStdAnswer = Array.isArray(value);
@@ -806,7 +839,7 @@ const SingleResearchOutputComponent = ({
                 }}
               >
                 <h3 className={`${styles.customHeading} h2`}>{translatedLabel}</h3>
-                {stdHelpText && <p className={styles.helpText}>{stdHelpText}</p>}
+                {helpMessage && <p className={styles.helpText}>{helpMessage}</p>}
                 <MetaDataStandardsForAnswer
                   value={existingMetaDataStandards}
                   preferredMetaDataURIs={preferredMetaDataURIs}
@@ -863,7 +896,7 @@ const SingleResearchOutputComponent = ({
                   name={name}
                   selectedKey={selectedLicense}
                   items={licensesItems.length > 0 ? licensesItems : []}
-                  helpMessage={col.content.attributes?.help || col?.help}
+                  helpMessage={helpMessage}
                   onChange={(val) => {
                     const selected = licensesItems?.find((item) => item.id === val);
                     const licenseObj = selected ? { licenseId: selected.id, licenseName: selected.name } : null;
@@ -885,7 +918,7 @@ const SingleResearchOutputComponent = ({
                 <DateComponent
                   name="startDate"
                   value={getCalendarDateValue(typeof value === "string" ? value : "")}
-                  helpMessage={col.content.attributes?.help || col?.help}
+                  helpMessage={helpMessage}
                   onChange={(newDate) => {
                     const dateString = newDate ? newDate.toString() : "";
                     handleCellChange(col.commonStandardId, colIndex, dateString);
@@ -910,7 +943,7 @@ const SingleResearchOutputComponent = ({
                 <FormInput
                   label={Global("labels.anticipatedFileSize")}
                   name="research_output_file_size"
-                  helpMessage={col.content.attributes?.help || col?.help}
+                  helpMessage={helpMessage}
                   type="number"
                   isRequired={false}
                   value={byteSizeValue.value}
@@ -970,7 +1003,7 @@ const SingleResearchOutputComponent = ({
                   defaultValue={col?.content?.attributes?.defaultValue || ""}
                   isInvalid={!!fieldError}
                   errorMessage={fieldError ?? ""}
-                  helpMessage={col?.content?.attributes?.help || col?.help}
+                  helpMessage={helpMessage}
                   maxLength={col.content.attributes?.maxLength}
                   minLength={col.content.attributes?.minLength}
                   onChange={(e) => {

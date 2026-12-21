@@ -26,7 +26,7 @@ interface DateComponentProps {
   label: string;
   minValue?: DateValue | string;
   maxValue?: DateValue | string;
-  helpMessage?: string;
+  helpMessage?: string | React.ReactNode;
   isDisabled?: boolean;
   'aria-labelledby'?: string;
 }

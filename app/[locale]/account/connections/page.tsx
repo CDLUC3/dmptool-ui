@@ -15,7 +15,7 @@ import { DisconnectFromOrcidDocument, DisconnectFromSsoDocument, MeDocument } fr
 import { useSearchParams } from "next/navigation";
 import Loading from "@/components/Loading";
 import ErrorMessages from "@/components/ErrorMessages";
-import { useFormatDateWithMonth } from "@/hooks/useFormatDate";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import AccountSidebarNav, { AccountSidebarNavPagesEnum } from "@/components/AccountSidebarNav";
 import { authRequest } from "@/utils/authRequest";
 import { useCsrf } from "@/context/CsrfContext";
@@ -34,7 +34,7 @@ interface Grant {
 const ConnectionsPage: React.FC = () => {
   const t = useTranslations("UserConnections");
   const globalT = useTranslations("Global");
-  const formatDate = useFormatDateWithMonth();
+  const formatDate = useFormatDate();
   const toast = useToast();
   const { getCsrfToken } = useCsrf();
   const searchParams = useSearchParams();
@@ -373,7 +373,7 @@ const ConnectionsPage: React.FC = () => {
               )}
 
               {grants.map((grant) => {
-                const connectedOn = formatDate(grant.created, false);
+                const connectedOn = formatDate(grant.created, "medium");
                 return (
                   <ConnectionSection
                     key={grant.id}

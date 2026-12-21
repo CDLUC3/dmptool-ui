@@ -1,4 +1,5 @@
 import { CURRENT_SCHEMA_VERSION } from "@dmptool/types";
+import { createFormatter } from "next-intl";
 import {
   GuidanceSourceType,
   type MeQuery,
@@ -9,7 +10,8 @@ import {
   NUMBER_RANGE_QUESTION_TYPE,
 } from "@/lib/constants";
 import { isValidQuestionType } from "@/components/hooks/getParsedQuestionJSON";
-import { formatRelativeFromTimestamp } from "@/utils/dateUtils";
+import { timeZone } from "@/i18n/formats";
+import { parseApiDate } from "@/utils/dateUtils";
 import {
   deriveCommentActions,
   deriveCommentCapabilities,
@@ -28,6 +30,7 @@ import {
   type PlanQuestionDefinition,
   type PlanQuestionIdentity,
   type PlanQuestionJsonError,
+  type PlanQuestionOwnerOrg,
   type PlanSectionDefinition,
   type PlanSectionIdentity,
 } from "./model";
@@ -105,6 +108,7 @@ export function toPlanAuthoringViewer({
       myAccessLevel: plan?.myAccessLevel,
       feedbackRounds: compact(plan?.feedback),
     });
+  const format = createFormatter({ locale, timeZone });
 
   return {
     currentUserId: me?.id ?? 0,
@@ -116,8 +120,10 @@ export function toPlanAuthoringViewer({
     canComment: plan != null,
     canModerateComments,
     newCommentTarget,
-    formatCommentCreated: (created) =>
-      formatRelativeFromTimestamp(created, locale),
+    formatCommentCreated: (created) => {
+      const createdDate = parseApiDate(created);
+      return createdDate ? format.relativeTime(createdDate, Date.now()) : "";
+    },
   };
 }
 
@@ -200,9 +206,9 @@ export function toStoredAnswerJson(
   const answer =
     rangeKeys && isRecord(record.answer)
       ? {
-          start: record.answer[rangeKeys[0]] ?? null,
-          end: record.answer[rangeKeys[1]] ?? null,
-        }
+        start: record.answer[rangeKeys[0]] ?? null,
+        end: record.answer[rangeKeys[1]] ?? null,
+      }
       : (record.answer ?? null);
   return JSON.stringify({
     ...record,
@@ -332,29 +338,32 @@ function guidanceHtml(items: PlanAuthoringGuidanceSource["items"]): string[] {
     .filter(Boolean);
 }
 
-// A custom question's requirements belong to the org that added it. The API
-// files its guidance and sample under that org, as the question's first
-// source; with neither, there is no source to name it from. Custom questions
-// in the template's sections also get tag guidance, so best practice and
-// orgs the user selected are skipped, since they never added the question.
-function toRequirementOrgLabel(
+// A custom question belongs to the org that added it. The API files its
+// guidance and sample under that org, as the question's first source; with
+// neither, there is no source to name it from. Custom questions in the
+// template's sections also get tag guidance, so best practice and orgs the
+// user selected are skipped, since they never added the question.
+function toOwnerOrg(
   question: PlanAuthoringQuestion,
   sources: PlanAuthoringGuidanceSource[],
   plan: PlanAuthoringPlan
-): string | undefined {
-  if (!question.requirementText) {
+): PlanQuestionOwnerOrg | undefined {
+  if (question.questionType === "CUSTOM") {
+    const source = sources.find(
+      (source) =>
+        source.type !== GuidanceSourceType.BestPractice &&
+        source.type !== GuidanceSourceType.UserSelected
+    );
+    return source ? { name: source.label, shortName: source.shortName } : undefined;
+  }
+  const owner = plan.versionedTemplate?.owner;
+  if (!owner?.name) {
     return undefined;
   }
-  if (question.questionType === "CUSTOM") {
-    return (
-      sources.find(
-        (source) =>
-          source.type !== GuidanceSourceType.BestPractice &&
-          source.type !== GuidanceSourceType.UserSelected
-      )?.label ?? undefined
-    );
-  }
-  return plan.versionedTemplate?.owner?.name ?? undefined;
+  return {
+    name: owner.name,
+    shortName: owner.displayAbbreviation || owner.acronyms?.find(Boolean),
+  };
 }
 
 // Both `affiliation-<uri>` and `customization-<uri>` sources can appear for
@@ -426,15 +435,15 @@ function toQuestionSamples(
   return {
     ...(questionSample
       ? {
-          sampleText: questionSample.sampleText,
-          sampleTextOrgLabel: templateOwnerName || questionSample.label,
-        }
+        sampleText: questionSample.sampleText,
+        sampleTextOrgLabel: templateOwnerName || questionSample.label,
+      }
       : {}),
     ...(customizationSample
       ? {
-          customizationSampleText: customizationSample.sampleText,
-          customizationSampleOrgLabel: customizationSample.label,
-        }
+        customizationSampleText: customizationSample.sampleText,
+        customizationSampleOrgLabel: customizationSample.label,
+      }
       : {}),
   };
 }
@@ -450,13 +459,15 @@ function toQuestion(
   const answerJson = fromStoredAnswerJson(questionType, question.answer?.json);
   const sources = compact(question.guidanceSources);
   const modified = question.answer?.modified;
+  const ownerOrg = toOwnerOrg(question, sources, plan);
 
   return {
     identity: toQuestionIdentity(question),
     sectionIdentity,
     title: question.questionText ?? "",
     requirementHtml: question.requirementText ?? undefined,
-    requirementOrgLabel: toRequirementOrgLabel(question, sources, plan),
+    requirementOrgLabel: question.requirementText ? ownerOrg?.name : undefined,
+    ownerOrg,
     required: question.required ?? false,
     questionType,
     parsedJson,

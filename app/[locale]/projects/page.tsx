@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useLazyQuery } from '@apollo/client/react';
 
 // Components
@@ -40,6 +40,8 @@ import {
 
 // Hooks
 import { useScrollToTop } from '@/hooks/scrollToTop';
+import { useFormatDate } from '@/hooks/useFormatDate';
+import { useProjectRelatedWorksCounts, withRelatedWorksCounts } from '@/app/hooks/useProjectRelatedWorksCounts';
 import { logECS, routePath } from '@/utils/index';
 import { handleApolloError } from '@/utils/index';
 import styles from './ProjectsListPage.module.scss';
@@ -52,7 +54,7 @@ type DashboardProject = NonNullable<
 >;
 
 const ProjectsListPage: React.FC = () => {
-  const formatter = useFormatter();
+  const formatDate = useFormatDate();
   const errorRef = useRef<HTMLDivElement | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -79,6 +81,7 @@ const ProjectsListPage: React.FC = () => {
   const [searchNextCursor, setSearchNextCursor] = useState<string | null>(null);
   const [searchTotalCount, setSearchTotalCount] = useState<number | null>(0);
   const isSearchFetchRef = useRef(false);
+  const relatedWorksCounts = useProjectRelatedWorksCounts([...projects, ...searchResults].map((project) => project.id));
 
   const Global = useTranslations('Global');
   const Project = useTranslations('ProjectsListPage');
@@ -251,51 +254,6 @@ const ProjectsListPage: React.FC = () => {
     }
   };
 
-  const parseApiDate = (value: string | number | null | undefined): Date | null => {
-    if (value == null || value === '') return null;
-
-    // API often returns epoch millis as a string, e.g. "1785236348000"
-    if (typeof value === 'number' || /^\d+$/.test(String(value).trim())) {
-      const fromEpoch = new Date(Number(value));
-      return Number.isNaN(fromEpoch.getTime()) ? null : fromEpoch;
-    }
-
-    const fromString = new Date(String(value).replace(/-/g, '/'));
-    return Number.isNaN(fromString.getTime()) ? null : fromString;
-  };
-
-  const formatDate = (date: string | number) => {
-    const parsedDate = parseApiDate(date);
-    if (!parsedDate) return '';
-
-    return formatter.dateTime(parsedDate, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  };
-
-  const formatSummaryDate = (date: string | number | null | undefined) => {
-    const parsedDate = parseApiDate(date);
-    if (!parsedDate) return '';
-
-    return formatter.dateTime(parsedDate, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
-
-  const formatPlanUpdatedDate = (date: string | number | null | undefined) => {
-    const parsedDate = parseApiDate(date);
-    if (!parsedDate) return '';
-
-    return formatter.dateTime(parsedDate, {
-      month: 'short',
-      day: 'numeric',
-    });
-  };
-
   const transformProject = (project: DashboardProject): ProjectItemProps => {
     const funderNames = (project.fundings ?? [])
       .map((fund) => fund?.name?.trim())
@@ -318,7 +276,7 @@ const ProjectsListPage: React.FC = () => {
           dmpId: String(plan.id),
         }),
         status: plan.status ?? null,
-        modified: formatPlanUpdatedDate(plan.modified) || null,
+        modified: formatDate(plan.modified, 'monthDay') || null,
       }];
     });
 
@@ -329,15 +287,15 @@ const ProjectsListPage: React.FC = () => {
       link: `/projects/${project.id}`,
       funding: funderNames.join(', '),
       defaultExpanded: false,
-      startDate: project.startDate ? formatDate(project.startDate) : '',
-      endDate: project.endDate ? formatDate(project.endDate) : '',
+      startDate: formatDate(project.startDate, 'long'),
+      endDate: formatDate(project.endDate, 'long'),
       members: project.members?.map((member) => ({
         name: member.name || '',
         roles: member.role || '',
         orcid: member.orcid || '',
       })) ?? [],
       grantId: grantIds.join(', ') || null,
-      modified: formatSummaryDate(project.modified) || undefined,
+      modified: formatDate(project.modified, 'medium') || undefined,
       // Prefer collaborator count from the API; empty array becomes 0 ("None").
       // If collaborators is omitted, leave null so the list item can fall back to members.
       collaboratorCount: Array.isArray(project.collaborators)
@@ -541,7 +499,7 @@ const ProjectsListPage: React.FC = () => {
                 {searchResults.map((project, index) => (
                   <ProjectListItem
                     key={project.id ?? `search-${index}`}
-                    item={project}
+                    item={withRelatedWorksCounts(project, relatedWorksCounts)}
                     data-index={index}
                   />
                 ))}
@@ -590,7 +548,7 @@ const ProjectsListPage: React.FC = () => {
                 {projects.map((project, index) => (
                   <ProjectListItem
                     key={project.id ?? `project-${index}`}
-                    item={project}
+                    item={withRelatedWorksCounts(project, relatedWorksCounts)}
                     data-index={index}
                   />
                 ))}

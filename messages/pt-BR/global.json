@@ -47,8 +47,13 @@
     "btnCloseMenu": "Fechar menu"
   },
   "SubHeader": {
-    "ucopHomepage": "Página inicial do UCOP",
-    "uc3Helpdesk": "UC3 Helpdesk"
+    "navLabel": "Links de {name}",
+    "logoAlt": "Logotipo de {name}",
+    "emailLinkHint": "abre seu aplicativo de e-mail",
+    "more": "Mais",
+    "hiddenLinks": "{count, plural, one {# link} other {# links}}",
+    "linksToggle": "Links ({count})",
+    "less": "Menos"
   },
   "Footer": {
     "logoAlt": "DMP Tool",
@@ -349,6 +354,28 @@
   },
   "Admin": {
     "headingRelatedActions": "Ações relacionadas",
+    "title": "Administração",
+    "needsAttention": {
+      "heading": "Precisa da sua atenção",
+      "intro": "Solicitações de feedback e alterações de modelos que precisam da sua revisão.",
+      "tableLabel": "Solicitações de feedback e alterações de modelos",
+      "columns": {
+        "title": "Título",
+        "from": "De",
+        "date": "Data",
+        "action": "Ação"
+      },
+      "types": {
+        "feedbackRequest": "Solicitação de feedback",
+        "templateUpdate": "Modelo atualizado"
+      },
+      "review": "Revisar",
+      "empty": "Nada precisa da sua atenção no momento.",
+      "showing": "Mostrando {count, plural, one {o último item} other {os últimos # itens}}",
+      "showingOf": "Mostrando os últimos {count} de {total} itens",
+      "allNotifications": "Ver todas as notificações",
+      "loadFailed": "Algo deu errado ao carregar os itens que precisam da sua atenção. Por favor, tente novamente mais tarde."
+    },
     "sections": {
       "organisationTemplatesAndPlans": {
         "title": "Modelos e planos de organização",
@@ -519,7 +546,6 @@
     "feedbackRequested": "Feedback solicitado",
     "funderTemplateAdd": "Modelo de barbatana adicionado",
     "funderTemplateCustomizationChanged": "Customização de modelo Funder alterada",
-    "daysAgo": "{diffDays} dia{s} atrás",
     "headings": {
       "unread": "Gerenciar notificações",
       "previousNotifications": "Notificações anteriores"
@@ -593,10 +619,12 @@
       },
       "contactName": {
         "label": "Contato texto de e-mail",
-        "placeholder": "Inserir texto do link"
+        "placeholder": "Inserir texto do link",
+        "helpMessage": "Mantenha este texto curto (por exemplo, \"Suporte\" ou \"Central de ajuda\"), pois textos longos são cortados na barra no topo da página."
       },
       "affiliationLinks": {
         "title": "Vínculos de Organizações",
+        "helpMessage": "Mantenha o texto dos links curto (por exemplo, \"Guia da biblioteca\" ou \"Repositório de dados\"), pois textos longos são cortados na barra no topo da página.",
         "order": {
           "label": "Ordem",
           "placeholder": "Digite a ordem para este link"
@@ -670,7 +698,8 @@
       },
       "title": "Envie o logotipo da sua organização",
       "description": "Arraste e solte seu logotipo aqui, ou clique para procurar",
-      "fileTypes": "Suporte: PNG, JPG, SVG (Max 5MB)",
+      "fileTypes": "Suporte: PNG, JPG, SVG (Máx. 2 MB)",
+      "recommendedSize": "Para melhores resultados, use um logotipo horizontal de cerca de 400 × 100 pixels (4:1), ou um SVG, com fundo transparente ou branco. Os logotipos são exibidos com até 192 × 48 pixels na barra no topo da página, então um logotipo muito alto ou muito largo ficará pequeno.",
       "browseButton": "Navegar pelos Arquivos"
     },
     "messages": {
@@ -689,7 +718,7 @@
         "logoFileSelect": {
           "format": "As imagens devem estar em formato PNG, JPG ou SVG",
           "select": "Não foi possível carregar o arquivo no momento. Por favor, selecione um arquivo diferente e tente novamente.",
-          "size": "A imagem deve ter menos de 5 MB"
+          "size": "A imagem deve ter menos de 2 MB"
         },
         "logoFileUploadPartOne": "Não é possível processar seu logotipo neste momento. Por favor, tente novamente mais tarde.",
         "logoFileUploadPartTwo": "Não é possível carregar seu logotipo neste momento. Por favor, tente novamente mais tarde.",
@@ -725,8 +754,9 @@
     }
   },
   "OrganizationProjects": {
-    "title": "Projeto da organização",
+    "title": "Projetos e planos da organização",
     "intro": "Gerencie projetos e planos para DMSP em toda a sua organização",
+    "featureIntro": "Destaque um plano para exibi-lo em Planos públicos. Um plano pode ser destacado depois de publicado e público.",
     "messages": {
       "info": {
         "noProjectsHeading": "Os projetos da organização aparecerão aqui",
@@ -734,10 +764,79 @@
       },
       "errors": {
         "errorRetrievingProjects": "Algo deu errado ao recuperar projetos. Por favor, tente novamente mais tarde.",
-        "failedToLoadMore": "Falha ao carregar mais projetos"
+        "failedToLoadMore": "Falha ao carregar mais projetos",
+        "errorRetrievingPlans": "Algo deu errado ao recuperar planos. Por favor, tente novamente mais tarde."
       }
     },
-    "projectsList": "Projetos da organização"
+    "projectsList": "Projetos da organização",
+    "tabs": {
+      "ariaLabel": "Planos e projetos da organização",
+      "plans": "Planos",
+      "plansWithCount": "Planos ({count})",
+      "projects": "Projetos",
+      "projectsWithCount": "Projetos ({count})",
+      "plansHeading": "Planos da organização",
+      "projectsHeading": "Projetos da organização"
+    },
+    "plans": {
+      "searchLabel": "Pesquisar",
+      "searchHelp": "Pesquise pelo título do plano, título do projeto, modelo ou proprietário",
+      "statusLabel": "Status",
+      "visibilityLabel": "Visibilidade",
+      "updatedLabel": "Última atualização",
+      "all": "Todos",
+      "updatedWithin": {
+        "any": "Qualquer data",
+        "30d": "Últimos 30 dias",
+        "3m": "Últimos 3 meses",
+        "1y": "Último ano"
+      },
+      "visibility": {
+        "PUBLIC": "Público",
+        "ORGANIZATIONAL": "Organizacional",
+        "PRIVATE": "Privado"
+      },
+      "columns": {
+        "plan": "Plano",
+        "project": "Projeto",
+        "owner": "Proprietário",
+        "status": "Status",
+        "visibility": "Visibilidade",
+        "lastUpdated": "Última atualização",
+        "dmpId": "DMP ID",
+        "template": "Modelo",
+        "featured": "Destaque",
+        "feedbackRequested": "Feedback solicitado"
+      },
+      "projectLabel": "Projeto: {title}",
+      "tableLabel": "Planos da organização",
+      "resultsCount": "Mostrando {start}–{end} de {total, plural, one {# plano} other {# planos}}",
+      "clearFilters": "Limpar filtros",
+      "downloadCsv": "Baixar como CSV",
+      "noPlans": "Os planos criados em sua organização aparecerão aqui.",
+      "noMatches": "Nenhum plano corresponde aos seus filtros.",
+      "truncated": "Esta lista inclui apenas planos dos primeiros {count} projetos.",
+      "templateLabel": "Modelo",
+      "allTemplates": "Todos os modelos",
+      "featuredLabel": "Destaque",
+      "featuredFilter": {
+        "featured": "Em destaque",
+        "notFeatured": "Sem destaque",
+        "notEligible": "Ainda não elegível"
+      },
+      "published": "Publicado",
+      "feedbackRequested": "Feedback solicitado",
+      "featureCheckbox": "Destacar {title} em Planos públicos",
+      "featureHint": {
+        "publish": "Publique e marque como público para destacar",
+        "makePublic": "Marque como público para destacar"
+      },
+      "messages": {
+        "featured": "\"{title}\" agora está em destaque em Planos públicos.",
+        "unfeatured": "\"{title}\" não está mais em destaque em Planos públicos.",
+        "featureFailed": "Algo deu errado ao atualizar \"{title}\". Por favor, tente novamente."
+      }
+    }
   },
   "Departments": {
     "title": "Escolas/Departamentos",
@@ -1131,7 +1230,8 @@
     "helpText": {
       "searchHelpText": "Pesquisar por organização de pesquisa, estação de campo ou laboratório, descrição de modelo, etc.",
       "funderSearch": "Pesquisar por organização de pesquisa, nome do financiador ou palavras-chave relacionadas.",
-      "dataFlags": "Marcar todas as declarações que são verdadeiras sobre o conjunto de dados"
+      "dataFlags": "Marcar todas as declarações que são verdadeiras sobre o conjunto de dados",
+      "fromOrg": "<org>{shortName}</org>: {help}"
     },
     "descriptions": {
       "requiredFieldDescription": "Atenção aos usuários que isto é considerado uma questão necessária para este template DMP pela organização. Os usuários poderão optar por ignorar isso dentro da ferramenta e não será necessário responder antes de movê-la."
@@ -1189,7 +1289,8 @@
       },
       "numDisplaying": "Mostrando {num} de {total}",
       "unsavedChangesWarning": "Você tem alterações não salvas. Tem certeza que deseja sair desta página?",
-      "detailsToggleAria": "{action} detalhes de {title}"
+      "detailsToggleAria": "{action} detalhes de {title}",
+      "newNotifications": "{count, plural, one {# nova notificação} other {# novas notificações}}"
     },
     "tabs": {
       "editQuestion": "Editar pergunta",

@@ -47,8 +47,13 @@
     "btnCloseMenu": "Close menu"
   },
   "SubHeader": {
-    "ucopHomepage": "UCOP homepage",
-    "uc3Helpdesk": "UC3 Helpdesk"
+    "navLabel": "{name} links",
+    "logoAlt": "{name} logo",
+    "emailLinkHint": "opens your email app",
+    "more": "More",
+    "hiddenLinks": "{count, plural, one {# link} other {# links}}",
+    "linksToggle": "Links ({count})",
+    "less": "Less"
   },
   "Footer": {
     "logoAlt": "DMP Tool",
@@ -357,6 +362,28 @@
   },
   "Admin": {
     "headingRelatedActions": "Related actions",
+    "title": "Admin",
+    "needsAttention": {
+      "heading": "Needs your attention",
+      "intro": "Feedback requests and template changes that need your review.",
+      "tableLabel": "Feedback requests and template changes",
+      "columns": {
+        "title": "Title",
+        "from": "From",
+        "date": "Date",
+        "action": "Action"
+      },
+      "types": {
+        "feedbackRequest": "Feedback request",
+        "templateUpdate": "Template updated"
+      },
+      "review": "Review",
+      "empty": "Nothing needs your attention right now.",
+      "showing": "Showing the last {count, plural, one {item} other {# items}}",
+      "showingOf": "Showing the last {count} of {total} items",
+      "allNotifications": "View all notifications",
+      "loadFailed": "Something went wrong loading the items that need your attention. Please try again later."
+    },
     "sections": {
       "organisationTemplatesAndPlans": {
         "title": "Organisation Templates and Plans",
@@ -527,7 +554,6 @@
     "feedbackRequested": "Feedback requested",
     "funderTemplateAdd": "Funder template added",
     "funderTemplateCustomizationChanged": "Funder template customization changed",
-    "daysAgo": "{diffDays} day{s} ago",
     "headings": {
       "unread": "Unread notifications",
       "previousNotifications": "Previous notifications"
@@ -601,10 +627,12 @@
       },
       "contactName": {
         "label": "Contact email text",
-        "placeholder": "Enter link text"
+        "placeholder": "Enter link text",
+        "helpMessage": "Keep this short (e.g. \"Support\" or \"Helpdesk\"), as long text is cut off in the bar at the top of the page."
       },
       "affiliationLinks": {
         "title": "Organization links",
+        "helpMessage": "Keep link text short (e.g. \"Library guide\" or \"Data repository\"), as long text is cut off in the bar at the top of the page.",
         "order": {
           "label": "Order",
           "placeholder": "Enter order for this link"
@@ -664,7 +692,8 @@
       },
       "title": "Upload your organization logo",
       "description": "Drag and drop your logo here, or click to browse",
-      "fileTypes": "Supports: PNG, JPG, SVG (Max 5MB)",
+      "fileTypes": "Supports: PNG, JPG, SVG (Max 2MB)",
+      "recommendedSize": "For best results, use a wide logo about 400 × 100 pixels (4:1), or an SVG, with a transparent or white background. Logos are shown at up to 192 × 48 pixels in the bar at the top of the page, so a very tall or very wide logo will look small.",
       "browseButton": "Browse Files"
     },
     "messages": {
@@ -719,8 +748,9 @@
     }
   },
   "OrganizationProjects": {
-    "title": "Organization Projects",
+    "title": "Organization Projects & Plans",
     "intro": "Manage DMSP projects and plans across your organization",
+    "featureIntro": "Feature a plan to show it on Public Plans. A plan can be featured once it is published and public.",
     "messages": {
       "info": {
         "noProjectsHeading": "Organization projects will appear here",
@@ -728,10 +758,79 @@
       },
       "errors": {
         "errorRetrievingProjects": "Something went wrong with retrieving projects. Please try again later.",
-        "failedToLoadMore": "Failed to load more projects"
+        "failedToLoadMore": "Failed to load more projects",
+        "errorRetrievingPlans": "Something went wrong with retrieving plans. Please try again later."
       }
     },
-    "projectsList": "Organization projects"
+    "projectsList": "Organization projects",
+    "tabs": {
+      "ariaLabel": "Organization plans and projects",
+      "plans": "Plans",
+      "plansWithCount": "Plans ({count})",
+      "projects": "Projects",
+      "projectsWithCount": "Projects ({count})",
+      "plansHeading": "Organization plans",
+      "projectsHeading": "Organization projects"
+    },
+    "plans": {
+      "searchLabel": "Search",
+      "searchHelp": "Search by plan title, project title, template or owner",
+      "statusLabel": "Status",
+      "visibilityLabel": "Visibility",
+      "updatedLabel": "Last updated",
+      "all": "All",
+      "updatedWithin": {
+        "any": "Any time",
+        "30d": "Past 30 days",
+        "3m": "Past 3 months",
+        "1y": "Past year"
+      },
+      "visibility": {
+        "PUBLIC": "Public",
+        "ORGANIZATIONAL": "Organizational",
+        "PRIVATE": "Private"
+      },
+      "columns": {
+        "plan": "Plan",
+        "project": "Project",
+        "owner": "Owner",
+        "status": "Status",
+        "visibility": "Visibility",
+        "lastUpdated": "Last updated",
+        "dmpId": "DMP ID",
+        "template": "Template",
+        "featured": "Featured",
+        "feedbackRequested": "Feedback requested"
+      },
+      "projectLabel": "Project: {title}",
+      "tableLabel": "Organization plans",
+      "resultsCount": "Showing {start}–{end} of {total, plural, one {# plan} other {# plans}}",
+      "clearFilters": "Clear filters",
+      "downloadCsv": "Download as CSV",
+      "noPlans": "Plans created in your organization will appear here.",
+      "noMatches": "No plans match your filters.",
+      "truncated": "This list only includes plans from the first {count} projects.",
+      "templateLabel": "Template",
+      "allTemplates": "All templates",
+      "featuredLabel": "Featured",
+      "featuredFilter": {
+        "featured": "Featured",
+        "notFeatured": "Not featured",
+        "notEligible": "Not eligible yet"
+      },
+      "published": "Published",
+      "feedbackRequested": "Feedback requested",
+      "featureCheckbox": "Feature {title} on Public Plans",
+      "featureHint": {
+        "publish": "Publish and mark as public in order to feature",
+        "makePublic": "Mark as public in order to feature"
+      },
+      "messages": {
+        "featured": "\"{title}\" is now featured on Public Plans.",
+        "unfeatured": "\"{title}\" is no longer featured on Public Plans.",
+        "featureFailed": "Something went wrong updating \"{title}\". Please try again."
+      }
+    }
   },
   "Departments": {
     "title": "Schools/Departments",
@@ -1125,7 +1224,8 @@
     "helpText": {
       "searchHelpText": "Search by research organization, field station or lab, template description, etc.",
       "funderSearch": "Search by research organization, funder name, or related keywords.",
-      "dataFlags": "Mark all of the statements that are true about the dataset"
+      "dataFlags": "Mark all of the statements that are true about the dataset",
+      "fromOrg": "<org>{shortName}</org>: {help}"
     },
     "descriptions": {
       "requiredFieldDescription": "Warn users that this is considered a required question for this DMP template by the organization. Users will be able to choose to ignore this within the tool and will not be required to answer before moving it."
@@ -1183,7 +1283,8 @@
       },
       "numDisplaying": "Showing {num} of {total}",
       "unsavedChangesWarning": "You have unsaved changes. Are you sure you want to leave this page?",
-      "detailsToggleAria": "{action} details for {title}"
+      "detailsToggleAria": "{action} details for {title}",
+      "newNotifications": "{count, plural, one {# new notification} other {# new notifications}}"
     },
     "tabs": {
       "editQuestion": "Edit question",

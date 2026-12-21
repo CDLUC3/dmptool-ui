@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Breadcrumb,
   Breadcrumbs,
@@ -25,11 +25,12 @@ import { ContentContainer, LayoutContainer, } from '@/components/Container';
 import ErrorMessages from "@/components/ErrorMessages";
 
 // Utils and other
-import { formatToDateOnly, formatWithTimeAndDate } from "@/utils/dateUtils"
+import { useFormatDate } from "@/hooks/useFormatDate";
+import { parseApiDate } from "@/utils/dateUtils";
 import styles from './history.module.scss';
 
 const TemplateHistory = () => {
-  const format = useFormatter();
+  const formatDate = useFormatDate();
   //For scrolling to error in page
   const errorRef = useRef<HTMLDivElement | null>(null);
   const params = useParams();
@@ -62,13 +63,13 @@ const TemplateHistory = () => {
     if (a === null || b === null) {
       return a === null ? 1 : -1;
     }
-    const createdA = a.created ? Number(a.created) : 0;
-    const createdB = b.created ? Number(b.created) : 0;
+    const createdA = parseApiDate(a.created)?.getTime() ?? 0;
+    const createdB = parseApiDate(b.created)?.getTime() ?? 0;
     return createdB - createdA;
   });
 
   const lastPublication = sortedTemplates.length > 0 ? sortedTemplates[0] : null;
-  const lastPublicationDate = lastPublication?.created ? formatToDateOnly(lastPublication.created, format.dateTime) : '';
+  const lastPublicationDate = formatDate(lastPublication?.created);
   const lastPublishVersion = lastPublication?.version ? lastPublication.version : '';
 
   let description = '';
@@ -114,7 +115,7 @@ const TemplateHistory = () => {
                 {
                   sortedTemplates.map((item, index) => {
 
-                    const publishDate = item?.created ? formatWithTimeAndDate(item?.created, format.dateTime) : '';
+                    const publishDate = formatDate(item?.created, 'dateTime');
                     const versionedBy = item?.versionedBy;
 
                     return (

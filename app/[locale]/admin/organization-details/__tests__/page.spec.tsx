@@ -144,6 +144,40 @@ describe("OrganizationDetailsPage", () => {
     expect(screen.getByText("fields.organizationType.types.archive")).toBeInTheDocument();
   });
 
+  it.each([
+    ["no logo has been uploaded", {}],
+    ["a logo is already saved", { logoName: "logos/ror.org/00dmfq477/logo.png", logoURI: "http://cdn.example/logo.png" }],
+  ])("recommends logo dimensions when %s", async (_state, affiliationOverrides) => {
+    setupApollo({ affiliationOverrides });
+
+    render(<OrganizationDetailsPage />);
+
+    expect(await screen.findByText("upload.recommendedSize")).toBeInTheDocument();
+  });
+
+  it("explains how much of the contact email text fits in the org bar", async () => {
+    setupApollo();
+
+    render(<OrganizationDetailsPage />);
+
+    await waitFor(() => {
+      expect(document.querySelector('input[name="linkText"]')).toHaveValue("Admin Contact");
+    });
+    expect(document.querySelector('input[name="linkText"]')).toHaveAccessibleDescription(
+      expect.stringContaining("fields.contactName.helpMessage")
+    );
+  });
+
+  it("explains how much of the link text fits in the org bar", () => {
+    setupApollo();
+
+    render(<OrganizationDetailsPage />);
+
+    expect(screen.getByRole("group", { name: "fields.affiliationLinks.title" })).toHaveAccessibleDescription(
+      "fields.affiliationLinks.helpMessage"
+    );
+  });
+
   it("uses a native submit button and disables browser-native validation", () => {
     setupApollo();
 

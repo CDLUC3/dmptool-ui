@@ -1,4 +1,10 @@
-import { SELECTBOX_QUESTION_TYPE, TEXT_QUESTION_TYPE } from "@/lib/constants";
+import {
+  CHECKBOXES_QUESTION_TYPE,
+  MULTISELECTBOX_QUESTION_TYPE,
+  RADIOBUTTONS_QUESTION_TYPE,
+  SELECTBOX_QUESTION_TYPE,
+  TEXT_QUESTION_TYPE,
+} from "@/lib/constants";
 
 export type PlanAnswerOption = { label: string; value: string };
 
@@ -84,18 +90,33 @@ export function withAnswer(
     : base;
 }
 
-/** The option a select box shows when unanswered (its `selected` option), if any. */
+const SINGLE_CHOICE_QUESTION_TYPES = [SELECTBOX_QUESTION_TYPE, RADIOBUTTONS_QUESTION_TYPE];
+const MULTI_CHOICE_QUESTION_TYPES = [CHECKBOXES_QUESTION_TYPE, MULTISELECTBOX_QUESTION_TYPE];
+
+/**
+ * The answer an option question shows when unanswered (its `selected` options).
+ * Falls back to an empty value of the right shape (`""` or `[]`), because the
+ * answer schemas reject `null`. Returns undefined for non-option questions.
+ */
 function getDefaultAnswer(
   questionType: string,
   parsedJson: Record<string, unknown> | undefined
-): string | undefined {
-  if (questionType !== SELECTBOX_QUESTION_TYPE || !Array.isArray(parsedJson?.options)) {
+): string | string[] | undefined {
+  const isSingle = SINGLE_CHOICE_QUESTION_TYPES.includes(questionType);
+  const isMulti = MULTI_CHOICE_QUESTION_TYPES.includes(questionType);
+  if (!isSingle && !isMulti) {
     return undefined;
   }
-  const selected = parsedJson.options.find(
-    (option) => option && typeof option === "object" && (option as { selected?: unknown }).selected === true
-  ) as { value?: unknown } | undefined;
-  return typeof selected?.value === "string" ? selected.value : undefined;
+
+  const options = Array.isArray(parsedJson?.options) ? parsedJson.options : [];
+  const selected = options
+    .filter(
+      (option) => option && typeof option === "object" && (option as { selected?: unknown }).selected === true
+    )
+    .map((option) => (option as { value?: unknown }).value)
+    .filter((value): value is string => typeof value === "string");
+
+  return isMulti ? selected : (selected[0] ?? "");
 }
 
 /**

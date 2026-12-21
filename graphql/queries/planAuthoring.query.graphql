@@ -25,6 +25,8 @@ query PlanAuthoring($planId: Int!) {
       owner {
         name
         uri
+        displayAbbreviation
+        acronyms
       }
     }
     fundings {

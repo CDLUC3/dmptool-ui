@@ -36,6 +36,8 @@ import { TransitionButton, TransitionLink } from "@/components/Form";
 import { useScrollToTop } from '@/hooks/scrollToTop';
 import { useFormatDate } from '@/hooks/useFormatDate';
 import { useTemplateStatus } from './hooks/useTemplateStatus';
+// TEMP-84-STUB
+import { useArchivedTemplatesStub } from './archivedTemplatesTempStub';
 
 // Utils and other
 import { toSentenceCase } from '@/utils/general';
@@ -71,6 +73,16 @@ const TemplateListPage: React.FC = () => {
 
 
   const [templates, setTemplates] = useState<(TemplateItemProps)[]>([]);
+
+  // TEMP-84-STUB: once `myTemplates` leaves out archived templates, show `templates`, `searchResults` and the
+  // API's totals as they are, and get the archived count from the API
+  const archivedTemplates = useArchivedTemplatesStub();
+  const archivedIds = new Set(archivedTemplates.map((archived) => archived.id));
+  const isActive = (template: TemplateItemProps) => !archivedIds.has(Number(template.id));
+  const visibleTemplates = templates.filter(isActive);
+  const visibleSearchResults = searchResults.filter(isActive);
+  const visibleTotalCount = Math.max((totalCount ?? 0) - archivedIds.size, visibleTemplates.length);
+  const visibleSearchTotalCount = (searchTotalCount ?? 0) - (searchResults.length - visibleSearchResults.length);
 
   // For translations
   const t = useTranslations('OrganizationTemplates');
@@ -346,9 +358,9 @@ const TemplateListPage: React.FC = () => {
               {Global('links.clearFilter')}
             </Button>
           )}
-          {isSearchFetch && searchResults.length > 0 ? (
+          {isSearchFetch && visibleSearchResults.length > 0 ? (
             <div className="template-list" role="list" aria-label={t('templateList')}>
-              {searchResults.map((template, index) => (
+              {visibleSearchResults.map((template, index) => (
                 <div
                   key={`${template.id}-${index}`}
                   role="listitem"
@@ -372,7 +384,7 @@ const TemplateListPage: React.FC = () => {
                     {Global('buttons.loadMore')}
                   </TransitionButton>
                   <div>
-                    {Global('messaging.numDisplaying', { num: searchResults.length, total: searchTotalCount || '' })}
+                    {Global('messaging.numDisplaying', { num: visibleSearchResults.length, total: visibleSearchTotalCount || '' })}
                   </div>
                   <Button onPress={resetSearch} className={`${styles.searchMatchText} link`}> {Global('links.clearFilter')}</Button>
                 </div>
@@ -385,7 +397,7 @@ const TemplateListPage: React.FC = () => {
                   <p>{Global('messaging.noItemsFound')}</p>
                 ) : (
                   <>
-                    {templates.map((template, index) => (
+                    {visibleTemplates.map((template, index) => (
                       <div
                         key={`${template.id}-${index}`}
                         data-index={index}
@@ -408,7 +420,7 @@ const TemplateListPage: React.FC = () => {
                           {Global('buttons.loadMore')}
                         </TransitionButton>
                         <div className={styles.remainingText}>
-                          {Global('messaging.numDisplaying', { num: templates.length, total: totalCount || '' })}
+                          {Global('messaging.numDisplaying', { num: visibleTemplates.length, total: visibleTotalCount || '' })}
                         </div>
                         {isSearchFetch && (
                           <Button onPress={resetSearch} className={`${styles.searchMatchText} link`}> {Global('links.clearFilter')}</Button>
@@ -421,6 +433,11 @@ const TemplateListPage: React.FC = () => {
             </>
           )}
 
+          <p className={styles.archivedLink}>
+            <TransitionLink href={routePath('template.archived')}>
+              {t('viewArchivedTemplates', { count: archivedTemplates.length })}
+            </TransitionLink>
+          </p>
         </ContentContainer>
       </LayoutContainer >
     </>

@@ -10,7 +10,6 @@ import React from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@/utils/test-utils";
 import { useQuery, useMutation } from '@apollo/client/react';
 import {
-  ArchiveTemplateDocument,
   CreateTemplateVersionDocument,
   TemplateDocument,
   TemplateVersionsDocument,
@@ -22,6 +21,12 @@ import { useRouter } from "@/i18n/routing";
 import logECS from "@/utils/clientLogger";
 import TemplateEditPage from "../page";
 import { updateTemplateAction, updateSectionDisplayOrderAction } from "../actions";
+import {
+  archiveTemplateStub,
+  renameArchivedTemplateStub,
+  unarchiveTemplateStub,
+  useArchivedTemplatesStub,
+} from "../../archivedTemplatesTempStub";
 import { mockScrollIntoView, mockScrollTo } from "@/__mocks__/common";
 import { axe, toHaveNoViolations } from "jest-axe";
 
@@ -69,6 +74,14 @@ jest.mock("next/navigation", () => ({
   useParams: jest.fn(),
 }));
 
+// TEMP-84-STUB
+jest.mock("../../archivedTemplatesTempStub", () => ({
+  archiveTemplateStub: jest.fn(),
+  unarchiveTemplateStub: jest.fn(),
+  renameArchivedTemplateStub: jest.fn(),
+  useArchivedTemplatesStub: jest.fn(() => []),
+}));
+
 jest.mock('@/i18n/routing', () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>{children}</a>
@@ -106,11 +119,17 @@ const mockArchiveTemplateData = {
       name: "Test template",
       errors: {
         general: "Template could not be archived",
-        name: null,
-        owner: null,
       },
     },
   },
+};
+
+const mockArchivedTemplate = {
+  id: 123,
+  name: "DMP Template from Dataverse",
+  ownerDisplayName: null,
+  archivedByName: null,
+  archivedAt: "2026-12-17T10:00:00.000Z",
 };
 
 const mockSectionData = {
@@ -248,13 +267,6 @@ const setupMocks = () => {
   });
 
   mockUseMutation.mockImplementation((document) => {
-    if (document === ArchiveTemplateDocument) {
-      return [
-        mockMutationFn,
-        { loading: false, error: undefined }
-      ] as any;
-    }
-
     if (document === CreateTemplateVersionDocument) {
       return [
         mockMutationFn,
@@ -282,6 +294,14 @@ describe("TemplateEditPage", () => {
     });
 
     (useToast as jest.Mock).mockReturnValue(mockToast);
+
+    jest.mocked(useArchivedTemplatesStub).mockReturnValue([]);
+    jest.mocked(archiveTemplateStub).mockResolvedValue({
+      data: { archiveTemplate: { id: 123, name: "DMP Template from Dataverse", errors: { general: null } } },
+    });
+    jest.mocked(unarchiveTemplateStub).mockResolvedValue({
+      data: { unarchiveTemplate: { id: 123, errors: { general: null } } },
+    });
   });
 
   it("should render loading state", async () => {
@@ -825,36 +845,223 @@ describe("TemplateEditPage", () => {
     });
   });
 
-  it("should call useArchiveTemplateMutation when user clicks on the Archive Template button", async () => {
-    const mockArchiveMutation = jest.fn().mockResolvedValueOnce({
-      data: { archiveTemplate: { errors: null } }
+  describe("archiving", () => {
+    const openArchiveDialog = async () => {
+      fireEvent.click(screen.getByTestId("archive-template"));
+      return await screen.findByTestId("archive-dialog");
+    };
+
+    it("should ask for confirmation before archiving, explaining what archiving does", async () => {
+      render(<TemplateEditPage />);
+
+      const dialog = await openArchiveDialog();
+      expect(within(dialog).getByRole("heading", { name: "archiveDialog.heading" })).toBeInTheDocument();
+      expect(within(dialog).getByText("archiveDialog.intro")).toBeInTheDocument();
+      expect(within(dialog).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+        "archiveDialog.plansKeepWorking",
+        "archiveDialog.removedFromOrganization",
+        "archiveDialog.unpublished",
+        "archiveDialog.recoverable",
+      ]);
+      expect(archiveTemplateStub).not.toHaveBeenCalled();
     });
 
-    mockUseMutation.mockImplementation((document) => {
-      if (document === ArchiveTemplateDocument) {
-        return [
-          mockArchiveMutation,
-          { loading: false, error: undefined }
-        ] as any;
-      }
+    it("should not say the template will be unpublished when it isn't published", async () => {
+      // The same object on every render, or the page keeps re-running its effect on `data`
+      const unpublishedTemplate = { data: { template: { ...mockTemplateData, latestPublishDate: null } }, loading: false, error: null };
+      const noData = { data: null, loading: false, error: undefined };
+      mockUseQuery.mockImplementation((document) => (document === TemplateDocument ? unpublishedTemplate : noData) as any);
+      render(<TemplateEditPage />);
 
-      return [jest.fn(), { loading: false, error: undefined }] as any;
+      const dialog = await openArchiveDialog();
+      expect(within(dialog).queryByText("archiveDialog.unpublished")).not.toBeInTheDocument();
+      expect(within(dialog).getAllByRole("listitem")).toHaveLength(3);
     });
 
-    render(<TemplateEditPage />);
+    it("should close the dialog without archiving when Cancel is pressed", async () => {
+      render(<TemplateEditPage />);
 
-    // Locate the Archive Template button
-    const archiveTemplateBtn = screen.getByTestId("archive-template");
-    //Click the button
-    fireEvent.click(archiveTemplateBtn);
+      const dialog = await openArchiveDialog();
+      fireEvent.click(within(dialog).getByRole("button", { name: "buttons.cancel" }));
 
-    // Wait for the mutation to be called
-    await waitFor(() => {
-      expect(mockArchiveMutation).toHaveBeenCalled();
+      await waitFor(() => {
+        expect(screen.queryByTestId("archive-dialog")).not.toBeInTheDocument();
+      });
+      expect(archiveTemplateStub).not.toHaveBeenCalled();
     });
 
-    await waitFor(() => {
-      expect(mockUseRouter().push).toHaveBeenCalledWith("/template");
+    it("should show that it's archiving, and not let the dialog be closed, until archiving finishes", async () => {
+      let finishArchiving: (response: Awaited<ReturnType<typeof archiveTemplateStub>>) => void = () => {};
+      jest.mocked(archiveTemplateStub).mockReturnValueOnce(new Promise((resolve) => {
+        finishArchiving = resolve;
+      }));
+      render(<TemplateEditPage />);
+
+      const dialog = await openArchiveDialog();
+      fireEvent.click(within(dialog).getByRole("button", { name: "button.archiveTemplate" }));
+
+      const archivingButton = await within(dialog).findByRole("button", { name: "button.archiving" });
+      expect(within(archivingButton).getByTestId("spinner")).toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "buttons.cancel" })).toBeDisabled();
+
+      fireEvent.keyDown(dialog, { key: "Escape" });
+      expect(screen.getByTestId("archive-dialog")).toBeInTheDocument();
+
+      await act(async () => {
+        finishArchiving({
+          data: { archiveTemplate: { id: 123, name: "DMP Template from Dataverse", errors: { general: null } } },
+        });
+      });
+
+      await waitFor(() => {
+        expect(screen.queryByTestId("archive-dialog")).not.toBeInTheDocument();
+      });
+    });
+
+    it("should archive the template, close the dialog, and show a loading screen while it goes to the templates page", async () => {
+      // A navigation that hasn't finished yet
+      mockUseRouter.mockReturnValue({ push: jest.fn(() => new Promise(() => {})) });
+      render(<TemplateEditPage />);
+
+      const dialog = await openArchiveDialog();
+      fireEvent.click(within(dialog).getByRole("button", { name: "button.archiveTemplate" }));
+
+      await waitFor(() => {
+        expect(archiveTemplateStub).toHaveBeenCalledWith({
+          id: 123,
+          name: "DMP Template from Dataverse",
+          ownerDisplayName: null,
+          archivedByName: null,
+        });
+      });
+      await waitFor(() => {
+        expect(mockUseRouter().push).toHaveBeenCalledWith("/template");
+      });
+      expect(screen.queryByTestId("archive-dialog")).not.toBeInTheDocument();
+      expect(mockToast.add).toHaveBeenCalledWith("messages.successfullyArchived", { type: "success" });
+      expect(await screen.findByTestId("loading-component")).toHaveTextContent("messages.returningToTemplates");
+    });
+
+    it("should display correct error when archiving template fails", async () => {
+      jest.mocked(archiveTemplateStub).mockRejectedValueOnce(new Error("Archive failed"));
+      render(<TemplateEditPage />);
+
+      const dialog = await openArchiveDialog();
+      fireEvent.click(within(dialog).getByRole("button", { name: "button.archiveTemplate" }));
+
+      expect(await screen.findByText("errors.archiveTemplateError")).toBeInTheDocument();
+      expect(screen.queryByTestId("archive-dialog")).not.toBeInTheDocument();
+      expect(mockUseRouter().push).not.toHaveBeenCalled();
+      expect(logECS).toHaveBeenCalledWith("error", "handleArchiveTemplate", expect.anything());
+    });
+
+    it("should display the general error if archiving returns one", async () => {
+      jest.mocked(archiveTemplateStub).mockResolvedValueOnce(mockArchiveTemplateData);
+      render(<TemplateEditPage />);
+
+      const dialog = await openArchiveDialog();
+      fireEvent.click(within(dialog).getByRole("button", { name: "button.archiveTemplate" }));
+
+      expect(await screen.findByText("Template could not be archived")).toBeInTheDocument();
+      expect(mockUseRouter().push).not.toHaveBeenCalled();
+      expect(mockToast.add).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("when the template is archived", () => {
+    beforeEach(() => {
+      jest.mocked(useArchivedTemplatesStub).mockReturnValue([mockArchivedTemplate]);
+    });
+
+    it("should show that it's archived across the page, and keep the edit controls", () => {
+      render(<TemplateEditPage />);
+
+      expect(screen.getByTestId("archived-banner")).toHaveTextContent("archived.banner");
+      expect(screen.getByText("archived.status")).toBeInTheDocument();
+      expect(screen.getByText("archived.visibility")).toBeInTheDocument();
+
+      expect(screen.getByRole("button", { name: "links.editTemplateTitle" })).toBeInTheDocument();
+      expect(screen.getAllByTestId("section-edit-card").length).toBeGreaterThan(0);
+      expect(screen.getByRole("button", { name: "button.saveAsDraft" })).toBeInTheDocument();
+
+      // It has to be unarchived before it can be published or archived again
+      expect(screen.queryByRole("button", { name: "button.publishTemplate" })).not.toBeInTheDocument();
+      expect(screen.queryByTestId("archive-template")).not.toBeInTheDocument();
+    });
+
+    it("should not show the archived banner for a template that isn't archived", () => {
+      jest.mocked(useArchivedTemplatesStub).mockReturnValue([{ ...mockArchivedTemplate, id: 999 }]);
+      render(<TemplateEditPage />);
+
+      expect(screen.queryByTestId("archived-banner")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "button.publishTemplate" })).toBeInTheDocument();
+    });
+
+    it("should ask for confirmation, then unarchive the template", async () => {
+      render(<TemplateEditPage />);
+
+      fireEvent.click(within(screen.getByTestId("archived-banner")).getByRole("button", { name: "button.unarchiveTemplate" }));
+      const dialog = await screen.findByTestId("unarchive-dialog");
+      expect(within(dialog).getByRole("heading", { name: "unarchiveDialog.heading" })).toBeInTheDocument();
+      expect(within(dialog).getByText("unarchiveDialog.description")).toBeInTheDocument();
+      expect(unarchiveTemplateStub).not.toHaveBeenCalled();
+
+      fireEvent.click(within(dialog).getByRole("button", { name: "button.unarchiveTemplate" }));
+
+      await waitFor(() => {
+        expect(unarchiveTemplateStub).toHaveBeenCalledWith(123);
+      });
+      await waitFor(() => {
+        expect(screen.queryByTestId("unarchive-dialog")).not.toBeInTheDocument();
+      });
+      expect(mockToast.add).toHaveBeenCalledWith("messages.successfullyUnarchived", { type: "success" });
+    });
+
+    it("should keep the template archived when Cancel is pressed in the unarchive dialog", async () => {
+      render(<TemplateEditPage />);
+
+      fireEvent.click(screen.getByRole("button", { name: "button.unarchiveTemplate" }));
+      const dialog = await screen.findByTestId("unarchive-dialog");
+      fireEvent.click(within(dialog).getByRole("button", { name: "buttons.cancel" }));
+
+      await waitFor(() => {
+        expect(screen.queryByTestId("unarchive-dialog")).not.toBeInTheDocument();
+      });
+      expect(unarchiveTemplateStub).not.toHaveBeenCalled();
+    });
+
+    it("should display an error when unarchiving fails", async () => {
+      jest.mocked(unarchiveTemplateStub).mockRejectedValueOnce(new Error("Unarchive failed"));
+      render(<TemplateEditPage />);
+
+      fireEvent.click(screen.getByRole("button", { name: "button.unarchiveTemplate" }));
+      const dialog = await screen.findByTestId("unarchive-dialog");
+      fireEvent.click(within(dialog).getByRole("button", { name: "button.unarchiveTemplate" }));
+
+      expect(await screen.findByText("errors.unarchiveTemplateError")).toBeInTheDocument();
+      expect(mockToast.add).not.toHaveBeenCalled();
+      expect(logECS).toHaveBeenCalledWith("error", "handleUnarchiveTemplate", expect.anything());
+    });
+
+    it("should display the general error if unarchiving returns one", async () => {
+      jest.mocked(unarchiveTemplateStub).mockResolvedValueOnce({
+        data: { unarchiveTemplate: { id: 123, errors: { general: "Template could not be unarchived" } } },
+      });
+      render(<TemplateEditPage />);
+
+      fireEvent.click(screen.getByRole("button", { name: "button.unarchiveTemplate" }));
+      const dialog = await screen.findByTestId("unarchive-dialog");
+      fireEvent.click(within(dialog).getByRole("button", { name: "button.unarchiveTemplate" }));
+
+      expect(await screen.findByText("Template could not be unarchived")).toBeInTheDocument();
+      expect(mockToast.add).not.toHaveBeenCalled();
+    });
+
+    it("should pass accessibility tests", async () => {
+      await act(async () => {
+        const { container } = render(<TemplateEditPage />);
+        expect(await axe(container)).toHaveNoViolations();
+      });
     });
   });
 
@@ -890,106 +1097,6 @@ describe("TemplateEditPage", () => {
     });
 
     expect(screen.getByText("There was an error changing title")).toBeInTheDocument();
-  });
-
-  it("should display correct error when archving template fails", async () => {
-    const mockArchiveMutation = jest.fn(() => Promise.reject(new Error("Mutation failed")));
-
-    mockUseMutation.mockImplementation((document) => {
-      if (document === ArchiveTemplateDocument) {
-        return [
-          mockArchiveMutation,
-          { loading: false, error: undefined }
-        ] as any;
-      }
-
-      return [jest.fn(), { loading: false, error: undefined }] as any;
-    });
-
-    render(<TemplateEditPage />);
-
-    // Locate the Archive Template button
-    const archiveTemplateBtn = screen.getByTestId("archive-template");
-    //Click the button
-    fireEvent.click(archiveTemplateBtn);
-
-    // Wait until error is displayed
-    await waitFor(() => {
-      expect(screen.getByText("errors.archiveTemplateError")).toBeInTheDocument();
-    });
-  });
-
-  it("should display the general error if it is returned from the archiveTemplateMutation", async () => {
-
-    const mockArchiveTemplate = jest.fn().mockResolvedValue(mockArchiveTemplateData);
-
-    mockUseMutation.mockImplementation((document) => {
-      if (document === ArchiveTemplateDocument) {
-        return [
-          mockArchiveTemplate,
-          { loading: false, error: undefined }
-        ] as any;
-      }
-
-      return [jest.fn(), { loading: false, error: undefined }] as any;
-    });
-
-    await act(async () => {
-      render(<TemplateEditPage />);
-    });
-
-    // Locate the Archive Template button
-    const archiveTemplateBtn = screen.getByTestId("archive-template");
-    //Click the button
-    await act(async () => {
-      fireEvent.click(archiveTemplateBtn);
-    });
-
-    // Wait until error is displayed
-    await waitFor(() => {
-      expect(screen.getByText("Template could not be archived")).toBeInTheDocument();
-    });
-  });
-
-  it("should not display error if there are response errors, but no error.general error from calling archiveTemplateMutation", async () => {
-
-    const mockWithNoGeneralError = {
-      data: {
-        archiveTemplate: {
-          id: 15,
-          name: "Test template",
-          errors: {
-            general: null,
-            name: "Name not in correct format",
-            owner: null,
-          },
-        },
-      },
-    };
-    const mockArchiveTemplate = jest.fn().mockResolvedValue(mockWithNoGeneralError);
-
-    mockUseMutation.mockImplementation((document) => {
-      if (document === ArchiveTemplateDocument) {
-        return [
-          mockArchiveTemplate,
-          { loading: false, error: undefined }
-        ] as any;
-      }
-
-      return [jest.fn(), { loading: false, error: undefined }] as any;
-    });
-
-    render(<TemplateEditPage />);
-
-    // Locate the Archive Template button
-    const archiveTemplateBtn = screen.getByTestId("archive-template");
-    //Click the button
-    fireEvent.click(archiveTemplateBtn);
-
-    // Wait until error is displayed
-    await waitFor(() => {
-      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    });
   });
 
   it("should display Template Title input field when user clicks on Edit Template", async () => {
@@ -1048,6 +1155,7 @@ describe("TemplateEditPage", () => {
         name: "New Template Title", // Ensure the updated title is passed
       });
     });
+    expect(renameArchivedTemplateStub).toHaveBeenCalledWith(123, "New Template Title");
   });
 
   it("should log error if updateTemplate is called with no templateId", async () => {

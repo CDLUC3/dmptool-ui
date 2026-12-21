@@ -101,10 +101,10 @@ jest.mock('next-intl', () => ({
 
 
 jest.mock('@/hooks/useFormatDate', () => ({
-  useFormatDateWithMonth: () => (date: string | null | undefined, includeTime = false) => {
+  useFormatDate: () => (date: string | null | undefined, style = 'short') => {
     if (!date) return '';
     if (date === 'latest') return 'INVALID_LATEST_STRING';
-    return includeTime ? `formatted:${date}:withTime` : `formatted:${date}`;
+    return style === 'dateTime' ? `formatted:${date}:withTime` : `formatted:${date}`;
   },
 }));
 

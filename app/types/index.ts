@@ -334,6 +334,8 @@ export interface ProjectItemProps {
   collaboratorCount?: number | null;
   // Number of related works discovered for this project (omit to hide the indicator)
   relatedWorksCount?: number | null;
+  // Number of related works waiting for review. When set, the indicator shows pending and accepted counts
+  relatedWorksPendingCount?: number | null;
   // Optional override for the "create a new plan in this project" link
   createPlanLink?: string;
   nextCursor?: string | null;

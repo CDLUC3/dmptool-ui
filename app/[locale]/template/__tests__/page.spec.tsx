@@ -5,6 +5,7 @@ import { MockedProvider } from '@apollo/client/testing/react';
 import { InMemoryCache } from '@apollo/client';
 
 import TemplateListPage from '../page';
+import { useArchivedTemplatesStub } from '../archivedTemplatesTempStub';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import {
   mocks,
@@ -21,6 +22,11 @@ jest.mock('@/i18n/routing', () => ({
     <a href={href} {...props}>{children}</a>
   ),
   useRouter: jest.fn(() => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() })),
+}));
+
+// TEMP-84-STUB
+jest.mock('../archivedTemplatesTempStub', () => ({
+  useArchivedTemplatesStub: jest.fn(() => []),
 }));
 
 // Mock useFormatter and useTranslations  next-intl
@@ -317,6 +323,45 @@ describe('TemplateListPage', () => {
       expect(screen.getByText('Network error')).toBeInTheDocument();
     }, { timeout: 3000 });
 
+  });
+
+  describe('archived templates', () => {
+    // The default mock gives both templates id 1, so give CDL its own id
+    const [initialLoad] = mocks;
+    const distinctIdsMock = [{
+      ...initialLoad,
+      result: {
+        data: {
+          myTemplates: {
+            ...initialLoad.result.data.myTemplates,
+            items: initialLoad.result.data.myTemplates.items.map((item, index) => ({ ...item, id: index + 1 })),
+          },
+        },
+      },
+    }];
+
+    afterEach(() => {
+      jest.mocked(useArchivedTemplatesStub).mockReturnValue([]);
+    });
+
+    it('should hide archived templates and link to the archived templates page', async () => {
+      jest.mocked(useArchivedTemplatesStub).mockReturnValue([
+        { id: 2, name: 'CDL', ownerDisplayName: 'Test Affiliation', archivedByName: 'Test User', archivedAt: '2026-12-17T10:00:00.000Z' },
+      ]);
+      renderPage(distinctIdsMock);
+
+      expect(await screen.findByText('UCOP')).toBeInTheDocument();
+      expect(screen.queryByText('CDL')).not.toBeInTheDocument();
+      expect(screen.getAllByTestId('template-list-item')).toHaveLength(1);
+      expect(screen.getByRole('link', { name: 'viewArchivedTemplates' })).toHaveAttribute('href', '/template/archived');
+    });
+
+    it('should still link to archived templates when none are archived', async () => {
+      renderPage(distinctIdsMock);
+
+      expect(await screen.findByText('CDL')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'viewArchivedTemplates' })).toHaveAttribute('href', '/template/archived');
+    });
   });
 
   it('should pass axe accessibility test', async () => {

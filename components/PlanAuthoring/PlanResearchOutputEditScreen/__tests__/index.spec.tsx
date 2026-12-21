@@ -104,9 +104,10 @@ jest.mock('../../PlanGuidanceCustomizeDialog', () => {
 jest.mock(
   '@/components/Form/ResearchOutputAnswerComponent/SingleResearchOutputComponent',
   () => {
-    const MockSingleResearchOutput = ({ onSave, onCancel, isNewEntry, isDisabled, showButtons, setRows }: MockSingleResearchOutputProps) => (
+    const MockSingleResearchOutput = ({ onSave, onCancel, isNewEntry, isDisabled, showButtons, setRows, helpOrg }: MockSingleResearchOutputProps) => (
       <div>
         <span data-testid="entry-mode">{isNewEntry ? 'new' : 'edit'}</span>
+        <span data-testid="help-org">{helpOrg ? `${helpOrg.shortName} / ${helpOrg.name}` : 'none'}</span>
         <span data-testid="entry-disabled">{String(isDisabled)}</span>
         <button type="button" onClick={() => setRows([{ columns: [] }])}>Change output</button>
         {showButtons ? (
@@ -251,6 +252,25 @@ describe('PlanResearchOutputEditScreen', () => {
 
     renderScreen();
     expect(screen.queryByText('Preview notice')).not.toBeInTheDocument();
+  });
+
+  it('passes the question owner to the form to label the field help', () => {
+    const { unmount } = renderScreen();
+    expect(screen.getByTestId('help-org')).toHaveTextContent('none');
+    unmount();
+
+    renderScreen({
+      dataSource: buildDataSource({
+        model: buildModel({
+          sections: [
+            makeSection({
+              questions: [{ ...question, ownerOrg: { name: 'California Digital Library', shortName: 'CDL' } }],
+            }),
+          ],
+        }),
+      }),
+    });
+    expect(screen.getByTestId('help-org')).toHaveTextContent('CDL / California Digital Library');
   });
 
   it('shows the not-found state when the row index is out of range', () => {

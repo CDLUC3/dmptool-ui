@@ -40,7 +40,7 @@
     "funding": {
       "title": "Funding for this plan",
       "edit": "Adjust for this plan",
-      "noFunderSelected": "No funder selected"
+      "noFunderSelected": "No funder added"
     },
     "members": {
       "title": "Plan members for this plan",
@@ -330,6 +330,7 @@
       "includeSectionHeadings": "Include the section headings",
       "includeQuestionText": "Include the question text",
       "includeUnansweredQuestions": "Include any unanswered questions",
+      "includeCustomizations": "Include questions added by my organization",
       "top": "Top",
       "bottom": "Bottom",
       "left": "Left",

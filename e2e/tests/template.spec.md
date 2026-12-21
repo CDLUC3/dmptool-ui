@@ -7,7 +7,7 @@ These tests follow an organization admin through the whole life of a template: c
 - **One template per run.** The tests build a single template step by step, and each test picks up where the previous one left off. For example, the publishing tests need the questions added earlier. Because of this they run in order, and if one fails, the rest are skipped.
 - **Each browser builds its own template.** The template's name includes the browser and a timestamp, for example `E2E template chromium 1793915111104`, so runs in different browsers never touch each other's data.
 - **Logged in as the test admin.** The tests start from the admin session saved by the login setup, so they never type a password. The account is the `ADMIN` test account described in the README.
-- **Nothing is left behind.** The copy is archived through the page's **Archive template** button (flow 13). When the tests finish, even after a failure, any template they created that's still there is archived through Apollo. Archiving a template with no plans deletes it. A copy is always archived before its original, because the original can't be archived while a copy of it exists.
+- **Nothing is left behind.** When the tests finish, even after a failure, every template they created is archived through Apollo. Archiving a template with no plans deletes it. A copy is always archived before its original, because the original can't be archived while a copy of it exists.
 - **No dependence on existing data.** The tests create everything they check, so they pass whether or not the test organization already has templates or sections. Some page headings only appear when their list has items (for example "My organization templates"), so the tests check those areas in other ways.
 
 ## The flows, in order
@@ -127,11 +127,18 @@ Back on the copy's page there are now two sections, "Section 1" (copied with the
 
 On the **Organization templates** page (`/template`), the admin searches for the original template's name. Both the original and the copy are found, and nothing else. A search that matches nothing shows "No items found".
 
-### 13. Archiving the copy
+### 13. Archiving and unarchiving the copy
 
-The admin opens the copy's page. The test checks the **Archive template** section at the bottom, including the warning that archiving can't be undone. The admin clicks **Archive template**. There's no confirmation step.
+Until Apollo can archive a template without deleting it (#84), archiving and unarchiving are only kept in the browser, so this flow sends nothing to Apollo.
 
-The test checks that Apollo archived it without errors, that the admin is taken back to the **Organization templates** page with "Successfully archived the template", and that searching for the original's name now finds only the original.
+1. The admin opens the copy's page. The test checks the **Archive template** section at the bottom, which says the template can be unarchived later.
+2. The admin clicks **Archive template**. A confirmation dialog says that plans already using it keep working, that it can't be chosen for new plans, and that it can be recovered by unarchiving it. The admin confirms.
+3. The admin is taken back to the **Organization templates** page with "“… copy” was archived. You can find it under Archived templates." Searching for the original's name now finds only the original.
+4. The admin follows **View archived templates (n)** at the bottom of the list to **Archived templates** (`/template/archived`), which lists the copy, and opens it.
+5. The copy's page shows the archived banner and "Archived: plan creators can't choose this template." under **Visibility settings**. **Save as draft** is still there, but **Publish template** and the **Archive template** section are not.
+6. The admin clicks **Unarchive template** in the banner and confirms. "Template unarchived. It's a draft again: publish it when you're ready." appears, and **Publish template** and **Archive template** are back.
+
+The copy is still removed through Apollo when the tests finish.
 
 ### 14. Changing who can see the template
 
@@ -164,7 +171,7 @@ Each row shows the admin's name. The test gets the expected name from Apollo ins
 
 ## Things to know when changing these tests
 
-- **Clicking too early.** A click on a page that has just loaded can be ignored, because the page's JavaScript isn't ready yet. Clicks that open the next step are retried until the step appears, and never repeated once it has. **Save as draft** and **Archive template** are never clicked again once their request has been sent, so a retry can't save an extra version or archive twice.
+- **Clicking too early.** A click on a page that has just loaded can be ignored, because the page's JavaScript isn't ready yet. Clicks that open the next step are retried until the step appears, and never repeated once it has. **Save as draft** is never clicked again once its request has been sent, so a retry can't save an extra version.
 - **Checkboxes and radio buttons** are selected with the keyboard (focus, then Space), as a keyboard user would. React Aria hides the real input and draws its own box, so clicking the input itself isn't reliable.
 - **Rich text editors** (TinyMCE) can drop keystrokes while they're starting up. Typing into them is retried until the text appears, without ever typing it twice.
 - **Leaving a form with unsaved changes** opens a "Leave site?" dialog. The tests accept it automatically.

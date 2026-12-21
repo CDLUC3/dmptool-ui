@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { useRouter, Link as NextLink } from "@/i18n/routing";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   Breadcrumb,
   Breadcrumbs,
@@ -63,6 +63,7 @@ import { DOI_REGEX } from "@/lib/constants";
 import styles from "./PlanOverviewPage.module.scss";
 import { handleApolloError, logECS } from "@/utils/index";
 import { useIsOrgAdmin } from "@/app/hooks/useIsOrgAdmin";
+import { useFormatDate } from "@/hooks/useFormatDate";
 
 const PUBLISHED = "Published";
 const UNPUBLISHED = "Unpublished";
@@ -100,51 +101,8 @@ function extractDOI(value: string): string {
   return match ? match[1] : "";
 }
 
-// Construct the narrative URL based on environment - moved outside component to prevent recreation
-// When running narrative generator locally, it uses port 3030, so we need a separate domain for that
-const getNarrativeUrl = (dmpId: string): string => {
-  let narrativeUrl = "";
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-  const localBaseUrl = process.env.NEXT_PUBLIC_NARRATIVE_ENDPOINT || "http://localhost:3030";
-  const isLocalhost = baseUrl?.includes("localhost");
-
-  narrativeUrl = isLocalhost ? localBaseUrl || "" : baseUrl || "";
-
-  return `${narrativeUrl}/dmps/${dmpId}/narrative.html?includeCoverSheet=false&includeResearchOutputs=false&includeRelatedWorks=false`;
-};
-
-// Format date utility - moved outside component to prevent recreation
-const formatPublishDate = (date: string | null, formatter: ReturnType<typeof useFormatter>): string | null => {
-  if (!date) return null;
-
-  let dateObj: Date;
-
-  // Check if date is a timestamp (numeric string) or ISO string
-  if (/^\d+$/.test(date)) {
-    // It's a timestamp, convert to number
-    dateObj = new Date(Number(date));
-  } else {
-    // It's likely an ISO string or other format
-    dateObj = new Date(date);
-  }
-
-  // Check if the date is valid
-  if (isNaN(dateObj.getTime())) {
-    return date; // Return original if invalid
-  }
-
-  const formattedDate = formatter.dateTime(dateObj, {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-
-  // Replace slashes with hyphens
-  return formattedDate.replace(/\//g, "-");
-};
-
 const PlanOverviewPage: React.FC = () => {
-  const formatter = useFormatter();
+  const formatDate = useFormatDate();
   // State hooks
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -294,7 +252,7 @@ const PlanOverviewPage: React.FC = () => {
   const { FUNDINGS_URL, MEMBERS_URL, DOWNLOAD_URL, FEEDBACK_URL, CHANGE_PRIMARY_CONTACT_URL, RELATED_WORKS_URL, COLLABORATION_URL } = urls;
 
   // Format the publish date - no memoization needed since date doesn't change after load
-  const formattedPublishDate = formatPublishDate(planData?.templatePublished ?? null, formatter);
+  const formattedPublishDate = formatDate(planData?.templatePublished);
 
   // Handle changes from RadioGroup
   const handleRadioChange = (value: string) => {
@@ -847,17 +805,7 @@ const PlanOverviewPage: React.FC = () => {
 
               <SidebarPanel>
                 <div className="status-panel-content side-panel">
-                  <div className={`buttonContainer withBorder  mb-5`}>
-                    {planData.dmpId && (
-                      <NextLink
-                        href={getNarrativeUrl(planData.dmpId)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="button-secondary"
-                      >
-                        {Global("buttons.preview")}
-                      </NextLink>
-                    )}
+                  <div className="buttonContainer withBorder mb-5 centered">
                     {!isReadOnly ? (
                       <Button
                         onPress={openPublishModal}

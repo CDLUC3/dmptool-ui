@@ -44,6 +44,7 @@ export type SupportedLocale = typeof supportedLocales[number];
 const routes = {
   // Home route
   "app.home": "/",
+  "app.dashboard": "/dashboard",
   "app.login": "/login",
   "app.signup": "/signup",
   "app.contact": "/contact",
@@ -125,6 +126,7 @@ const routes = {
 
   // Template
   "template.index": "/template",
+  "template.archived": "/template/archived",
   "template.show": "/template/:templateId",
   "template.access": "/template/:templateId/access",
   "template.history": "/template/:templateId/history",

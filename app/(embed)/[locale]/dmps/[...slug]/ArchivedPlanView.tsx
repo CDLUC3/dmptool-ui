@@ -19,7 +19,8 @@ import {
 } from '@/generated/graphql';
 import { DmpIcon } from "@/components/Icons";
 //Utils and other
-import { useFormatDateWithMonth } from '@/hooks/useFormatDate';
+import { useFormatDate } from '@/hooks/useFormatDate';
+import { parseApiDate } from '@/utils/dateUtils';
 import { parseResearchOutputsFromAnswers, outputTypeLabel } from './researchOutputParsing';
 import styles from './landing.module.scss';
 
@@ -47,7 +48,7 @@ function ArchivedVersionsDropdown({
   latestTimestamp?: string | null;
   dmpId?: string;
 }) {
-  const formatDate = useFormatDateWithMonth();
+  const formatDate = useFormatDate();
 
   const dedupedByTimestamp = new Map<string, { timestamp?: string | null; url?: string | null; isLatest?: boolean }>();
 
@@ -84,7 +85,7 @@ function ArchivedVersionsDropdown({
   return (
     <MenuTrigger>
       <Button className={styles.versionsDropdownToggle} isDisabled={!hasOtherVersions}>
-        <strong>Version:</strong> {formatDate(displayTimestamp, true)}
+        <strong>Version:</strong> {formatDate(displayTimestamp, 'dateTime')}
         {hasOtherVersions && <span className={styles.chevron} aria-hidden="true" />}
       </Button>
       {hasOtherVersions && (
@@ -101,7 +102,7 @@ function ArchivedVersionsDropdown({
                   href={versionUrl}
                   className={styles.versionsDropdownItem}
                 >
-                  {formatDate(v.timestamp, true)}
+                  {formatDate(v.timestamp, 'dateTime')}
                 </MenuItem>
               );
             })}
@@ -120,14 +121,14 @@ function CurrentVersionDisplay({
   currentTimestamp?: string | null;
   latestTimestamp?: string | null;
 }) {
-  const formatDate = useFormatDateWithMonth();
+  const formatDate = useFormatDate();
 
   const displayTimestamp =
     currentTimestamp === 'latest' ? latestTimestamp : currentTimestamp;
 
   return (
     <div className={styles.versionsDropdownToggle}>
-      <strong>Version:</strong> {formatDate(displayTimestamp, true)}
+      <strong>Version:</strong> {formatDate(displayTimestamp, 'dateTime')}
     </div>
   );
 }
@@ -215,23 +216,7 @@ function RelatedWorkCitation({ item, t }: { item: RelatedWorkQueryItem; t: Retur
     );
   }
 
-  let year: number | null = null;
-  if (wv?.publicationDate) {
-    try {
-      // publicationDate may come through as either an epoch-ms string
-      // (e.g. "1499817600000") or a standard date string (e.g. "2017-07-12").
-      const isEpochMs = /^\d+$/.test(wv.publicationDate);
-      const parsedDate = isEpochMs
-        ? new Date(Number(wv.publicationDate))
-        : new Date(wv.publicationDate);
-
-      if (!isNaN(parsedDate.getTime())) {
-        year = parsedDate.getFullYear();
-      }
-    } catch {
-      // Silently fail, year stays null
-    }
-  }
+  const year = parseApiDate(wv?.publicationDate)?.getUTCFullYear();
   const typeLabel = relatedWorkTypeLabel(wv?.workType);
   const venue = wv?.publicationVenue || wv?.sourceName;
   const authorsStr = formatAuthorsForCitation(authors);
@@ -239,7 +224,7 @@ function RelatedWorkCitation({ item, t }: { item: RelatedWorkQueryItem; t: Retur
   return (
     <>
       {authorsStr && <>{authorsStr}. </>}
-      {year && !isNaN(year) && <>{year}. </>}
+      {year && <>{year}. </>}
       {wv?.title && <>&#8220;{wv.title}.&#8221; </>}
       [{typeLabel}].{' '}
       {venue && <><i>{venue}</i>. </>}
@@ -312,7 +297,7 @@ export default function ArchivedPlanView({
   const t = useTranslations('LandingPage');
 
   // Format data hook for displaying dates with month names (e.g., "January 1, 2024")
-  const formatDate = useFormatDateWithMonth();
+  const formatDate = useFormatDate();
 
   const title = snapshot.title || snapshot.project?.title || t('untitledPlan');
   const fundings = snapshot?.fundings ?? [];
@@ -321,9 +306,7 @@ export default function ArchivedPlanView({
   const outputs = parseResearchOutputsFromAnswers(snapshot.answers);
   const relatedWorksGroups = groupRelatedWorksByType(snapshot.relatedWorks);
   const citationNames = members.map((m) => m.name).filter((n): n is string => !!n);
-  const citationYear = snapshot.created
-    ? new Date(Date.parse(snapshot.created)).getFullYear()
-    : new Date().getFullYear();
+  const citationYear = (parseApiDate(snapshot.created) ?? new Date()).getUTCFullYear();
 
   return (
     <div className={styles.landingPage}>
@@ -529,25 +512,25 @@ export default function ArchivedPlanView({
                 {snapshot.project.startDate && (
                   <li className={styles.dataItem}>
                     <span className={styles.dataLabel}>{t('projectStart')}:</span>
-                    <span className={styles.dataValue}>{formatDate(snapshot.project.startDate)}</span>
+                    <span className={styles.dataValue}>{formatDate(snapshot.project.startDate, 'medium')}</span>
                   </li>
                 )}
                 {snapshot.project.endDate && (
                   <li className={styles.dataItem}>
                     <span className={styles.dataLabel}>{t('projectEnd')}:</span>
-                    <span className={styles.dataValue}>{formatDate(snapshot.project.endDate)}</span>
+                    <span className={styles.dataValue}>{formatDate(snapshot.project.endDate, 'medium')}</span>
                   </li>
                 )}
                 {snapshot.created && (
                   <li className={styles.dataItem}>
                     <span className={styles.dataLabel}>{t('dmpCreated')}:</span>
-                    <span className={styles.dataValue}>{formatDate(snapshot.created, true)}</span>
+                    <span className={styles.dataValue}>{formatDate(snapshot.created, 'dateTime')}</span>
                   </li>
                 )}
                 {snapshot.modified && (
                   <li className={styles.dataItem}>
                     <span className={styles.dataLabel}>{t('dmpLastModified')}:</span>
-                    <span className={styles.dataValue}>{formatDate(snapshot.modified, true)}</span>
+                    <span className={styles.dataValue}>{formatDate(snapshot.modified, 'dateTime')}</span>
                   </li>
                 )}
               </ul>
@@ -708,7 +691,7 @@ export default function ArchivedPlanView({
                     {output.issued && (
                       <li className={styles.dataItem}>
                         <span className={styles.dataLabel}>{t('output.releaseTimeline')}:</span>
-                        <span className={styles.dataValue}>{formatDate(output.issued)}</span>
+                        <span className={styles.dataValue}>{formatDate(output.issued, 'medium')}</span>
                       </li>
                     )}
                     {output.hosts.length > 0 && (
