@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 
@@ -169,6 +169,9 @@ const ProjectsProjectMembersSearch = () => {
     }
   }, [term, clearAllFormFields, resetErrors])
 
+  // Memoized so ErrorMessages only scrolls when the errors actually change, not on every render
+  const allErrors = useMemo(() => [...errors, ...searchErrors], [errors, searchErrors]);
+
   return (
     <>
       <PageHeader
@@ -184,7 +187,7 @@ const ProjectsProjectMembersSearch = () => {
         className="page-project-members-search"
       />
 
-      <ErrorMessages errors={[...errors, ...searchErrors]} ref={errorRef} />
+      <ErrorMessages errors={allErrors} ref={errorRef} />
 
       <LayoutContainer>
         <ContentContainer>
@@ -327,7 +330,9 @@ const ProjectsProjectMembersSearch = () => {
           {/** Member Details section */}
           <section id="member-details">
             <h2>{t('headings.enterMemberDetails')}</h2>
-            <Form onSubmit={handleFormSubmit}>
+            {/* "aria" so fields marked invalid don't block the next submit with the browser's
+                built-in validation; our own validation runs and the error summary is scrolled to */}
+            <Form onSubmit={handleFormSubmit} validationBehavior="aria">
               <FormInput
                 name="firstName"
                 id="firstName"
@@ -376,10 +381,13 @@ const ProjectsProjectMembersSearch = () => {
                     name="otherAffiliationName"
                     id="otherAffiliationName"
                     type="text"
+                    isRequiredVisualOnly={true}
                     label={t('labels.otherAffiliationName')}
                     placeholder={projectMember.otherAffiliationName}
                     value={projectMember.otherAffiliationName}
                     onChange={handleOtherAffiliationInputChange}
+                    isInvalid={!!fieldErrors.otherAffiliationName}
+                    errorMessage={fieldErrors.otherAffiliationName}
                   />
                 </div>
               )}

@@ -182,6 +182,7 @@ describe('useProjectMemberForm', () => {
         surName: '',
         affiliationId: '',
         affiliationName: '',
+        otherAffiliationName: '',
         email: '',
         projectRoles: '',
       });
@@ -385,6 +386,7 @@ describe('useProjectMemberForm', () => {
         surName: '',
         affiliationId: '',
         affiliationName: '',
+        otherAffiliationName: '',
         email: '',
         projectRoles: '',
       });
@@ -406,6 +408,7 @@ describe('useProjectMemberForm', () => {
         surName: '',
         affiliationId: '',
         affiliationName: '',
+        otherAffiliationName: '',
         email: '',
         projectRoles: '',
       });
@@ -652,6 +655,68 @@ describe('useProjectMemberForm', () => {
           affiliationName: 'Other University',
         })
       );
+    });
+
+    it('should require otherAffiliationName, and only flag that field, when "Other" is selected', async () => {
+      const { result } = renderHook(() => useProjectMemberForm(testProjectId), {
+        wrapper: createWrapper(successMemberRolesMocks),
+      });
+
+      act(() => {
+        result.current.setProjectMember({
+          givenName: 'John',
+          surName: 'Doe',
+          affiliationId: 'other',
+          affiliationName: 'Other',
+          otherAffiliationName: '   ',
+          email: 'john.doe@example.com',
+          orcid: '',
+        });
+        result.current.handleCheckboxChange(['1']);
+      });
+
+      const mockFormEvent = {
+        preventDefault: jest.fn(),
+      } as unknown as React.FormEvent;
+
+      await act(async () => {
+        await result.current.handleFormSubmit(mockFormEvent);
+      });
+
+      expect(mockAddProjectMemberAction).not.toHaveBeenCalled();
+      expect(result.current.fieldErrors.otherAffiliationName).toBe('messaging.errors.otherAffiliationNameRequired');
+      expect(result.current.fieldErrors.affiliationName).toBe('');
+      expect(result.current.errors).toEqual(['messaging.errors.otherAffiliationNameRequired']);
+    });
+
+    it('should not require otherAffiliationName when "Other" is not selected', async () => {
+      const { result } = renderHook(() => useProjectMemberForm(testProjectId), {
+        wrapper: createWrapper(successMemberRolesMocks),
+      });
+
+      act(() => {
+        result.current.setProjectMember({
+          givenName: 'John',
+          surName: 'Doe',
+          affiliationId: '',
+          affiliationName: '',
+          otherAffiliationName: '',
+          email: '',
+          orcid: '',
+        });
+        result.current.handleCheckboxChange(['1']);
+      });
+
+      const mockFormEvent = {
+        preventDefault: jest.fn(),
+      } as unknown as React.FormEvent;
+
+      await act(async () => {
+        await result.current.handleFormSubmit(mockFormEvent);
+      });
+
+      expect(result.current.fieldErrors.affiliationName).toBe('messaging.errors.affiliationRequired');
+      expect(result.current.fieldErrors.otherAffiliationName).toBe('');
     });
 
     it('should handle redirect response from action', async () => {
@@ -1142,6 +1207,7 @@ describe('useProjectMemberForm', () => {
         surName: '',
         affiliationId: '',
         affiliationName: '',
+        otherAffiliationName: '',
         email: '',
         projectRoles: '',
       });

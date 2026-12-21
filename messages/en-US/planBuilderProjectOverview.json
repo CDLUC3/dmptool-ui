@@ -639,6 +639,7 @@
         "projectRolesLoadError": "Project roles could not be loaded. Please try again.",
         "projectRolesRequired": "At least one project role must be selected",
         "affiliationRequired": "Affiliation is required",
+        "otherAffiliationNameRequired": "Other affiliation name is required",
         "searchTermRequired": "Please enter an ORCiD or a URL containing an ORCiD to search",
         "searchLookupFailed": "Unable to look up that ORCiD right now. Please try again, or enter the member details manually below.",
         "valueOrcidRequired": "Please enter a valid ORCiD in the format XXXX-XXXX-XXXX-XXXX or a URL containing an ORCiD"
