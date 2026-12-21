@@ -264,6 +264,7 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed `semver` vulnerability `CVE-2026-137201` [#486]
 - Fixed the Add project member form (`/projects/[projectId]/members/search`) when "Other" is the affiliation: Other Affiliation Name is marked required, the error now shows on that field ("Other affiliation name is required") instead of on Affiliation, and saving again with errors scrolls to the error summary instead of being blocked by the browser's built-in validation (the form now uses `validationBehavior="aria"`) [#486]
 - Fixed required custom questions added by an organization being labelled "Required by funder". They now say "Required by organization" [#606]
 - Fixed project start and end dates on `/projects` and `/admin/projects` showing a day early for users east of UTC, dates and times with no time zone being shifted by the browser's UTC offset, 1 January publication years showing the previous year for users west of UTC, Portuguese dates and times using a 12-hour clock, and template history versions sorting wrongly when the API sends dates as text [#94]

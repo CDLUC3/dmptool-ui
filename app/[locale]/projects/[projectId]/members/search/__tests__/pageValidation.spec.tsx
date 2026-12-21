@@ -83,7 +83,9 @@ describe('ProjectsProjectMembersSearch form validation', () => {
 
     // Second save without changes: invalid fields must not block the submit,
     // so the summary is scrolled to and focused again
-    document.getElementById('firstName')!.focus();
+    act(() => {
+      document.getElementById('firstName')!.focus();
+    });
     await submit();
     expect(screen.getByTestId('error-messages')).toHaveFocus();
     expect(summary.scrollIntoView).toHaveBeenCalledTimes(2);
