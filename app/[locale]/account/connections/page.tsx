@@ -19,6 +19,7 @@ import { useFormatDate } from "@/hooks/useFormatDate";
 import AccountSidebarNav, { AccountSidebarNavPagesEnum } from "@/components/AccountSidebarNav";
 import { authRequest } from "@/utils/authRequest";
 import { useCsrf } from "@/context/CsrfContext";
+import { extractErrors } from "@/utils/errorHandler";
 
 interface Grant {
   id: string;
@@ -142,18 +143,17 @@ const ConnectionsPage: React.FC = () => {
     try {
       const response = await disconnectFromSsoMutation();
       if (!response || !response.data || !response.data.disconnectSSO) {
-        const errorMessage =
-          response?.data?.disconnectSSO?.errors?.general || t("ssoConnectionConnected.ssoDisconnectError");
-        setErrors([errorMessage]);
-      } else if (response.data.disconnectSSO.errors) {
-        const errorMessage =
-          response.data.disconnectSSO.errors.general || t("ssoConnectionConnected.ssoDisconnectError");
-        setErrors([errorMessage]);
+        setErrors([t("ssoConnectionConnected.ssoDisconnectError")]);
       } else {
-        // Successfully disconnected from SSO, refetch the user data to update the UI
-        await refetch();
-        const successMessage = t("ssoConnectionConnected.disconnectSuccess");
-        toast.add(successMessage, { type: "success", timeout: 3000 });
+        const errs: string[] = extractErrors(response.data.disconnectSSO?.errors || {});
+        if (errs.length > 0) {
+          setErrors(errs);
+        } else {
+          // Successfully disconnected from SSO, refetch the user data to update the UI
+          await refetch();
+          const successMessage = t("ssoConnectionConnected.disconnectSuccess");
+          toast.add(successMessage, { type: "success", timeout: 3000 });
+        }
       }
     } catch (err: any) {
       logECS("error", "SSO disconnect error", {
@@ -269,9 +269,9 @@ const ConnectionsPage: React.FC = () => {
       const errorMessage = ssoError === "sso-affiliation-mismatch"
         ? t("ssoConnection.affiliationMismatchError")
         : t("ssoConnection.connectError");
-
       toast.add(errorMessage, { type: "error", timeout: 3000 });
-    } else {
+
+    } else if (wasJustLinkedToSso !== null) {
       // If the query string contains the parameter "linked" but it is not "true", then the SSO connection failed.
       processedSsoCallback.current = true;
       const errorMessage = t("ssoConnection.connectError");
@@ -362,7 +362,7 @@ const ConnectionsPage: React.FC = () => {
                 <ConnectionSection
                   type="sso"
                   isConnected={data?.me?.hasSSO || false}
-                  connectedIdentifier={data?.me?.hasSSO ? data?.me?.affiliation?.displayName : globalT("noLabel")}
+                  connectedIdentifier={data?.me?.hasSSO ? data?.me?.affiliation?.displayName : globalT("form.noLabel")}
                   title={t("ssoConnection.title")}
                   content={t("ssoConnection.content")}
                   btnText={t("ssoConnection.btnText")}

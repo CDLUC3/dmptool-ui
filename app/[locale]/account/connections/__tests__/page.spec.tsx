@@ -333,9 +333,8 @@ describe('ConnectionsPage', () => {
 
   it.each([
     ['has no response', undefined, 'ssoConnectionConnected.ssoDisconnectError'],
-    ['returns no disconnect result', { data: {} }, 'ssoConnectionConnected.ssoDisconnectError'],
+    ['returns no disconnectSSO result', { data: {} }, 'ssoConnectionConnected.ssoDisconnectError'],
     ['returns a general error', { data: { disconnectSSO: { errors: { general: 'Disconnect failed' } } } }, 'Disconnect failed'],
-    ['returns errors without a general message', { data: { disconnectSSO: { errors: {} } } }, 'ssoConnectionConnected.ssoDisconnectError'],
   ])('shows an error when the SSO disconnect $s', async (_description, response, errorMessage) => {
     mockUseQuery.mockReturnValue({
       data: { me: { email: 'person@example.edu', ssoEntityId: 'entity-id', hasSSO: true } },

@@ -1938,6 +1938,8 @@ export type Mutation = {
   updateMetadataStandard?: Maybe<MetadataStandard>;
   /** Update a plan */
   updatePlan?: Maybe<Plan>;
+  /** Mark plan as featured/unfeatured */
+  updatePlanFeatured?: Maybe<Plan>;
   /** Update multiple Plan Fundings passing in an array of projectFundingIds */
   updatePlanFunding?: Maybe<Array<Maybe<PlanFunding>>>;
   /** Chnage a Member's accessLevel on a Plan */
@@ -2613,6 +2615,12 @@ export type MutationUpdateMetadataStandardArgs = {
 
 export type MutationUpdatePlanArgs = {
   input: UpdatePlanInput;
+};
+
+
+export type MutationUpdatePlanFeaturedArgs = {
+  featured: Scalars['Boolean']['input'];
+  planId: Scalars['Int']['input'];
 };
 
 
