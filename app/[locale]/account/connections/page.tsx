@@ -11,7 +11,7 @@ import { useToast } from '@/context/ToastContext';
 import { routePath } from "@/utils/routes";
 import logECS from "@/utils/clientLogger";
 import { useMutation, useQuery } from "@apollo/client/react";
-import { DisconnectFromSsoDocument, MeDocument } from "@/generated/graphql";
+import { DisconnectFromOrcidDocument, DisconnectFromSsoDocument, MeDocument } from "@/generated/graphql";
 import { useSearchParams } from "next/navigation";
 import Loading from "@/components/Loading";
 import ErrorMessages from "@/components/ErrorMessages";
@@ -19,6 +19,7 @@ import { useFormatDate } from "@/hooks/useFormatDate";
 import AccountSidebarNav, { AccountSidebarNavPagesEnum } from "@/components/AccountSidebarNav";
 import { authRequest } from "@/utils/authRequest";
 import { useCsrf } from "@/context/CsrfContext";
+import { extractErrors } from "@/utils/errorHandler";
 
 interface Grant {
   id: string;
@@ -42,9 +43,11 @@ const ConnectionsPage: React.FC = () => {
   const [errors, setErrors] = useState<string[]>([]);
   const [connecting, setConnecting] = useState(false);
   const { data, loading: queryLoading, refetch } = useQuery(MeDocument);
+  const [disconnectFromOrcidMutation, { loading: disconnectOrcidLoading }] = useMutation(DisconnectFromOrcidDocument);
   const [disconnectFromSsoMutation, { loading: disconnectLoading }] = useMutation(DisconnectFromSsoDocument);
   const [isDisconnecting, setIsDisconnecting] = useState(false);
 
+  const processOrcidCallback = useRef(false);
   const processedSsoCallback = useRef(false);
 
   const [grants, setGrants] = useState<Grant[]>([]);
@@ -60,15 +63,11 @@ const ConnectionsPage: React.FC = () => {
     setConnecting(true);
     setErrors([]); // Clear previous errors
 
-    try {
-      // TODO: Implement the actual ORCID connection logic here. This is a placeholder for demonstration purposes.
-      setIsOrcidConnected(true);
-
-      toast.add(t("orcidConnection.connectSuccess"), { type: "success" });
-    } catch (error) {
-      logECS("error", "ORCID connection error", { error });
+    if (process.env.NEXT_PUBLIC_AUTH_ENDPOINT) {
+      window.location.href = `${process.env.NEXT_PUBLIC_AUTH_ENDPOINT}/orcid-passthru`;
+    } else {
+      logECS("error", "No NEXT_PUBLIC_AUTH_ENDPOINT defined!", { url: { path: routePath("account.connections") } });
       setErrors([t("orcidConnection.connectError")]);
-    } finally {
       setConnecting(false);
     }
   };
@@ -80,13 +79,23 @@ const ConnectionsPage: React.FC = () => {
     setErrors([]); // Clear previous errors
 
     try {
-      // TODO: Implement the actual ORCID connection logic here. This is a placeholder for demonstration purposes.
-      setIsOrcidConnected(false);
-
-      toast.add(t("orcidConnectionConnected.disconnectSuccess"), { type: "success" });
+      const response = await disconnectFromOrcidMutation();
+      if (!response || !response.data || !response.data.disconnectOrcid) {
+        setErrors([t("orcidConnectionConnected.disconnectError")]);
+      } else {
+        const errorMessage = response.data.disconnectOrcid.errors?.general;
+        if (errorMessage) {
+          setErrors([errorMessage]);
+        } else if (response.data.disconnectOrcid.orcid) {
+          setErrors([t("orcidConnectionConnected.disconnectError")]);
+        } else {
+          setIsOrcidConnected(false);
+          toast.add(t("orcidConnectionConnected.disconnectSuccess"), { type: "success" });
+        }
+      }
     } catch (error) {
       logECS("error", "ORCID disconnection error", { error });
-      setErrors([t("orcidConnection.connectError")]);
+      setErrors([t("orcidConnectionConnected.disconnectError")]);
     } finally {
       setIsDisconnecting(false);
     }
@@ -134,18 +143,17 @@ const ConnectionsPage: React.FC = () => {
     try {
       const response = await disconnectFromSsoMutation();
       if (!response || !response.data || !response.data.disconnectSSO) {
-        const errorMessage =
-          response?.data?.disconnectSSO?.errors?.general || t("ssoConnectionConnected.ssoDisconnectError");
-        setErrors([errorMessage]);
-      } else if (response.data.disconnectSSO.errors) {
-        const errorMessage =
-          response.data.disconnectSSO.errors.general || t("ssoConnectionConnected.ssoDisconnectError");
-        setErrors([errorMessage]);
+        setErrors([t("ssoConnectionConnected.ssoDisconnectError")]);
       } else {
-        // Successfully disconnected from SSO, refetch the user data to update the UI
-        await refetch();
-        const successMessage = t("ssoConnectionConnected.disconnectSuccess");
-        toast.add(successMessage, { type: "success", timeout: 3000 });
+        const errs: string[] = extractErrors(response.data.disconnectSSO?.errors || {});
+        if (errs.length > 0) {
+          setErrors(errs);
+        } else {
+          // Successfully disconnected from SSO, refetch the user data to update the UI
+          await refetch();
+          const successMessage = t("ssoConnectionConnected.disconnectSuccess");
+          toast.add(successMessage, { type: "success", timeout: 3000 });
+        }
       }
     } catch (err: any) {
       logECS("error", "SSO disconnect error", {
@@ -239,24 +247,55 @@ const ConnectionsPage: React.FC = () => {
 
   useEffect(() => {
     if (data && data?.me?.id) {
+      setIsOrcidConnected(Boolean(data?.me?.orcid));
+
       void fetchGrants();
     }
   }, [data]);
 
   useEffect(() => {
-    if (processedSsoCallback.current) return;
+    if (processedSsoCallback.current || processOrcidCallback.current) return;
 
     // If the query string contains the parameter "linked=true", then the user has just linked their account to an SSO
     // provider. Show a success toast and remove the query parameter from the URL.
-    const wasJustLinkedToSso: boolean = searchParams.get("linked") === "true";
-    if (wasJustLinkedToSso) {
+    const wasJustLinkedToSso: string | null = searchParams.get("linked");
+    const ssoError: string | null = searchParams.get("error");
+    if (wasJustLinkedToSso === "true") {
       processedSsoCallback.current = true;
       const successMessage = t("ssoConnection.connectSuccess");
       toast.add(successMessage, { type: "success", timeout: 3000 });
 
+    } else if (wasJustLinkedToSso !== null && ssoError !== null) {
+      const errorMessage = ssoError === "sso-affiliation-mismatch"
+        ? t("ssoConnection.affiliationMismatchError")
+        : t("ssoConnection.connectError");
+      toast.add(errorMessage, { type: "error", timeout: 3000 });
+
+    } else if (wasJustLinkedToSso !== null) {
+      // If the query string contains the parameter "linked" but it is not "true", then the SSO connection failed.
+      processedSsoCallback.current = true;
+      const errorMessage = t("ssoConnection.connectError");
+      toast.add(errorMessage, { type: "error", timeout: 3000 });
+    }
+
+    const wasJustLinkedToOrcid: string | null = searchParams.get("linked-orcid");
+    if (wasJustLinkedToOrcid === "true") {
+      processOrcidCallback.current = true;
+      setIsOrcidConnected(true);
+      const successMessage = t("orcidConnection.connectSuccess");
+      toast.add(successMessage, { type: "success", timeout: 3000 });
+
+    } else if (wasJustLinkedToOrcid !== null) {
+      processOrcidCallback.current = true;
+      const errorMessage = t("orcidConnection.connectError");
+      toast.add(errorMessage, { type: "error", timeout: 3000 });
+    }
+
+    if (wasJustLinkedToSso || wasJustLinkedToOrcid) {
       // Remove the query parameter from the URL after showing the toast
       const params = new URLSearchParams(searchParams.toString());
       params.delete("linked");
+      params.delete("linked-orcid");
 
       const queryString: string = params.toString();
       const pathname: string = routePath("account.connections");
@@ -269,7 +308,7 @@ const ConnectionsPage: React.FC = () => {
   }, []);
 
   // Show loading message on first page load when getting user
-  const loading = queryLoading || disconnectLoading || connecting;
+  const loading = queryLoading || disconnectOrcidLoading || disconnectLoading || connecting;
   if (loading) {
     return (
       <Loading
@@ -323,7 +362,7 @@ const ConnectionsPage: React.FC = () => {
                 <ConnectionSection
                   type="sso"
                   isConnected={data?.me?.hasSSO || false}
-                  connectedIdentifier={data?.me?.hasSSO ? data?.me?.affiliation?.displayName : globalT("noLabel")}
+                  connectedIdentifier={data?.me?.hasSSO ? data?.me?.affiliation?.displayName : globalT("form.noLabel")}
                   title={t("ssoConnection.title")}
                   content={t("ssoConnection.content")}
                   btnText={t("ssoConnection.btnText")}

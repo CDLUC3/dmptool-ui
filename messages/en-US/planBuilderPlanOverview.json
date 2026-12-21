@@ -106,6 +106,7 @@
         "buttonNext": "Next: Set visibility",
         "visibilityTitle": "Publish: set visibility",
         "visibilityDescription": "Great, publishing your plan has many benefits.",
+        "visibilityDescriptionWithOrcid": "Great, publishing your plan has many benefits including linking it to your ORCID and making it more discoverable.",
         "visibilityOptionsTitle": "Set the visibility of your plan",
         "visibilityOptions": {
           "public": {

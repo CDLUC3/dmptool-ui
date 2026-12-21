@@ -1,4 +1,7 @@
 ## Added
+- Added handlers for connection and disconnecting ORCID from the user's Connections page
+- Added slightly different message to the "Publish Plan" modal that lets the user know that the Plan will be added to their ORCID record if they have a valid ORCID connection
+- Added handling for failed SSO and ORCID connections.
 - Added the authoring organization's acronym as a prefix to research output field help text (e.g. "CDL: …") [#38]
 - Added a confirmation dialog for archiving a template, an Archived templates page (`/template/archived`), and unarchiving from an archived template's page. Archiving is kept in localStorage until the API supports it (`archivedTemplatesTempStub.ts`) [#84]
 - Hooked up the org bar (`SubHeader`) to the user's organization logo, links and contact email, with a "More" toggle for extra links [#349]
