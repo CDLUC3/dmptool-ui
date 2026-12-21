@@ -640,6 +640,7 @@
         "projectRolesLoadError": "Papéis de projeto não puderam ser carregados. Por favor tente novamente.",
         "projectRolesRequired": "Pelo menos uma função do projeto deve ser selecionada",
         "affiliationRequired": "Afiliação é necessária",
+        "otherAffiliationNameRequired": "O nome da outra afiliação é obrigatório",
         "searchTermRequired": "Por favor, informe um ORCiD ou um URL contendo um ORCiD para pesquisar",
         "searchLookupFailed": "Não foi possível procurar por esse ORCiD agora. Tente novamente ou digite os detalhes do membro manualmente abaixo.",
         "valueOrcidRequired": "Por favor, digite um ORCiD válido no formato XXXX-XXXX-XXXX-XXXX ou uma URL contendo um ORCiD"

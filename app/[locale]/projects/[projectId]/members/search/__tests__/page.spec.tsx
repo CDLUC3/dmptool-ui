@@ -28,11 +28,23 @@ jest.mock('@/i18n/routing', () => ({
 jest.mock('../hooks/useCollaboratorSearch');
 jest.mock('../hooks/useProjectMemberForm');
 
+// Return a suggestion so the typeahead shows its "Other" option
+jest.mock('@/components/Form/TypeAheadWithOther', () => ({
+  ...jest.requireActual('@/components/Form/TypeAheadWithOther'),
+  useAffiliationSearch: jest.fn(() => ({
+    suggestions: [{ id: '1', displayName: 'Suggested University', uri: 'https://ror.org/test' }],
+    handleSearch: jest.fn(),
+    isSearching: false,
+    searchError: null,
+  })),
+}));
+
 // Mock react-aria-components Form to avoid requestSubmit issues
 jest.mock('react-aria-components', () => ({
   ...jest.requireActual('react-aria-components'),
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any  
-  Form: ({ children, onSubmit, ...props }: any) => (
+  // validationBehavior is pulled out so it isn't passed to the DOM <form>
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
+  Form: ({ children, onSubmit, validationBehavior, ...props }: any) => (
     < form {...props} onSubmit={(e) => {
       e.preventDefault();
       if (onSubmit) onSubmit(e);
@@ -96,6 +108,7 @@ describe('ProjectsProjectMembersSearch Integration Tests', () => {
       surName: '',
       affiliationId: '',
       affiliationName: '',
+      otherAffiliationName: '',
       email: '',
       projectRoles: '',
     },
@@ -390,6 +403,82 @@ describe('ProjectsProjectMembersSearch Integration Tests', () => {
 
       expect(mockSetProjectMember).not.toHaveBeenCalled();
       expect(screen.getByRole('button', { name: 'ariaSelectSearchResult' })).toBeInTheDocument();
+    });
+  });
+
+  describe('Field validation errors', () => {
+    const selectOtherAffiliation = () => {
+      const affiliationInput = document.querySelector<HTMLInputElement>('input[name="affiliation"]')!;
+      fireEvent.focus(affiliationInput);
+      fireEvent.click(screen.getByRole('option', { name: 'Other' }));
+    };
+
+    it('should mark Other Affiliation Name as required', () => {
+      render(
+        <MockedProvider>
+          <ProjectsProjectMembersSearch />
+        </MockedProvider>
+      );
+
+      selectOtherAffiliation();
+
+      const otherInput = document.getElementById('otherAffiliationName')!;
+      const label = document.querySelector('label[for="otherAffiliationName"]')!;
+      expect(otherInput).toBeInTheDocument();
+      expect(label).toHaveTextContent('labels.otherAffiliationName');
+      expect(within(label as HTMLElement).getByText(/required/)).toBeInTheDocument();
+    });
+
+    it('should show the error on Other Affiliation Name, not on Affiliation', () => {
+      const { rerender } = render(
+        <MockedProvider>
+          <ProjectsProjectMembersSearch />
+        </MockedProvider>
+      );
+
+      selectOtherAffiliation();
+
+      mockUseProjectMemberForm.mockReturnValue({
+        ...defaultProjectMemberForm,
+        errors: ['messaging.errors.otherAffiliationNameRequired'],
+        fieldErrors: {
+          ...defaultProjectMemberForm.fieldErrors,
+          otherAffiliationName: 'messaging.errors.otherAffiliationNameRequired',
+        },
+      });
+
+      rerender(
+        <MockedProvider>
+          <ProjectsProjectMembersSearch />
+        </MockedProvider>
+      );
+
+      const otherInput = document.getElementById('otherAffiliationName')!;
+      expect(otherInput).toHaveAttribute('aria-describedby', 'otherAffiliationName-error');
+      expect(document.getElementById('otherAffiliationName-error')).toHaveTextContent('messaging.errors.otherAffiliationNameRequired');
+      expect(screen.queryByText('messaging.errors.affiliationRequired')).not.toBeInTheDocument();
+    });
+
+    it('should scroll to and focus the error summary when there are field errors', () => {
+      mockUseProjectMemberForm.mockReturnValue({
+        ...defaultProjectMemberForm,
+        errors: ['messaging.errors.surNameRequired', 'messaging.errors.projectRolesRequired'],
+        fieldErrors: {
+          ...defaultProjectMemberForm.fieldErrors,
+          surName: 'messaging.errors.surNameRequired',
+          projectRoles: 'messaging.errors.projectRolesRequired',
+        },
+      });
+
+      render(
+        <MockedProvider>
+          <ProjectsProjectMembersSearch />
+        </MockedProvider>
+      );
+
+      const summary = screen.getByTestId('error-messages');
+      expect(summary).toHaveFocus();
+      expect(summary.scrollIntoView).toHaveBeenCalled();
     });
   });
 
