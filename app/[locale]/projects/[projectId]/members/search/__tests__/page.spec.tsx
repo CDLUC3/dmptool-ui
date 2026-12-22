@@ -43,8 +43,8 @@ jest.mock('@/components/Form/TypeAheadWithOther', () => ({
 jest.mock('react-aria-components', () => ({
   ...jest.requireActual('react-aria-components'),
   // validationBehavior is pulled out so it isn't passed to the DOM <form>
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
-  Form: ({ children, onSubmit, validationBehavior, ...props }: any) => (
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  Form: ({ children, onSubmit, validationBehavior: _validationBehavior, ...props }: any) => (
     < form {...props} onSubmit={(e) => {
       e.preventDefault();
       if (onSubmit) onSubmit(e);
