@@ -14,7 +14,6 @@ query TemplateVersions($templateId: Int!) {
       affiliation {
         displayName
       }
-      modified
     }
   }
 }
