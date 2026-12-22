@@ -13,6 +13,8 @@ import { ModalOverlayComponent } from '../ModalOverlayComponent';
 import { DmpIcon } from '@/components/Icons';
 import styles from './connectionSection.module.scss';
 
+const ORCID_URL: string = process.env.ORCID_URL || "https://sandbox.orcid.org/";
+
 type ConnectionType = 'orcid' | 'sso' | 'oauth';
 
 interface ConnectionSectionProps {
@@ -32,9 +34,6 @@ interface ConnectionSectionProps {
 
 type CloseFunction = () => void;
 type HandleDisconnectFunction = (e: PressEvent, close: CloseFunction) => void;
-
-const ORCID_PLACEHOLDER_ID = '0000-0001-2345-6789';
-const SSO_PLACEHOLDER_INSTITUTION = 'Example University';
 
 const ConnectionSection = ({
   type,
@@ -61,23 +60,19 @@ const ConnectionSection = ({
     close();
   };
 
-  const resolvedIdentifier = connectedIdentifier ?? (
-    type === 'orcid' ? ORCID_PLACEHOLDER_ID : SSO_PLACEHOLDER_INSTITUTION
-  );
-
-  const orcidUrl = `https://orcid.org/${resolvedIdentifier}`;
-
   if (isConnected) {
     return (
       <div className={styles.connectionSection}>
         <h2 className="h3">{title}</h2>
-        {content && (
-          <p dangerouslySetInnerHTML={{ __html: content }} />
-        )}
+        {content && <p dangerouslySetInnerHTML={{ __html: content }} />}
 
-        <div className={styles.connectedRow} role="group" aria-label={title}>
+        <div
+          className={styles.connectedRow}
+          role="group"
+          aria-label={title}
+        >
           <div className={styles.connectedDetails}>
-            {type === 'orcid' && btnImageUrl && (
+            {type === "orcid" && btnImageUrl && (
               <Image
                 src={btnImageUrl}
                 className={styles.connectedLogo}
@@ -86,23 +81,29 @@ const ConnectionSection = ({
                 alt=""
               />
             )}
-            {type === 'orcid' ? (
+            {type === "orcid" ? (
               <a
-                href={orcidUrl}
+                href={connectedIdentifier}
                 className={styles.connectedLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${resolvedIdentifier}, ${tGlobal('opensInNewTab')}`}
+                aria-label={`${connectedIdentifier?.replace(ORCID_URL, "")}, ${tGlobal("opensInNewTab")}`}
               >
-                <span className={styles.connectedLinkShort} aria-hidden="true">
-                  {resolvedIdentifier}
+                <span
+                  className={styles.connectedLinkShort}
+                  aria-hidden="true"
+                >
+                  {connectedIdentifier?.replace(ORCID_URL, "")}
                 </span>
-                <span className={styles.connectedLinkFull} aria-hidden="true">
-                  {orcidUrl}
+                <span
+                  className={styles.connectedLinkFull}
+                  aria-hidden="true"
+                >
+                  {connectedIdentifier}
                 </span>
               </a>
-            ) : type === 'sso' ? (
-              <span className={styles.connectedIdentifier}>{resolvedIdentifier}</span>
+            ) : type === "sso" ? (
+              <span className={styles.connectedIdentifier}>{connectedIdentifier}</span>
             ) : (
               <span className={styles.connectedIdentifier}>{connectionText}</span>
             )}
@@ -131,7 +132,7 @@ const ConnectionSection = ({
               <ModalOverlayComponent
                 heading={t(`${connectedTranslationScope}.disconnectConfirmTitle`)}
                 content={t(`${connectedTranslationScope}.disconnectConfirmMessage`, { clientName: title })}
-                btnSecondaryText={t('btnCancel')}
+                btnSecondaryText={t("btnCancel")}
                 btnPrimaryText={t(`${connectedTranslationScope}.disconnect`)}
                 onPressAction={handleDisconnect}
               />

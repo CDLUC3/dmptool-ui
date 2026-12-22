@@ -1,4 +1,7 @@
 ## Added
+- Added handlers for connection and disconnecting ORCID from the user's Connections page
+- Added slightly different message to the "Publish Plan" modal that lets the user know that the Plan will be added to their ORCID record if they have a valid ORCID connection
+- Added handling for failed SSO and ORCID connections.
 - Added the authoring organization's acronym as a prefix to research output field help text (e.g. "CDL: …") [#38]
 - Added a confirmation dialog for archiving a template, an Archived templates page (`/template/archived`), and unarchiving from an archived template's page. Archiving is kept in localStorage until the API supports it (`archivedTemplatesTempStub.ts`) [#84]
 - Hooked up the org bar (`SubHeader`) to the user's organization logo, links and contact email, with a "More" toggle for extra links [#349]
@@ -265,6 +268,8 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed `semver` vulnerability `CVE-2026-137201` [#486]
+- Fixed the Add project member form (`/projects/[projectId]/members/search`) when "Other" is the affiliation: Other Affiliation Name is marked required, the error now shows on that field ("Other affiliation name is required") instead of on Affiliation, and saving again with errors scrolls to the error summary instead of being blocked by the browser's built-in validation (the form now uses `validationBehavior="aria"`) [#486]
 - Fixed required custom questions added by an organization being labelled "Required by funder". They now say "Required by organization" [#606]
 - Fixed project start and end dates on `/projects` and `/admin/projects` showing a day early for users east of UTC, dates and times with no time zone being shifted by the browser's UTC offset, 1 January publication years showing the previous year for users west of UTC, Portuguese dates and times using a 12-hour clock, and template history versions sorting wrongly when the API sends dates as text [#94]
 - Fixed the Organization Details logo upload saying the size limit is 5MB instead of 2MB [#349]

@@ -106,6 +106,7 @@
         "buttonNext": "itens podem ser corrigidos",
         "visibilityTitle": "Publicação: definir visibilidade",
         "visibilityDescription": "Ótimo, a publicação do seu plano traz muitos benefícios.",
+        "visibilityDescriptionWithOrcid": "Ótimo, a publicação do seu plano traz muitos benefícios, incluindo o link com o seu ORCID e tornando-o mais descoberto.",
         "visibilityOptionsTitle": "Definir a visibilidade do seu plano",
         "visibilityOptions": {
           "public": {

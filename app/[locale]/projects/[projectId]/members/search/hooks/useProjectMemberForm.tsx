@@ -50,6 +50,7 @@ export const useProjectMemberForm = (projectId: string) => {
     surName: '',
     affiliationId: '',
     affiliationName: '',
+    otherAffiliationName: '',
     email: '',
     projectRoles: '',
   });
@@ -69,6 +70,7 @@ export const useProjectMemberForm = (projectId: string) => {
       surName: '',
       affiliationId: '',
       affiliationName: '',
+      otherAffiliationName: '',
       email: '',
       projectRoles: '',
     });
@@ -109,16 +111,15 @@ export const useProjectMemberForm = (projectId: string) => {
       !value.trim() ? t('messaging.errors.givenNameRequired') : '',
     surName: (value: string) =>
       !value.trim() ? t('messaging.errors.surNameRequired') : '',
-    affiliationName: () => {
-      if (projectMember.affiliationId === 'other') {
-        return !projectMember.otherAffiliationName.trim()
-          ? t('messaging.errors.affiliationRequired')
-          : '';
-      }
-      return !projectMember.affiliationName.trim()
+    affiliationName: () =>
+      !projectMember.affiliationName.trim()
         ? t('messaging.errors.affiliationRequired')
-        : '';
-    },
+        : '',
+    // Only required when "Other" is selected in the affiliation field
+    otherAffiliationName: () =>
+      projectMember.affiliationId === 'other' && !projectMember.otherAffiliationName.trim()
+        ? t('messaging.errors.otherAffiliationNameRequired')
+        : '',
     email: (value: string) =>
       value.trim() && !EMAIL_REGEX.test(value)
         ? t('messaging.errors.invalidEmail')
@@ -135,6 +136,7 @@ export const useProjectMemberForm = (projectId: string) => {
       givenName: validationRules.givenName(projectMember.givenName),
       surName: validationRules.surName(projectMember.surName),
       affiliationName: validationRules.affiliationName(),
+      otherAffiliationName: validationRules.otherAffiliationName(),
       affiliationId: '', // No validation for affiliationId to avoid duplicate errors
       email: validationRules.email(projectMember.email),
       projectRoles: validationRules.roles(roles),
