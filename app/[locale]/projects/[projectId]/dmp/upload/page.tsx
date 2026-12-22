@@ -28,7 +28,7 @@ import {
 import {
   FlowActions,
   FlowAwareLayout,
-  nextPath,
+  flowPath,
   useCreateProjectFlow,
 } from '@/components/CreateProjectFlow';
 import ErrorMessages from '@/components/ErrorMessages';
@@ -106,7 +106,7 @@ const PlanCreateUpload = () => {
       }
 
       router.push(inFlow
-        ? nextPath({ from: 'planUpload' }, flow, projectId, { planId: plan.id })
+        ? flowPath('complete', flow, projectId, { planId: plan.id })
         : routePath('projects.dmp.show', { projectId, dmpId: plan.id }));
     } catch (err) {
       handleApolloError(err, 'PlanCreateUpload.handleSubmit');

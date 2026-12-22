@@ -22,7 +22,7 @@ import {
 import {
   FlowActions,
   FlowAwareLayout,
-  nextPath,
+  flowPath,
   useCreateProjectFlow,
 } from '@/components/CreateProjectFlow';
 
@@ -36,10 +36,10 @@ const ProjectsProjectPlanNew = () => {
   const { inFlow, flow } = useCreateProjectFlow();
 
   const REDIRECT_TO_DMP_CREATE = inFlow
-    ? nextPath({ from: 'planStart', plan: 'create' }, flow, projectId)
+    ? flowPath('planCreate', flow, projectId)
     : routePath('projects.dmp.create', { projectId });
   const REDIRECT_TO_DMP_UPLOAD = inFlow
-    ? nextPath({ from: 'planStart', plan: 'upload' }, flow, projectId)
+    ? flowPath('planUpload', flow, projectId)
     : routePath('projects.dmp.upload', { projectId });
 
   // Localization keys

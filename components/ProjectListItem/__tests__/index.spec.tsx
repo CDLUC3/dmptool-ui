@@ -92,7 +92,7 @@ describe("ProjectListItem", () => {
     expect(screen.getByRole("heading", { level: 3, name: "plansInProject" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "createNewDmpInProject" })).toHaveAttribute(
       "href",
-      expect.stringContaining("/projects/42/dmp/start"),
+      expect.stringContaining("/projects/42/dmp/create"),
     );
 
     const table = screen.getByRole("table");

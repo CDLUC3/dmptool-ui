@@ -274,7 +274,7 @@ const ProjectsProjectDetail = () => {
           });
         } else {
           startTransition(() => {
-            router.push(routePath('projects.dmp.start', { projectId }));
+            router.push(routePath('projects.dmp.create', { projectId }));
           });
         }
       }

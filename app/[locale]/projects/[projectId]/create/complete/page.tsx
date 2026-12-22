@@ -101,7 +101,7 @@ const ProjectsCreateProjectSetupComplete = () => {
                 </TransitionLink>
               ) : (
                 <TransitionLink
-                  href={flowPath('planStart', DEFAULT_FLOW, projectId)}
+                  href={flowPath('planCreate', DEFAULT_FLOW, projectId)}
                   className="button-link button--primary"
                 >
                   {Flow('complete.createFirstPlan')}

@@ -39,7 +39,7 @@ function ProjectListItem({ item, isReadOnly, ...rest }: ProjectListItemProps) {
 
   const createPlanLink =
     item.createPlanLink ??
-    (item.id != null ? routePath("projects.dmp.start", { projectId: item.id }) : undefined);
+    (item.id != null ? routePath("projects.dmp.create", { projectId: item.id }) : undefined);
 
   const funderLabel = hasFunding
     ? funders.length > 1

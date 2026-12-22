@@ -640,7 +640,7 @@ describe('ProjectsProjectDetail inside the create flow', () => {
       fireEvent.click(screen.getByRole('button', { name: 'buttons.next' }));
     });
 
-    expect(mockRouter.push).toHaveBeenCalledWith('/projects/1/dmp/start?intent=plan');
+    expect(mockRouter.push).toHaveBeenCalledWith('/projects/1/dmp/create?intent=plan');
   });
 
   it('does not offer the standalone project search inside the flow, even for an API funder', () => {

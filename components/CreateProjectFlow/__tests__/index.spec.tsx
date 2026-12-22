@@ -125,7 +125,7 @@ describe('CreateProjectFlow', () => {
 
     it('starts a new project or goes straight to the plan for an existing one', () => {
       expect(nextScreen({ from: 'startPlan', project: 'new' }, DEFAULT_FLOW)).toBe('createProject');
-      expect(nextScreen({ from: 'startPlan', project: 'existing' }, DEFAULT_FLOW)).toBe('planStart');
+      expect(nextScreen({ from: 'startPlan', project: 'existing' }, DEFAULT_FLOW)).toBe('planCreate');
       expect(nextScreen({ from: 'createProject' }, DEFAULT_FLOW)).toBe('funder');
     });
 
@@ -153,14 +153,11 @@ describe('CreateProjectFlow', () => {
 
     it('ends project-only setup after details and continues to the plan otherwise', () => {
       expect(nextScreen({ from: 'projectDetails' }, projectFlow)).toBe('complete');
-      expect(nextScreen({ from: 'projectDetails' }, DEFAULT_FLOW)).toBe('planStart');
+      expect(nextScreen({ from: 'projectDetails' }, DEFAULT_FLOW)).toBe('planCreate');
     });
 
-    it('creates or uploads the plan, then completes', () => {
-      expect(nextScreen({ from: 'planStart', plan: 'create' }, DEFAULT_FLOW)).toBe('planCreate');
-      expect(nextScreen({ from: 'planStart', plan: 'upload' }, DEFAULT_FLOW)).toBe('planUpload');
+    it('completes after the plan is created', () => {
       expect(nextScreen({ from: 'planCreate' }, DEFAULT_FLOW)).toBe('complete');
-      expect(nextScreen({ from: 'planUpload' }, DEFAULT_FLOW)).toBe('complete');
     });
   });
 
