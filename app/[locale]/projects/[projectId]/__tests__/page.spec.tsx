@@ -470,26 +470,15 @@ describe('Read-only mode', () => {
     setupMocks(null, readOnlyProjectData);
   });
 
-  it('should render disabled Upload and Create New buttons when isReadOnly', () => {
+  it('should render a disabled Create New button and no Upload button when isReadOnly', () => {
     render(<ProjectOverviewPage />);
 
-    const uploadButton = screen.getByRole('button', { name: 'upload' });
     const createNewButton = screen.getByRole('button', { name: 'createNew' });
 
-    expect(uploadButton).toHaveAttribute('aria-disabled', 'true');
-    expect(uploadButton).toHaveClass('disabled-button-look');
     expect(createNewButton).toHaveAttribute('aria-disabled', 'true');
     expect(createNewButton).toHaveClass('disabled-button-look');
-  });
-
-  it('should show popover message when disabled Upload button is clicked', async () => {
-    render(<ProjectOverviewPage />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
-
-    await waitFor(() => {
-      expect(screen.getByText('messages.readOnlyLinkMessage')).toBeInTheDocument();
-    });
+    // Plan upload is postponed until Phase 2
+    expect(screen.queryByRole('button', { name: 'upload' })).not.toBeInTheDocument();
   });
 
   it('should show popover message when disabled Create New button is clicked', async () => {
@@ -533,13 +522,14 @@ describe('Read-only mode', () => {
     expect(screen.queryByRole('link', { name: 'status.collaboration.link_text' })).not.toBeInTheDocument();
   });
 
-  it('should render active Upload and Create New links when isReadOnly is false', () => {
+  it('should render an active Create New link and no Upload link when isReadOnly is false', () => {
     // Override back to non-readonly project
     setupMocks();
 
     render(<ProjectOverviewPage />);
 
-    expect(screen.getByRole('link', { name: 'uploadPlan' })).toBeInTheDocument();
+    // Plan upload is postponed until Phase 2
+    expect(screen.queryByRole('link', { name: 'uploadPlan' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'createNewPlan' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'upload' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'createNew' })).not.toBeInTheDocument();

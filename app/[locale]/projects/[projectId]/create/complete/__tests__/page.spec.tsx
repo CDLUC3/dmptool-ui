@@ -84,7 +84,7 @@ describe('ProjectsCreateProjectSetupComplete', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'complete.projectTitle' })).toBeInTheDocument();
     expect(document.getElementById('setup-complete-summary')).toHaveTextContent('[title:Coastal Ocean Processes]');
     expect(screen.getByRole('link', { name: 'complete.createFirstPlan' }))
-      .toHaveAttribute('href', '/projects/5/dmp/start?intent=plan');
+      .toHaveAttribute('href', '/projects/5/dmp/create?intent=plan');
     expect(screen.getByRole('link', { name: 'complete.overviewHintProject.link' }))
       .toHaveAttribute('href', '/projects/5');
     expect(screen.queryByTestId('create-flow-back')).not.toBeInTheDocument();

@@ -69,7 +69,7 @@ describe('ProjectsStartPlan', () => {
     });
   });
 
-  it('lists existing projects and goes to plan start for the chosen one', async () => {
+  it('lists existing projects and goes to plan create for the chosen one', async () => {
     render(<ProjectsStartPlan />);
     fireEvent.click(screen.getByLabelText('startPlan.yesExisting'));
 
@@ -84,7 +84,7 @@ describe('ProjectsStartPlan', () => {
     clickNext();
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith('/projects/11/dmp/start?intent=plan&from=existing');
+      expect(mockPush).toHaveBeenCalledWith('/projects/11/dmp/create?intent=plan&from=existing');
     });
   });
 

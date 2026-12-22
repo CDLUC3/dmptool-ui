@@ -331,30 +331,6 @@ const ProjectOverviewPage: React.FC = () => {
               >
                 {!isReadOnly ? (
                   <Link
-                    href={`/projects/${projectId}/dmp/upload`}
-                    className="react-aria-Button secondary"
-                    aria-label={ProjectOverview("uploadPlan")}
-                  >
-                    {ProjectOverview("upload")}
-                  </Link>
-                ) : (
-                  <DialogTrigger>
-                    <Button
-                      className="disabled-button-look"
-                      type="button"
-                      aria-disabled={true}
-                    >
-                      {ProjectOverview("upload")}
-                    </Button>
-                    <Popover placement="bottom" className="popover--inverse">
-                      <Dialog aria-label={ProjectOverview("messages.readOnlyLinkMessage")} className="popoverContent">
-                        {ProjectOverview("messages.readOnlyLinkMessage")}
-                      </Dialog>
-                    </Popover>
-                  </DialogTrigger>
-                )}
-                {!isReadOnly ? (
-                  <Link
                     href={`/projects/${projectId}/dmp/create`}
                     className="react-aria-Button react-aria-Button--primary"
                     aria-label={ProjectOverview("createNewPlan")}

@@ -111,13 +111,15 @@ export type FlowStep =
   | { from: 'projectSearch'; project: 'imported' }
   | { from: 'projectSearch'; project: 'manual'; projectFundingId: string | number }
   | { from: 'fundingDetails' | 'fundingAdd' | 'projectDetails' }
-  | { from: 'planStart'; plan: 'create' | 'upload' }
-  | { from: 'planCreate' | 'planUpload' };
+  | { from: 'planCreate' };
 
+// Plan upload is postponed until Phase 2, so the flow skips the planStart (create vs. upload) screen
+// and goes straight to planCreate. The planStart and planUpload screens stay in FLOW_SCREENS so their
+// pages still render, but no step leads to them.
 export function nextScreen(step: FlowStep, flow: FlowState): FlowScreen {
   switch (step.from) {
     case 'startPlan':
-      return step.project === 'existing' ? 'planStart' : 'createProject';
+      return step.project === 'existing' ? 'planCreate' : 'createProject';
     case 'createProject':
       return 'funder';
     case 'funder':
@@ -131,11 +133,8 @@ export function nextScreen(step: FlowStep, flow: FlowState): FlowScreen {
     case 'fundingAdd':
       return 'projectDetails';
     case 'projectDetails':
-      return flow.intent === 'project' ? 'complete' : 'planStart';
-    case 'planStart':
-      return step.plan === 'upload' ? 'planUpload' : 'planCreate';
+      return flow.intent === 'project' ? 'complete' : 'planCreate';
     case 'planCreate':
-    case 'planUpload':
       return 'complete';
   }
 }

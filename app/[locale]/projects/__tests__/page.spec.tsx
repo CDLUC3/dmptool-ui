@@ -1238,7 +1238,7 @@ describe("ProjectsListPage", () => {
     expect(screen.getByRole("heading", { name: "ProjectOverview.plansInProject" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "ProjectOverview.createNewDmpInProject" })).toHaveAttribute(
       "href",
-      expect.stringContaining("/projects/1/dmp/start"),
+      expect.stringContaining("/projects/1/dmp/create"),
     );
     // Plans are empty in this mock fixture, so the empty state is shown
     expect(screen.getAllByText("ProjectOverview.noPlansYet").length).toBeGreaterThan(0);

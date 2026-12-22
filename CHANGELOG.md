@@ -108,6 +108,7 @@
 - Added `UpdateAffiliation` and `AffiliationById` queries [#203]
 
 ## Updated
+- Hid plan upload until Phase 2: "Create your first plan", the create-project flow, the project list and project details now go straight to creating a plan (`/dmp/create`), skipping the create-or-upload choice (`/dmp/start`). The "Upload plan" button was removed from the project overview. The `/dmp/start` and `/dmp/upload` pages are kept but no longer linked [#746]
 - Added missing `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md` to development branch and updated content in `CONTRIBUTING.md` file.
 - Changed the empty funding text on plan cards, the projects list, and the Project and Plan Overview funding boxes from "No funder selected" to "No funder added", and translated it in pt-BR [#703]
 - After login and SSO, users are sent to the page for their role instead of always to `/projects`: researchers to `/projects`, org admins to `/admin/projects` and super admins to `/admin`. `proxy.ts` redirects the new `/dashboard` route to the page for the role in the access token [#671]
