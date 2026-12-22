@@ -349,6 +349,7 @@
 - Fixed issue with Feedback Notification headers displaying for any collaborator on the Plan Overview, Section and Question pages. It should only display to Org Admins and Super Admins. Added shared isOrgAdmin hook for pages. [#249]
 
 ## Removed
+- Removed unnecessary fields from the GraphQL mutations and queries
 - Removed the `useResendEmailConfirmation` stand-in hook. It was replaced by `useSendEmailConfirmation`, which calls `dmptool-auth` directly [#106]
 - Removed Cypress, its config and its tests, which were replaced by Playwright [#559]
 - Removed the old `QuestionPreview` pop-up and `QuestionView` component, replaced by the new preview mode [#65]
