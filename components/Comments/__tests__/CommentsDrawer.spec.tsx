@@ -51,7 +51,7 @@ const mergedComments: MergedComment[] = [
     type: "answer",
     isAnswerComment: true,
     isFeedbackComment: false,
-    user: { __typename: "User", id: 7, givenName: "UCD", surName: "Researcher" },
+    user: { __typename: "UserSummary", id: 7, givenName: "UCD", surName: "Researcher" },
     PlanFeedback: null,
   },
   {
@@ -64,7 +64,7 @@ const mergedComments: MergedComment[] = [
     type: "feedback",
     isAnswerComment: false,
     isFeedbackComment: true,
-    user: { __typename: "User", id: 1, givenName: "Super", surName: "Admin" },
+    user: { __typename: "UserSummary", id: 1, givenName: "Super", surName: "Admin" },
     PlanFeedback: null,
   },
 ];

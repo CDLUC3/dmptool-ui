@@ -32,7 +32,7 @@ const mockComments: MergedComment[] = [
     isAnswerComment: true,
     isFeedbackComment: false,
     user: {
-      __typename: "User",
+      __typename: "UserSummary",
       id: 7,
       givenName: "John",
       surName: "Doe"
@@ -50,7 +50,7 @@ const mockComments: MergedComment[] = [
     isAnswerComment: false,
     isFeedbackComment: true,
     user: {
-      __typename: "User",
+      __typename: "UserSummary",
       id: 1,
       givenName: "Admin",
       surName: "User"
@@ -68,7 +68,7 @@ const mockComments: MergedComment[] = [
     isAnswerComment: true,
     isFeedbackComment: false,
     user: {
-      __typename: "User",
+      __typename: "UserSummary",
       id: 8,
       givenName: "Jane",
       surName: "Smith"

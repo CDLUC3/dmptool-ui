@@ -5,7 +5,8 @@ import {
   ProjectFundingStatus,
   TemplateCustomizationMigrationStatus,
   TemplateCustomizationStatus,
-  PlanStatus
+  PlanStatus,
+  UserSummary,
 } from "@/generated/graphql";
 import {
   AffiliationSearchQuestionType,
@@ -645,7 +646,7 @@ export interface MergedComment {
   isFeedbackComment: boolean;
 
   // Optional fields that may exist on either type
-  user?: User | null;
+  user?: UserSummary | null;
   modified?: string | null;
   PlanFeedback?: PlanFeedback | null;
 }
