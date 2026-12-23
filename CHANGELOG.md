@@ -1,4 +1,6 @@
 ## Added
+- Added the CDL cookie consent banner, using `klaro-ui` `v1.4.0` and a new `CookieConsent` component. Its styles match the banner on the previous DMP Tool site, with a visible keyboard focus ring added to the buttons. The banner is translated in pt-BR and updates when the user switches language. Added `klaro` `v0.7.21` so that the text can come from the `CookieConsent` translations [#728]
+- Added Matomo analytics (`public/matomo.js`), which only loads after the user accepts cookies and only tracks `dmptool.org`. The new `MatomoPageViews` component sends a page view for each in-app navigation. Only the page path is sent, not the query string or page title, because those can contain password reset tokens and project names [#728]
 - Added handlers for connection and disconnecting ORCID from the user's Connections page
 - Added slightly different message to the "Publish Plan" modal that lets the user know that the Plan will be added to their ORCID record if they have a valid ORCID connection
 - Added handling for failed SSO and ORCID connections.
@@ -269,6 +271,7 @@
 - Updated `RepoSelectorForAnswer` to wait to query `Re3byUrIsDocument` until we have `preferredReposURIs` because preferred repos don't display even though they eventually do to trigger the display of the "preferred repositories" checkbox [#118]
 
 ## Fixed
+- Fixed high vulnerabilities in `domutils` and `cross-spawn` by updating `html-react-parser` to `v6.1.13`, `domutils` to `v4.1.2` and the `cross-spawn` override to `v7.1.1`, and a moderate vulnerability in `sanitize-html` by updating it to `v2.18.2` [#728]
 - Fixed `semver` vulnerability `CVE-2026-137201` [#486]
 - Fixed the Add project member form (`/projects/[projectId]/members/search`) when "Other" is the affiliation: Other Affiliation Name is marked required, the error now shows on that field ("Other affiliation name is required") instead of on Affiliation, and saving again with errors scrolls to the error summary instead of being blocked by the browser's built-in validation (the form now uses `validationBehavior="aria"`) [#486]
 - Fixed required custom questions added by an organization being labelled "Required by funder". They now say "Required by organization" [#606]

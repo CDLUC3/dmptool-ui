@@ -1490,5 +1490,12 @@
   },
   "ComingSoon": {
     "message": "This page is coming soon."
+  },
+  "CookieConsent": {
+    "title": "Cookie Settings",
+    "intro": "The California Digital Library uses cookies to ensure you have the best experience on our website. You can manage which cookies you want us to use.",
+    "details": "Our <privacy>Privacy Statement</privacy> includes more details on the <cookies>cookies we use</cookies> and how we protect your privacy.",
+    "decline": "Allow only necessary cookies",
+    "accept": "Allow all cookies"
   }
 }

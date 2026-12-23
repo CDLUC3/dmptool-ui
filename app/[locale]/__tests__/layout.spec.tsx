@@ -84,6 +84,18 @@ jest.mock('next-intl', () => ({
   NextIntlClientProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+jest.mock('@/components/CookieConsent', () => {
+  const MockCookieConsent = () => <div>Mock CookieConsent</div>;
+  MockCookieConsent.displayName = 'MockCookieConsent';
+  return MockCookieConsent;
+});
+
+jest.mock('@/components/MatomoPageViews', () => {
+  const MockMatomoPageViews = () => <div>Mock MatomoPageViews</div>;
+  MockMatomoPageViews.displayName = 'MockMatomoPageViews';
+  return MockMatomoPageViews;
+});
+
 jest.mock('@/components/NavigationEvents', () => {
   const MockNavigationEvents = () => <div>Mock NavigationEvents</div>;
   MockNavigationEvents.displayName = 'MockNavigationEvents';

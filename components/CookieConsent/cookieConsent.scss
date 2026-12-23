@@ -1,0 +1,53 @@
+// Klaro's banner has no styles module of its own, so this app's global button, link and heading styles leak into it.
+// These rules undo that, so the banner matches the one in the previous DMP Tool and cdlib.org's other apps. The banner's 
+// own styles are in node_modules/klaro-ui/dist/klaro-ui.css, which is imported in cookieConsent.tsx.
+.cookie-notice {
+  font-family: -apple-system, system-ui, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+
+  .cn-body h2,
+  .cn-body p {
+    font-family: inherit;
+  }
+
+  // klaro-ui only styles an h1 title, but each page already has its own h1
+  .cn-body h2 {
+    margin: 0 0 1rem;
+    color: currentColor;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .cn-body p p {
+    margin: 0 0 0.625rem;
+  }
+
+  .cn-body a {
+    color: var(--link-text);
+    font-weight: 400;
+    text-underline-offset: auto;
+  }
+
+  .cm-btn {
+    justify-content: center;
+    font-weight: 400;
+    line-height: 1.15;
+
+    // keyboard users need a focus style, but the default outline is too thin to see on the banner's dark background
+    &:focus-visible {
+      outline: 3px solid var(--main-text);
+      outline-offset: 2px;
+    }
+  }
+
+  // Keep the banner's own colors on hover, instead of the app's button hover color
+  .cm-btn-danger:hover {
+    background: transparent;
+    color: var(--main-text);
+  }
+
+  .cm-btn-success:hover {
+    background: var(--button-success-bg);
+    color: var(--button-success-text);
+  }
+}

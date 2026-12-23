@@ -68,7 +68,7 @@ const getJestConfig = async () => {
   // Ignore (don't transform) everything under node_modules, except paths that match one of these package names
   // sanitize-html and its dependencies recently started shipping ESM-only builds, which causes issues with Jest's default transformIgnorePatterns.
   config.transformIgnorePatterns = [
-    'node_modules/(?!(sanitize-html|htmlparser2|entities|dom-serializer|domhandler|domutils|domelementtype|use-intl|next-intl|@formatjs|intl-messageformat|.*\\.mjs$)/)',
+    'node_modules/(?!(sanitize-html|html-react-parser|html-dom-parser|htmlparser2|entities|dom-serializer|domhandler|domutils|domelementtype|use-intl|next-intl|@formatjs|intl-messageformat|.*\\.mjs$)/)',
   ]
 
   return config;
