@@ -31,7 +31,7 @@ export interface AnswerComment {
   createdById?: number | null;
   modified?: string | null;
   user?: {
-    __typename?: "User";
+    __typename?: "UserSummary";
     id?: number | null;
     surName?: string | null;
     givenName?: string | null;
@@ -51,7 +51,7 @@ export interface FeedbackComment {
     id?: number | null;
   } | null;
   user?: {
-    __typename?: "User";
+    __typename?: "UserSummary";
     id?: number | null;
     surName?: string | null;
     givenName?: string | null;
@@ -234,7 +234,7 @@ export const useComments = ({
         isAnswerComment: false,
         isFeedbackComment: true,
         user: {
-          __typename: 'User',
+          __typename: 'UserSummary',
           id: me?.me?.id,
           givenName: me?.me?.givenName,
           surName: me?.me?.surName
@@ -254,7 +254,7 @@ export const useComments = ({
         isAnswerComment: true,
         isFeedbackComment: false,
         user: {
-          __typename: 'User',
+          __typename: 'UserSummary',
           id: me?.me?.id,
           givenName: me?.me?.givenName,
           surName: me?.me?.surName

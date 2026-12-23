@@ -205,7 +205,7 @@ describe('useComments', () => {
       PlanFeedback: {},       // any non-null value triggers the planFeedback path
       created: Date.now().toString(),
       modified: Date.now().toString(),
-      user: { id: 1, givenName: 'Test', surName: 'User', __typename: 'User' }
+      user: { id: 1, givenName: 'Test', surName: 'User', __typename: 'UserSummary' }
     };
     await act(async () => {
       await result.current.handleDeleteComment(feedbackComment);
@@ -251,7 +251,7 @@ describe('useComments', () => {
       PlanFeedback: {},       // any non-null value triggers the planFeedback path
       created: Date.now().toString(),
       modified: Date.now().toString(),
-      user: { id: 1, givenName: 'Test', surName: 'User', __typename: 'User' }
+      user: { id: 1, givenName: 'Test', surName: 'User', __typename: 'UserSummary' }
     };
     await act(async () => {
       await result.current.handleUpdateComment(feedbackComment);

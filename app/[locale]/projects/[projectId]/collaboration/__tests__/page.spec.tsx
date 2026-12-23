@@ -78,7 +78,7 @@ const projectMock = {
       created: "2025-09-10 19:36:06",
       email: "user1@example.com",
       user: {
-        __typename: "User",
+        __typename: "UserSummary",
         givenName: "User",
         surName: "One",
         email: "user1@example.com"
@@ -117,7 +117,7 @@ const projectMock = {
       created: "2025-09-10 19:36:26",
       email: "user3@example.com",
       user: {
-        __typename: "User",
+        __typename: "UserSummary",
         givenName: "User",
         surName: "Three",
         email: "user3@example.com"
@@ -139,7 +139,7 @@ const projectMock = {
       created: "2025-09-10 17:25:37",
       email: "user4@example.com",
       user: {
-        __typename: "User",
+        __typename: "UserSummary",
         givenName: "User",
         surName: "Four",
         email: "user4@Example.com"

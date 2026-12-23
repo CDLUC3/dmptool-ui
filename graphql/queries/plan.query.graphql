@@ -121,7 +121,6 @@ query Plans($userId: Int!, $term: String, $paginationOptions: PaginationOptions)
         givenName
         surName
         id
-        createdById
       }
     }
     limit
