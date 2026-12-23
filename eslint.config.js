@@ -86,4 +86,13 @@ module.exports = [
       ]
     },
   },
+  // Plain browser scripts served from public/ aren't part of the TypeScript project
+  {
+    files: ["public/*.js"],
+    languageOptions: {
+      parserOptions: {
+        project: null
+      }
+    },
+  },
 ];

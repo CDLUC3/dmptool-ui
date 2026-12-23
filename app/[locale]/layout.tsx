@@ -15,6 +15,8 @@ import Footer from "@/components/Footer";
 import SubHeader from "@/components/SubHeader";
 import NavigationEvents from '@/components/NavigationEvents'
 import { AriaRouterProvider } from '@/components/AriaRouterProvider'
+import CookieConsent from "@/components/CookieConsent";
+import MatomoPageViews from "@/components/MatomoPageViews";
 
 import { ApolloWrapper } from "@/lib/graphql/apollo-wrapper";
 import { AuthProvider } from "@/context/AuthContext";
@@ -24,6 +26,7 @@ import { cdnAssetUrl } from "@/utils/cdn";
 //Styles
 import '@fortawesome/fontawesome-svg-core/styles.css'
 import 'nprogress/nprogress.css';
+import 'klaro-ui/dist/css/klaro-ui.css';
 import "@/styles/globals.scss";
 
 const font_sans_serif = Poppins({
@@ -107,6 +110,8 @@ export default async function LocaleLayout({
                     </div>
                   </ToastProviderWrapper>
                   <Footer />
+                  <CookieConsent />
+                  <MatomoPageViews />
                 </AuthProvider>
               </ApolloWrapper>
             </CsrfProvider>
