@@ -56,7 +56,7 @@
     "rxjs": "7.8.2",
     "sanitize-html": "2.18.1",
     "tinymce": "8.9.3",
-    "zod": "4.6.6"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "6.3.1",
